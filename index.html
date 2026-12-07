@@ -221,8 +221,15 @@ html[data-theme=dark] button:focus-visible,html[data-theme=dark] input:focus-vis
 .cante-save .primary{width:100%;min-height:46px}
 .study-transcript{margin-bottom:12px}
 .practice-workspace [hidden]{display:none!important}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.1</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
-const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.')}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+.cante-voice{border:1px solid #8a9db2;border-radius:12px;padding:10px 12px;margin:10px 0 15px}
+html[data-theme=dark] .cante-voice{border-color:var(--dark-line)}
+.cante-voice :is(button,a){min-height:44px}
+.cante-voice .study-helper{margin:6px 0}
+.cante-voice audio,.voice-history-player audio{display:block;width:100%;margin:8px 0}
+.voice-history-player:empty,#voiceStatus:empty,#voiceInterim:empty{display:none}
+#voiceInterim{font-style:italic;overflow-wrap:anywhere}
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.2</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db));return true}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.');return false}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return iso(new Date())}
 function offset(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
 function nice(s){return new Date(s+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})}
@@ -655,7 +662,7 @@ function rec(id){return db.r[id]||{}}function change(id,k,v){db.r[id]??={};db.r[
 function toggleOralTheme(){const d=document.documentElement,t=d.dataset.theme==='light'?'dark':'light';
  d.dataset.theme=t;try{localStorage.setItem('oral-laj-theme',t)}catch{}syncOralTheme();
 }
-function render(){syncOralTheme(); $('nav').innerHTML=['Inicio','Temario','Planning','Objetivos','Cantes','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${paceConfig()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, no los originales OCR. Conserva el archivo OCR para volver a importarlo si cambias de dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" accept=".gz,.json,application/gzip,application/json" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" accept=".json,application/json" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}}let ocrDb;
+function render(){if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); $('nav').innerHTML=['Inicio','Temario','Planning','Objetivos','Cantes','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${paceConfig()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" accept=".gz,.json,application/gzip,application/json" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" accept=".json,application/json" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}}let ocrDb;
 function openOcrDb(){
  if(ocrDb)return ocrDb;
  if(!('indexedDB' in window))return Promise.reject(Error('Almacenamiento no disponible'));
@@ -993,6 +1000,14 @@ function practiceView(){
   <section id="practiceCard" class="practice-card" aria-labelledby="practiceHeading" hidden>
    <button type="button" class="cante-return" onclick="showCantePicker()">‹ Volver al esquema</button>
    <p class="study-kicker" id="practiceKind"></p><h2 id="practiceHeading" tabindex="-1"></h2>
+   <div class="cante-voice">
+    <div class="row"><button id="voiceStart" type="button" class="primary" onclick="startVoice(true)" hidden>Grabar y transcribir</button><button id="voiceAudioOnly" type="button" onclick="startVoice(false)" hidden>Solo grabar</button><button id="voiceStop" type="button" onclick="stopVoice()" hidden>Detener</button><button id="voiceRetry" type="button" onclick="retryVoiceSpeech()" hidden>Reanudar dictado</button></div>
+    <p class="study-helper" id="voicePrivacy">Oral LAJ guarda el audio en este dispositivo. El dictado automático usa el servicio de voz del navegador, que puede procesarlo en línea. Elige «Solo grabar» si no quieres usarlo.</p>
+    <p id="voiceSupport" class="study-helper" hidden>Si aquí no hay dictado automático, toca el micrófono del teclado en «Tu transcripción».</p>
+    <p id="voiceStatus" class="study-helper" role="status"></p><p id="voiceInterim" class="study-helper" aria-hidden="true"></p>
+    <div id="voicePlayback" hidden><audio id="voicePlayer" controls preload="metadata"></audio><div class="row"><a id="voiceDownload" download>Descargar audio</a><button type="button" onclick="removeVoiceDraft()">Borrar audio</button></div></div>
+    <details id="voicePast" class="study-disclosure" hidden><summary>Grabaciones de esta ficha</summary><div id="voicePastList"></div></details>
+   </div>
    <label class="study-field study-transcript">Tu transcripción (opcional)<textarea id="transcript" placeholder="Pega aquí la transcripción del cante" oninput="keepPracticeDraft(this.value)"></textarea></label>
    <div class="practice-fields"><label class="study-field">Minutos <input id="minutes" type="number" inputmode="decimal" min="0.1" max="1440" step="0.1" placeholder="Ej. 12"></label>
     <label class="study-field">Cómo me lo sé <select id="mastery">${masteryNames.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></label></div>
@@ -1015,6 +1030,268 @@ function practiceView(){
   </section>
  </div>`;
 }
+/* Private recordings use browser storage. Speech recognition is optional. */
+let voiceDB, voiceSession=null, voiceViewSerial=0, voiceShownUrl='', voiceRow=null;
+const voiceFailed=new Map(), voiceHistoryUrls=new Map();
+const VoiceRecognition=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition;
+function voiceAudioDb(){
+ if(!voiceDB)voiceDB=new Promise((resolve,reject)=>{
+  const req=indexedDB.open('oral-laj-grabaciones',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('audio');
+  req.onsuccess=()=>{const d=req.result;d.onversionchange=()=>{d.close();voiceDB=null};resolve(d)};
+  req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('El almacenamiento está ocupado.'));
+ }).catch(e=>{voiceDB=null;throw e});
+ return voiceDB;
+}
+async function voiceStore(action,id,value){
+ const d=await voiceAudioDb();
+ return new Promise((resolve,reject)=>{
+  const tx=d.transaction('audio',action==='get'?'readonly':'readwrite'), store=tx.objectStore('audio');
+  const req=action==='get'?store.get(id):action==='delete'?store.delete(id):store.put(value,id);
+  tx.oncomplete=()=>resolve(req.result);
+  tx.onabort=()=>reject(tx.error||req.error||Error('No se pudo acceder al audio.'));
+ });
+}
+function voiceKey(){return $('ct')?.value?practiceDraftId():''}
+function voiceDraft(key=voiceKey()){return db.voiceDrafts?.[key]}
+function voiceMessage(text){const e=$('voiceStatus');if(e)e.textContent=text}
+function voiceTranscriptAppend(s,text){
+ const fragment=String(text||'').trim();
+ if(!fragment)return;
+ const old=db.practiceDrafts?.[s.key]||'';
+ const next=old+(old&&!/\s$/.test(old)?' ':'')+fragment;
+ db.practiceDrafts??={};db.practiceDrafts[s.key]=next;save();
+ if(voiceKey()===s.key&&$('transcript'))$('transcript').value=next;
+ s.words=true;
+}
+function voiceSetStatus(s){
+ if(voiceKey()!==s.key||!$('voiceStatus'))return;
+ const rec=s.rec?'Grabando el audio.':'';
+ voiceMessage([rec,s.speechStatus].filter(Boolean).join(' '));
+}
+function voiceEngine(s){
+ if(!VoiceRecognition||voiceSession!==s||s.stopping)return;
+ let recog,last=0;
+ try{
+  recog=new VoiceRecognition();s.recognition=recog;s.speechStatus='Iniciando dictado…';
+  recog.lang='es-ES';recog.continuous=true;recog.interimResults=true;
+  const usable=()=>voiceSession===s&&s.recognition===recog;
+  recog.onstart=()=>{if(usable()&&!s.stopping){s.speechStatus='Transcribiendo en español…';voiceSetStatus(s)}};
+  recog.onresult=e=>{
+   if(!usable())return;
+   let interim='';
+   for(let i=last;i<e.results.length;i++){
+    const result=e.results[i];if(result.isFinal){voiceTranscriptAppend(s,result[0]?.transcript);last=i+1}
+    else interim+=result[0]?.transcript||'';
+   }
+   if(voiceKey()===s.key&&$('voiceInterim'))$('voiceInterim').textContent=interim;
+  };
+  recog.onerror=e=>{
+   if(!usable()||s.stopping)return;
+   s.speechError=e.error;
+   s.speechStatus=e.error==='not-allowed'||e.error==='service-not-allowed'?'Dictado no disponible. Revisa Siri y Dictado, o usa el micro del teclado.':e.error==='no-speech'?'El dictado no ha detectado voz.':'El dictado no está disponible ahora. Puedes usar el micro del teclado.';
+   voiceSetStatus(s);
+  };
+  recog.onend=()=>{
+   if(!usable())return;
+   s.recognition=null;clearTimeout(s.speechTimeout);
+   if(voiceKey()===s.key&&$('voiceInterim'))$('voiceInterim').textContent='';
+   if(s.stopping){voiceMaybeFinish(s);return}
+   if(s.rec){
+    if(!s.speechError)s.speechStatus='El dictado se ha pausado. El audio sigue grabándose.';
+    s.retrySpeech=true;voiceSetStatus(s);voiceButtons();
+   }else if(!s.pending)stopVoice();
+  };
+  // Chromium accepts a live audio track; Safari uses its own microphone input.
+  const shareTrack=s.stream?.getAudioTracks?.()[0];
+  const canShare=shareTrack&&typeof recog.processLocally==='boolean'&&!/iPad|iPhone|iPod/.test(navigator.userAgent||'');
+  if(canShare){try{recog.start(shareTrack)}catch{recog.start()}}else recog.start();
+  s.speechTimeout=setTimeout(()=>{
+   if(!usable()||s.stopping||s.words)return;
+   if(s.retrySpeech)return;
+   s.speechStatus='Si el dictado no escribe, prueba con el micro del teclado. La grabación de audio es independiente.';
+   voiceSetStatus(s);
+  },20000);
+ }catch{
+  s.recognition=null;s.speechStatus='No se pudo iniciar el dictado. Prueba con el micro del teclado.';
+  s.retrySpeech=true;voiceSetStatus(s);voiceButtons();
+ }
+}
+function retryVoiceSpeech(){
+ const s=voiceSession;if(!s||s.stopping||s.recognition||!s.rec||s.key!==voiceKey())return;
+ s.speechError='';s.retrySpeech=false;voiceEngine(s);voiceButtons();voiceSetStatus(s);
+}
+function voiceButtons(){
+ const start=$('voiceStart'), audio=$('voiceAudioOnly'), stop=$('voiceStop'), retry=$('voiceRetry');
+ if(!start||!audio||!stop||!retry)return;
+ const capable=!!(navigator.mediaDevices?.getUserMedia&&globalThis.MediaRecorder);
+ const s=voiceSession, own=s?.key===voiceKey()?s:null;
+ const exists=!!(voiceDraft()||voiceFailed.has(voiceKey()));
+ start.hidden=!!own||exists||!VoiceRecognition;audio.hidden=!!own||exists||!capable;
+ stop.hidden=!own;stop.disabled=!!own?.stopping;
+ retry.hidden=!own?.retrySpeech||!own?.rec||!!own?.recognition||!!own?.stopping;
+ start.disabled=audio.disabled=!!s;
+ if($('voiceSupport'))$('voiceSupport').hidden=!!VoiceRecognition;
+ if($('voicePrivacy'))$('voicePrivacy').hidden=!VoiceRecognition;
+}
+function voiceEndTracks(s){
+ s.stream?.getTracks?.().forEach(t=>t.stop());
+}
+async function startVoice(wantWords){
+ const key=voiceKey();
+ if(!key||voiceSession||voiceDraft(key)||voiceFailed.has(key))return;
+ const canAudio=!!(navigator.mediaDevices?.getUserMedia&&globalThis.MediaRecorder);
+ if((!canAudio&&!wantWords)||(wantWords&&!VoiceRecognition)){voiceMessage('Usa el micrófono del teclado para dictar en el cuadro.');return}
+ const s={key,pending:canAudio,chunks:[],audioDone:!canAudio,requestedAt:Date.now(),wantWords,
+   speechStatus:canAudio?'Permite el acceso al micrófono para empezar.':''};
+ voiceSession=s;voiceButtons();voiceSetStatus(s);
+ if(!canAudio){
+  voiceEngine(s);
+  if(!s.recognition){voiceSession=null;voiceButtons()}
+  else s.limit=setTimeout(stopVoice,30*60*1000);
+  return;
+ }
+ try{
+  s.stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(voiceSession!==s||s.stopping){voiceEndTracks(s);return}
+  if(document.hidden){stopVoice();voiceEndTracks(s);return}
+  let recorder;
+  try{recorder=new MediaRecorder(s.stream,{audioBitsPerSecond:64000})}
+  catch{recorder=new MediaRecorder(s.stream)}
+  s.rec=recorder;s.pending=false;
+  recorder.ondataavailable=e=>{if(e.data?.size)s.chunks.push(e.data)};
+  recorder.onstop=()=>{
+   s.endedAt??=Date.now();s.audioDone=true;
+   s.blob=s.chunks.length?new Blob(s.chunks,{type:recorder.mimeType||s.chunks[0].type||'audio/mp4'}):null;
+   s.chunks=[];if(!s.stopping)stopVoice();voiceMaybeFinish(s);
+  };
+  recorder.onerror=()=>{s.audioError='La grabación de audio se interrumpió.';stopVoice()};
+  recorder.start(1000);s.started=Date.now();s.speechStatus='';
+  if(wantWords)voiceEngine(s);
+  voiceSetStatus(s);s.limit=setTimeout(stopVoice,30*60*1000);
+ }catch(e){
+  voiceEndTracks(s);s.audioDone=true;s.pending=false;s.rec=null;
+  if(voiceSession!==s||s.stopping)return;
+  voiceSession=null;voiceButtons();
+  voiceMessage(e?.name==='NotAllowedError'?'No hay permiso para el micrófono. Actívalo en los ajustes del navegador.':'No se pudo abrir la grabadora. Puedes dictar con el micrófono del teclado.');
+ }
+}
+function stopVoice(){
+ const s=voiceSession;if(!s||s.stopping)return;
+ s.stopping=true;s.endedAt??=Date.now();clearTimeout(s.limit);clearTimeout(s.speechTimeout);voiceButtons();
+ if(s.pending){voiceSession=null;voiceButtons();voiceMessage('Grabación cancelada.');return}
+ if(voiceKey()===s.key)voiceMessage('Guardando…');
+ if(s.recognition){try{s.recognition.stop()}catch{s.recognition=null}}
+ if(s.rec&&s.rec.state!=='inactive'){try{s.rec.stop()}catch{s.audioDone=true}}
+ else if(!s.rec)s.audioDone=true;
+ if(s.recognition){
+  s.stopLimit=setTimeout(()=>{
+   if(s.recognition){try{s.recognition.abort()}catch{}s.recognition=null}
+   voiceMaybeFinish(s);
+  },1600);
+ }
+ s.audioLimit=setTimeout(()=>{
+  if(!s.audioDone){s.audioDone=true;s.audioError='No se pudo cerrar el archivo de audio.'}
+  voiceMaybeFinish(s);
+ },4000);
+ voiceMaybeFinish(s);
+}
+async function voiceMaybeFinish(s){
+ if(voiceSession!==s||!s.stopping||s.recognition||!s.audioDone||s.finishing)return;
+ s.finishing=true;clearTimeout(s.stopLimit);clearTimeout(s.audioLimit);voiceEndTracks(s);
+ let message=s.audioError||'No se guardó audio.';
+ const seconds=Math.max(0,((s.endedAt||Date.now())-(s.started||s.requestedAt))/1000);
+ if(s.blob){
+  const row={id:globalThis.crypto?.randomUUID?.()||'audio-'+Date.now()+'-'+Math.random().toString(36).slice(2),blob:s.blob,seconds,at:Date.now()};
+  try{
+   await voiceStore('put',row.id,row);
+   db.voiceDrafts??={};db.voiceDrafts[s.key]={id:row.id,seconds,at:row.at};
+   if(!save()){delete db.voiceDrafts[s.key];await voiceStore('delete',row.id).catch(()=>{});throw Error('No se pudo vincular el audio.');}
+   message='Audio guardado en este dispositivo.';
+  }catch{voiceFailed.set(s.key,row);message='No se pudo guardar en el dispositivo. Descarga el audio antes de cerrar la app.'}
+ }
+ if(s.wantWords)message+=' '+(s.words?'Revisa la transcripción, sobre todo los números de artículos.':'No se generó texto. Puedes usar el micrófono del teclado.');
+ voiceSession=null;
+ if(voiceKey()===s.key&&$('voiceStatus')){
+  if($('voiceInterim'))$('voiceInterim').textContent='';
+  const field=$('minutes');if(field&&!field.value&&seconds>=1&&(s.blob||s.words))field.value=String(Math.max(.1,Math.round(seconds/6)/10));
+  await paintVoiceDraft(false);if(voiceKey()===s.key)voiceMessage(message);
+ }else voiceButtons();
+}
+const voiceExtension=mime=>mime.includes('webm')?'webm':mime.includes('ogg')?'ogg':mime.includes('wav')?'wav':'m4a';
+function releaseVoicePlayers(){
+ ++voiceViewSerial;voiceRow=null;
+ if(voiceShownUrl){URL.revokeObjectURL(voiceShownUrl);voiceShownUrl=''}
+ for(const url of voiceHistoryUrls.values())URL.revokeObjectURL(url);
+ voiceHistoryUrls.clear();
+}
+async function paintVoiceDraft(reset=true){
+ const pane=$('voicePlayback'), player=$('voicePlayer'), download=$('voiceDownload'), key=voiceKey();
+ if(!pane||!player||!download||!key)return;
+ const serial=++voiceViewSerial, meta=voiceDraft(key);
+ voiceButtons();
+ if(reset)voiceMessage('');
+ voiceRow=null;
+ if(voiceShownUrl){player.removeAttribute('src');URL.revokeObjectURL(voiceShownUrl);voiceShownUrl=''}
+ pane.hidden=true;
+ if(!meta&&!voiceFailed.has(key))return;
+ let row;
+ try{row=voiceFailed.get(key)||(meta&&await voiceStore('get',meta.id))}
+ catch{if(serial===voiceViewSerial)voiceMessage('No se puede abrir el audio guardado.');return}
+ if(serial!==voiceViewSerial||key!==voiceKey())return;
+ if(!row?.blob){
+  voiceMessage('Esta copia no incluye el archivo de audio. Puedes quitar la referencia para grabar otra vez.');
+  pane.hidden=false;player.hidden=download.hidden=true;return;
+ }
+ voiceRow=row;voiceShownUrl=URL.createObjectURL(row.blob);
+ player.hidden=download.hidden=false;player.src=download.href=voiceShownUrl;
+ download.download='cante-'+$('ct').value+'-'+new Date(row.at).toISOString().slice(0,10)+'.'+voiceExtension(row.blob.type);
+ pane.hidden=false;
+ const field=$('minutes');if(field&&!field.value&&row.seconds>=1)field.value=String(Math.max(.1,Math.round(row.seconds/6)/10));
+}
+async function removeVoiceDraft(){
+ const key=voiceKey(), meta=voiceDraft(key);
+ if((!meta&&!voiceFailed.has(key))||!confirm('¿Borrar solo este audio? La transcripción se conserva.'))return;
+ try{if(meta)await voiceStore('delete',meta.id);}
+ catch{voiceMessage('No se pudo borrar el audio.');return}
+ if(db.voiceDrafts)delete db.voiceDrafts[key];voiceFailed.delete(key);save();
+ if(key===voiceKey())paintVoiceDraft();
+}
+async function openSavedVoice(button){
+ const id=button.dataset.audio, p=button.parentElement.querySelector('.voice-history-player');
+ if(!id||!p)return;
+ button.disabled=true;
+ let row;
+ try{row=await voiceStore('get',id)}catch{}
+ if(!p.isConnected)return;
+ button.disabled=false;
+ if(!row?.blob){p.textContent='Audio no disponible en este dispositivo.';return}
+ const old=voiceHistoryUrls.get(id);if(old)URL.revokeObjectURL(old);
+ const url=URL.createObjectURL(row.blob);voiceHistoryUrls.set(id,url);
+ const audio=document.createElement('audio'), link=document.createElement('a'), del=document.createElement('button');
+ audio.controls=true;audio.preload='metadata';audio.src=url;
+ link.href=url;link.download='cante-'+new Date(row.at).toISOString().slice(0,10)+'.'+voiceExtension(row.blob.type);link.textContent='Descargar audio';
+ del.type='button';del.textContent='Borrar audio';del.onclick=async()=>{
+  if(!confirm('¿Borrar solo este audio del historial?'))return;
+  try{await voiceStore('delete',id)}catch{p.append(' No se pudo borrar.');return}
+  for(const entry of db.cantes)if(entry?.audioId===id)delete entry.audioId;
+  save();URL.revokeObjectURL(url);voiceHistoryUrls.delete(id);renderPracticeStats();
+ };
+ p.replaceChildren(audio,link,del);
+}
+if(typeof document.addEventListener==='function'){
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&voiceSession&&!voiceSession.pending)stopVoice()});
+}
+
+function paintVoicePast(){
+ const details=$('voicePast'), list=$('voicePastList');if(!details||!list)return;
+ for(const url of voiceHistoryUrls.values())URL.revokeObjectURL(url);
+ voiceHistoryUrls.clear();
+ const id=$('ct')?.value,part=currentSection()?.id;
+ const items=db.cantes.filter(c=>c?.id===id&&(c.sectionId||undefined)===part&&c.audioId).reverse();
+ details.hidden=!items.length;
+ list.innerHTML=items.map((c,i)=>`<div><button type="button" data-audio="${esc(c.audioId)}" onclick="openSavedVoice(this)">Escuchar · ${esc(c.date)} · ${esc(c.minutes)} min <small>(${i+1})</small></button><div class="voice-history-player"></div></div>`).join('');
+}
 function practiceDraftId(){
  const topic=$('ct')?.value;
  return topic?topic+':'+(currentSection()?.id||'completo'):'';
@@ -1030,6 +1307,7 @@ function paintCanteStep(){
  $('canteBrowse').hidden=practiceOpen;
 }
 function showCantePicker(){
+ if(voiceSession&&!voiceSession.stopping)stopVoice();
  practiceOpen=false;paintCanteStep();
  $('cwActiveHeading')?.scrollIntoView?.({block:'start'});
  $('cwActiveHeading')?.focus?.({preventScroll:true});
@@ -1101,7 +1379,7 @@ function syncPractice(){
  if($('evalSource'))$('evalSource').value='';
  if($('evalAudio'))$('evalAudio').value='';
  if($('evalButton'))$('evalButton').disabled=false;
- paintPracticeHeading();paintOutline();paintCanteStep();
+ paintPracticeHeading();paintOutline();paintCanteStep();paintVoiceDraft();
  renderPracticeStats();loadText();fetchAutomaticSections(id);
 }
 function changePracticeTopic(){practiceOpen=false;practiceSection='';syncPractice()}
@@ -1139,6 +1417,7 @@ function usePracticeTimer(){
  $('result').textContent='Tiempo del cronómetro copiado. Todavía no se ha registrado.';
 }
 function recordPractice(compareTexts){
+ if(voiceSession?.key===voiceKey()){$('result').textContent='Detén la grabación y espera a que se guarde el audio.';return}
  const topic=$('ct').value, sect=currentSection(), source=sect?$('sectionText'):$('original');
  const minutes=Number($('minutes').value);
  const mastery=Number($('mastery').value);
@@ -1150,6 +1429,7 @@ function recordPractice(compareTexts){
  const tran=$('transcript').value;
  const practice={id:t.id,name:t.m+' '+t.n,date:today(),minutes,mastery:masteryNames[mastery]&&Number.isInteger(mastery)?mastery:0,transcript:tran};
  if(sect){practice.sectionId=sect.id;practice.sectionLabel=sect.label}
+ const audio=voiceDraft();if(audio)practice.audioId=audio.id;
  const result=$('result');
  if(compareTexts){
   const a=words(source.value), b=words(tran);
@@ -1160,14 +1440,14 @@ function recordPractice(compareTexts){
   practice.cover=Math.round(n/a.length*100);practice.match=Math.round(n/b.length*100);
   result.innerHTML=`<h3>Práctica registrada</h3><p>Cobertura léxica: ${practice.cover}% · Coincidencia: ${practice.match}% · ${Math.round(b.length/minutes)} palabras/minuto</p>${sect?'':`<p>${minutes>15?'Más de 15 minutos':'Dentro de 15 minutos'}</p>`}`;
  }else result.textContent='Práctica registrada.';
- db.cantes.push(practice);if(db.practiceDrafts)delete db.practiceDrafts[practiceDraftId()];save();renderPracticeStats();if(cantesMode==='week')paintCantesBrowser(false,true);
+ db.cantes.push(practice);if(db.practiceDrafts)delete db.practiceDrafts[practiceDraftId()];if(audio)delete db.voiceDrafts[practiceDraftId()];save();renderPracticeStats();paintVoiceDraft();if(cantesMode==='week')paintCantesBrowser(false,true);
  $('minutes').value='';$('transcript').value='';$('mastery').value='0';
 }
 function compare(){recordPractice(true)}
 /* La evaluación es local y no registra una sesión por sí sola. */
 function evaluationView(){
  return `<section aria-label="Evaluación orientativa"><h2>Evaluar el cante</h2>
- <p>Usa la transcripción del cuadro de arriba. Si quieres analizar las pausas, elige también la grabación. El audio no se transcribe aquí.</p>
+ <p>Usa la transcripción del cuadro de arriba. Para las pausas, se usa el audio de este cante o el archivo que elijas aquí.</p>
  <label>Grabación (opcional) <input id="evalAudio" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.mp4,.ogg,.webm"></label>
  <details><summary>Elegir otro texto de referencia</summary><label>Texto de referencia alternativo <textarea id="evalSource" placeholder="Pega aquí un fragmento o la versión que quieras usar. Si lo dejas vacío, uso el original editable de arriba."></textarea></label><small>La evaluación usa el texto exacto que esté en ese momento. Este texto alternativo no modifica tus apuntes.</small></details>
  <p><small>Para un epígrafe se usa solo su fragmento, nunca el tema entero. Las coincidencias no son una nota ni una comprobación jurídica.</small></p>
@@ -1357,7 +1637,7 @@ async function evaluateCante(){
  const text=$('transcript').value.trim(), alt=$('evalSource').value.trim(), section=currentSection();
  const reference=alt||(section?$('sectionText').value.trim():$('original').value.trim());
  const label=alt?'la referencia alternativa':section?'el fragmento del epígrafe':'el texto original editable';
- const file=$('evalAudio').files?.[0];
+ const file=$('evalAudio').files?.[0]||(voiceRow&&voiceRow.id===voiceDraft()?.id?voiceRow.blob:null);
  status.textContent='';report.innerHTML='';
  if(!text&&!file){status.textContent='Pega la transcripción o elige una grabación para analizar las pausas.';return}
  if(text.length>55000||reference.length>280000){status.textContent='El texto es demasiado largo para evaluarlo de una vez. Prueba con un fragmento o un epígrafe.';return}
@@ -1383,7 +1663,7 @@ function practiceTotal(rows){
  return Math.round(rows.reduce((a,x)=>a+(Number.isFinite(+x.minutes)&&+x.minutes>0?+x.minutes:0),0)*10)/10;
 }
 function renderPracticeStats(){
- const summary=$('practiceSummary'), history=$('practiceHistory');if(!summary||!history)return;
+ const summary=$('practiceSummary'), history=$('practiceHistory');if(!summary||!history)return;paintVoicePast();
  const id=$('ct').value, rows=db.cantes.filter(c=>c?.id===id), list=sectionList(id);
  const lines=[['Tema completo',rows.filter(c=>!c.sectionId)],...list.map(s=>[s.label,rows.filter(c=>c.sectionId===s.id)])];
  const num=n=>n.toLocaleString('es-ES');
