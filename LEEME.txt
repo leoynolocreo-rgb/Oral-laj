@@ -1,0 +1,19 @@
+ORAL LAJ · GitHub Pages
+
+Descomprime el ZIP y sube index.html, manifest.json, sw.js e icon.png
+a la raíz del repositorio. Activa Pages desde Settings > Pages, rama
+main, / (root). El código está separado del planning y no contiene datos
+de estudio personales.
+
+Abre la URL de Pages con Safari. En Compartir, usa Añadir a pantalla de
+inicio y, si aparece, Abrir como app web. Abre esa app antes de importar
+para guardar el estado en el acceso que vayas a utilizar habitualmente.
+
+En Ajustes > Importar planning elige el JSON privado, que se entrega
+por separado y no hay que subir a GitHub. Las semanas se pueden seleccionar
+en Planning. Importar asigna los temas a días, no los marca como completados.
+La distribución por día se puede reordenar manteniendo el listado semanal.
+
+Los datos solo se guardan en el almacenamiento local de ese acceso y no se
+sincronizan. En Ajustes puedes exportar e importar una copia. Cantes compara
+texto escrito o transcrito; no transcribe audio ni evalúa la exactitud jurídica.
