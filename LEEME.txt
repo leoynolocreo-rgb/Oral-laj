@@ -1,7 +1,6 @@
 ORAL LAJ · GitHub Pages
 
-Descomprime el ZIP y sube index.html, manifest.json, sw.js e icon.png
-a la raíz del repositorio. Activa Pages desde Settings > Pages, rama
+La app ya está en la raíz del repositorio. Activa Pages desde Settings > Pages, rama
 main, / (root). El código está separado del planning y no contiene datos
 de estudio personales.
 
