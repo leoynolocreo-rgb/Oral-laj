@@ -213,7 +213,15 @@ html[data-theme=dark] .pl-day,html[data-theme=dark] .pl-daycount{background:var(
 html[data-theme=dark] .pl-today-chip{background:#9dccff;color:#10243a}
 html[data-theme=dark] .pl-done{background:#193b2a;color:#a8e8bc}
 html[data-theme=dark] button:focus-visible,html[data-theme=dark] input:focus-visible,html[data-theme=dark] select:focus-visible,html[data-theme=dark] textarea:focus-visible,html[data-theme=dark] summary:focus-visible{outline:2px solid #a8d1ff;outline-offset:2px}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.0</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+.outline-card{border-top:4px solid var(--subject,#30577c)}
+.cante-part-row{display:flex;align-items:stretch;gap:6px;min-width:0}
+.cante-part-row .study-node{flex:1}
+.cante-more{min-height:44px;min-width:46px;white-space:nowrap;margin:3px 0;padding-inline:9px}
+.cante-return{margin:0 0 12px}
+.cante-save .primary{width:100%;min-height:46px}
+.study-transcript{margin-bottom:12px}
+.practice-workspace [hidden]{display:none!important}
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.1</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
 const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.')}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return iso(new Date())}
 function offset(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
@@ -633,7 +641,7 @@ function rateTemario(id,key,control){
 }
 function practiceFromTemario(id){
  if(!topics.some(x=>x.id===id))return;
- practiceTopic=id;practiceSection='';page='Cantes';render();
+ practiceTopic=id;practiceSection='';practiceOpen=false;page='Cantes';render();
  $('view').scrollIntoView?.({block:'start'});
  $('ct')?.focus({preventScroll:true});
 }
@@ -825,8 +833,8 @@ async function fetchAutomaticSections(id){
  const item=outlinesInMemory.get(id);
  scope.innerHTML=sectionOptionGroups(id);scope.value=practiceSection;paintOutline();
  const count=item?.outline?.[2].length||0;
- state.textContent=count?(item.mismatch?'Fichas disponibles. Para rellenar su texto, importa los originales OCR de este lote.':count+' fichas de este tema, contando los subepígrafes.'):
- 'Si aún no hay fichas, puedes importarlas en Ajustes o añadir un epígrafe a mano.';
+ state.textContent=item?.mismatch?'Los títulos están disponibles. Para recuperar el texto, importa los originales OCR en Ajustes.':!count&&!manualOnly(id).length?'Aún no hay epígrafes. Puedes importar las fichas en Ajustes.':'';
+ state.hidden=!state.textContent;
  renderPracticeStats();
 }
 function renameAutoSection(){
@@ -848,7 +856,7 @@ function resetAutoSection(){
 }
 
 const masteryNames=['Sin valorar','Mal','Regular','Bien','Muy bien'];
-let practiceTopic='', practiceSection='';
+let practiceTopic='', practiceSection='', practiceOpen=false;
 let cantesMode='week',cantesRange=null,cantesSubject=0,cantesFilter='';
 function selectedCantesWeek(){return validDate(cantesRange)?cantesRange:actualWeekKey(today())}
 function cantesWeekEnd(key){return db.fixed?.[key]?.end||offset(key,6)}
@@ -874,7 +882,7 @@ function changeCantesWeek(key){
  cantesRange=key||null;paintCantesBrowser(true);
 }
 function openCantesWeek(key){
- cantesMode='week';cantesRange=validDate(key)?key:null;practiceTopic='';practiceSection='';page='Cantes';render();
+ cantesMode='week';cantesRange=validDate(key)?key:null;practiceTopic='';practiceSection='';practiceOpen=false;page='Cantes';render();
 }
 function chooseCantesSubject(i){
  if(!subjects[i])return;
@@ -971,24 +979,26 @@ function openWeekCanteTopic(id){
 
 function practiceView(){
  const active=cantesFirstTopic(), topic=topics.find(t=>t.id===active);
- return `<div class="practice-workspace">${cantesBrowser()}
-  <section class="cw-active">
-   <p class="study-kicker">FICHA ABIERTA</p><h2 id="cwActiveHeading" tabindex="-1">${topic.m} · Tema ${topic.n}</h2>
-   <select id="ct" aria-label="Tema activo" hidden onchange="changePracticeTopic()">${topics.map(t=>`<option value="${t.id}" ${t.id===active?'selected':''}>${t.m} · Tema ${t.n}</option>`).join('')}</select>
-   <div id="practiceLabels" class="row"></div>
-  </section>
-  <section class="outline-card">
-   <div class="outline-header"><p class="study-kicker">ESQUEMA</p><h2>Partes del tema</h2><p id="autoSectionStatus" role="status">Buscando fichas de este tema…</p></div>
+ return `<div class="practice-workspace"><div id="canteBrowse">${cantesBrowser()}</div>
+  <select id="ct" aria-label="Tema activo" hidden onchange="changePracticeTopic()">${topics.map(t=>`<option value="${t.id}" ${t.id===active?'selected':''}>${t.m} · Tema ${t.n}</option>`).join('')}</select>
+  <section class="outline-card" id="cantePicker">
+   <div class="outline-header"><h2 id="cwActiveHeading" tabindex="-1">${topic.m} · Tema ${topic.n}</h2><p>Elige qué quieres cantar.</p></div>
+   <p class="study-helper" id="autoSectionStatus" role="status">Buscando epígrafes…</p>
    <select id="practiceScope" aria-label="Elige el ámbito del cante" onchange="pickPracticeSection()" hidden></select>
    <div id="outlineTree"></div>
    <details class="study-disclosure"><summary>Añadir mi propio epígrafe</summary>
-    <div class="row"><label for="newSection">Título</label><input id="newSection" type="text" maxlength="160" placeholder="Ej. La competencia objetiva"><button onclick="addPracticeSection();moveToPractice()">Añadir ficha</button></div>
+    <div class="row"><label for="newSection">Título</label><input id="newSection" type="text" maxlength="160" placeholder="Ej. La competencia objetiva"><button onclick="addPracticeSection()">Añadir ficha</button></div><p id="sectionAddStatus" role="status"></p>
    </details>
   </section>
-  <section id="practiceCard" class="practice-card" aria-labelledby="practiceHeading">
+  <section id="practiceCard" class="practice-card" aria-labelledby="practiceHeading" hidden>
+   <button type="button" class="cante-return" onclick="showCantePicker()">‹ Volver al esquema</button>
    <p class="study-kicker" id="practiceKind"></p><h2 id="practiceHeading" tabindex="-1"></h2>
-   <label class="study-field study-transcript">Tu transcripción<textarea id="transcript" placeholder="Pega aquí la transcripción del cante" oninput="keepPracticeDraft(this.value)"></textarea></label>
-   <p class="study-helper" id="practiceDraftHelp">Se guarda un borrador separado para esta ficha hasta que registres el cante.</p>
+   <label class="study-field study-transcript">Tu transcripción (opcional)<textarea id="transcript" placeholder="Pega aquí la transcripción del cante" oninput="keepPracticeDraft(this.value)"></textarea></label>
+   <div class="practice-fields"><label class="study-field">Minutos <input id="minutes" type="number" inputmode="decimal" min="0.1" max="1440" step="0.1" placeholder="Ej. 12"></label>
+    <label class="study-field">Cómo me lo sé <select id="mastery">${masteryNames.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></label></div>
+   <div class="study-actions cante-save"><button class="primary" onclick="recordPractice(false)">Guardar cante</button></div>
+   <div id="result" role="status"></div>
+   <details class="study-disclosure" id="practiceOptions"><summary>Más opciones</summary>
    <details class="study-disclosure" id="practiceReference"><summary>Ver o editar el texto de referencia</summary>
     <div id="sectionOnly" hidden><label class="study-field">Texto de este epígrafe<textarea id="sectionText" placeholder="Pega solo el fragmento que quieras comparar" oninput="saveSectionText(this.value)"></textarea></label>
      <div class="row"><button id="renameAutoSection" onclick="renameAutoSection()" hidden>Renombrar ficha</button><button id="resetAutoSection" onclick="resetAutoSection()" hidden>Restaurar original</button></div>
@@ -997,15 +1007,12 @@ function practiceView(){
      <p><small id="originalSource" role="status"></small></p><div class="row"><button onclick="resetOriginal()">Cargar original OCR</button><button id="copySection" onclick="copySectionSelection()" hidden>Usar selección para el epígrafe</button></div>
     </details>
    </details>
-   <div class="practice-fields"><label class="study-field">Minutos dedicados <input id="minutes" type="number" inputmode="decimal" min="0.1" max="1440" step="0.1" placeholder="Ej. 12"></label>
-    <label class="study-field">Cómo me lo sé <select id="mastery">${masteryNames.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></label></div>
    <details class="study-disclosure"><summary>Cronómetro</summary><div id="clock">00:00</div><div class="row"><button onclick="start()">Iniciar</button><button onclick="pause()">Pausar</button><button onclick="reset()">Reiniciar</button><button onclick="usePracticeTimer()">Usar tiempo</button></div></details>
-   <div class="row study-actions"><button class="primary" onclick="recordPractice(false)">Registrar práctica</button><button id="compareBtn" onclick="compare()">Comparar y registrar</button></div>
-   <div id="result" role="status"></div>
+   <details class="study-disclosure"><summary>Evaluar la transcripción o la grabación</summary>${evaluationView()}<button id="compareBtn" onclick="compare()">Comparar texto y registrar</button></details>
+   <details class="study-disclosure"><summary>Tiempo y dominio de este tema</summary><div id="practiceSummary"></div></details>
+   <details class="study-disclosure"><summary>Historial de cantes</summary><div id="practiceHistory"></div></details>
+   </details>
   </section>
-  <details class="study-group"><summary>Evaluar la transcripción o la grabación</summary>${evaluationView()}</details>
-  <details class="study-group"><summary>Tiempo y dominio de este tema</summary><div id="practiceSummary"></div></details>
-  <details class="study-group"><summary>Historial de cantes</summary><div id="practiceHistory"></div></details>
  </div>`;
 }
 function practiceDraftId(){
@@ -1018,40 +1025,55 @@ function keepPracticeDraft(value){
  if(value.trim())db.practiceDrafts[key]=value;else delete db.practiceDrafts[key];
  save();
 }
+function paintCanteStep(){
+ $('cantePicker').hidden=practiceOpen;$('practiceCard').hidden=!practiceOpen;
+ $('canteBrowse').hidden=practiceOpen;
+}
+function showCantePicker(){
+ practiceOpen=false;paintCanteStep();
+ $('cwActiveHeading')?.scrollIntoView?.({block:'start'});
+ $('cwActiveHeading')?.focus?.({preventScroll:true});
+}
 function chooseOutline(id){
- practiceSection=id;syncPractice();moveToPractice();
+ practiceSection=id;practiceOpen=true;syncPractice();moveToPractice();
 }
 function moveToPractice(){
  if(!$('practiceHeading')?.textContent)return;
- $('practiceHeading')?.scrollIntoView?.({behavior:'smooth',block:'start'});
+ $('practiceHeading')?.scrollIntoView?.({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
  $('practiceHeading')?.focus?.({preventScroll:true});
 }
 let lastOutlineTopic;
 function paintOutline(){
  const el=$('outlineTree'),select=$('ct');if(!el||!select)return;
  const topic=select.value, same=topic===lastOutlineTopic;
- const openSet=new Set(same&&el.querySelectorAll?[...el.querySelectorAll('details[open]')].map(e=>e.dataset.branch):[]);
+ const openSet=new Set(same&&el.querySelectorAll?[...el.querySelectorAll('[data-branch]:not([hidden])')].map(e=>e.dataset.branch):[]);
  lastOutlineTopic=topic;
  const all=sectionList(topic), main=all.filter(x=>x.auto&&!x.parent), manual=all.filter(x=>!x.auto);
  const button=(s,label,style='')=>`<button class="study-node ${style}" data-node="${esc(s?.id||'')}" type="button" aria-pressed="${practiceSection===(s?.id||'')}" onclick="chooseOutline(this.dataset.node)">${esc(label)}</button>`;
  let html=button(null,'Tema completo','whole-node');
  if(main.length){html+='<ol class="outline-list">'+main.map((s,i)=>{
-  const children=all.filter(x=>x.auto&&x.parent===s.id), selected=practiceSection===s.id||children.some(x=>x.id===practiceSection);
+  const children=all.filter(x=>x.auto&&x.parent===s.id);
   if(!children.length)return `<li><span class="outline-number">${i+1}</span>${button(s,s.label)}</li>`;
-  return `<li><span class="outline-number">${i+1}</span><details data-branch="${esc(s.id)}" ${selected||openSet.has(s.id)?'open':''}>
-   <summary class="outline-branch${selected?' active-branch':''}">${esc(s.label)} <small>${children.length} subep.</small></summary>
-   <div class="outline-children">${button(s,'Practicar el epígrafe completo','parent-node')}${children.map(k=>button(k,k.label,'child-node')).join('')}</div>
-  </details></li>`;
+  const expanded=children.some(x=>x.id===practiceSection)||openSet.has(s.id);
+  return `<li><span class="outline-number">${i+1}</span><div><div class="cante-part-row">
+   ${button(s,s.label)}<button type="button" class="cante-more" aria-label="Subepígrafes de ${esc(s.label)}" aria-expanded="${expanded}" aria-controls="cante-sub-${i}" onclick="toggleCanteChildren(this)">${expanded?'▾':'▸'} Subep.</button>
+   </div><div class="outline-children" id="cante-sub-${i}" data-branch="${esc(s.id)}" ${expanded?'':'hidden'}>${children.map(k=>button(k,k.label,'child-node')).join('')}</div>
+  </div></li>`;
  }).join('')+'</ol>'}
  if(manual.length)html+=`<div class="outline-my"><p class="study-kicker">MIS FICHAS</p>${manual.map(s=>button(s,s.label)).join('')}</div>`;
- if(!main.length&&!manual.length)html+='<p class="study-helper">Si aún no hay fichas, puedes importarlas en Ajustes o añadir un epígrafe a mano.</p>';
  el.innerHTML=html;
+}
+function toggleCanteChildren(button){
+ const panel=$(button.getAttribute('aria-controls'));if(!panel)return;
+ panel.hidden=!panel.hidden;
+ button.setAttribute('aria-expanded',String(!panel.hidden));
+ button.textContent=(panel.hidden?'▸ ':'▾ ')+'Subep.';
 }
 function paintPracticeHeading(){
  const topic=topics.find(t=>t.id===$('ct').value), part=currentSection();
  $('practiceCard').dataset??={};$('practiceCard').dataset.subject=topic?.i??0;
- $('practiceKind').textContent=part?(part.parent?'SUBEPÍGRAFE':'EPÍGRAFE'):'TEMA COMPLETO';
- $('practiceHeading').textContent=part?.label||topic?.m+' · Tema '+topic?.n;
+ $('practiceKind').textContent=topic?topic.m+' · Tema '+topic.n:'';
+ $('practiceHeading').textContent=part?.label||'Tema completo';
 }
 
 function sectionList(topic){
@@ -1061,7 +1083,10 @@ function currentSection(){
  return sectionList($('ct')?.value).find(v=>v.id===practiceSection);
 }
 function syncPractice(){
- const id=$('ct').value;practiceTopic=id;const t=topics.find(x=>x.id===id);if(t){$('practiceLabels').innerHTML=subjectPill(t.i)+difficultyPill(t);const h=$('cwActiveHeading');if(h)h.textContent=t.m+' · Tema '+t.n;}
+ const id=$('ct').value;practiceTopic=id;const t=topics.find(x=>x.id===id);
+ if(t){$('cwActiveHeading').textContent=t.m+' · Tema '+t.n;$('cantePicker').dataset.subject=t.i;}
+ $('practiceOptions').open=false;
+ const note=$('autoSectionStatus');note.hidden=outlinesInMemory.has(id);note.textContent='Buscando epígrafes…';
  const sections=sectionList(id);
  if(!sections.some(x=>x.id===practiceSection))practiceSection='';
  const options=sectionOptionGroups(id);
@@ -1076,23 +1101,24 @@ function syncPractice(){
  if($('evalSource'))$('evalSource').value='';
  if($('evalAudio'))$('evalAudio').value='';
  if($('evalButton'))$('evalButton').disabled=false;
- paintPracticeHeading();paintOutline();
+ paintPracticeHeading();paintOutline();paintCanteStep();
  renderPracticeStats();loadText();fetchAutomaticSections(id);
 }
-function changePracticeTopic(){practiceSection='';syncPractice()}
-function pickPracticeSection(){practiceSection=$('practiceScope').value;syncPractice()}
+function changePracticeTopic(){practiceOpen=false;practiceSection='';syncPractice()}
+function pickPracticeSection(){chooseOutline($('practiceScope').value)}
 function addPracticeSection(){
  const field=$('newSection'), id=$('ct').value;
  const label=field.value.trim().replace(/\s+/g,' ').slice(0,160);
- if(!label){$('result').textContent='Escribe el nombre del epígrafe.';field.focus();return}
+ const status=$('sectionAddStatus');
+ if(!label){status.textContent='Escribe el nombre del epígrafe.';field.focus();return}
  const list=sectionList(id);
  let existing=list.find(x=>x.label.toLocaleLowerCase('es')===label.toLocaleLowerCase('es'));
  if(!existing){
-  if(list.length>=100){$('result').textContent='Este tema ya tiene 100 epígrafes.';return}
+  if(list.length>=100){status.textContent='Este tema ya tiene 100 epígrafes.';return}
   existing={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),label,text:''};
   db.epigrafes??={};db.epigrafes[id]=[...manualOnly(id),existing];save();
  }
- field.value='';practiceSection=existing.id;syncPractice();
+ field.value='';status.textContent='';chooseOutline(existing.id);
 }
 function saveSectionText(value){
  const current=currentSection();if(!current)return;
