@@ -72,7 +72,7 @@
 @media (max-width:570px){.tm-grid{grid-template-columns:1fr}}
 @media (min-width:550px){.tm-page .tm-subject{font-size:.96rem}}
 
-</style><header><h1>Oral LAJ</h1><small style="color:#dce6ef">Preparación del segundo ejercicio · 1.7</small></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+.scenario-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.scenario-choices button,.scenario-choices label{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}.scenario-choices input{max-width:100%}.scenario-choices button[aria-pressed=true]{background:#e5f1fb;border:2px solid #2f5b87;color:#1b3d60}.scenario-card details,.scenario-banner{background:#edf4fb}.scenario-card details{padding:10px;border-radius:8px}.scenario-card summary{cursor:pointer}.scenario-banner p{margin:4px 0 8px}</style><header><h1>Oral LAJ</h1><small style="color:#dce6ef">Preparación del segundo ejercicio · 1.8</small></header><main><nav id="nav"></nav><div id="view"></div></main><script>
 const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.')}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return iso(new Date())}
 function offset(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
@@ -104,63 +104,124 @@ function deadlines(g){
  const examCutoff=g.exam?offset(g.exam,-1):'';
  return [g.due,examCutoff].filter(Boolean).sort()[0]||'';
 }
+const scenarioPresets=[
+ ['max','Súper exigente',45],['hard','Exigente',34],['real','Realista',30],['minimum','Emergencia',24]
+];
+function scenarioState(){
+ const old=db.scenarios||{}, mode=scenarioPresets.some(x=>x[0]===old.mode)?old.mode:'real';
+ const limits=Object.fromEntries(scenarioPresets.map(([k,_,def])=>[k,Number.isInteger(old.limits?.[k])&&old.limits[k]>=1&&old.limits[k]<=150?old.limits[k]:def]));
+ return {mode,limits};
+}
+function activeScenario(){
+ const s=scenarioState(),row=scenarioPresets.find(x=>x[0]===s.mode);
+ return {key:s.mode,label:row[1],count:s.limits[s.mode]};
+}
+function pickScenario(key){
+ if(!scenarioPresets.some(x=>x[0]===key))return;
+ db.scenarios={...scenarioState(),mode:key};save();render();
+}
+function saveScenarioLimits(){
+ const s=scenarioState(), read=scenarioPresets.map(([k])=>Number($('scenarioLimit_'+k).value)),status=$('scenarioStatus');
+ if(read.some((v,i)=>!Number.isInteger(v)||v<1||v>150||i>0&&v>read[i-1])){status.textContent='Pon entre 1 y 150 temas por ritmo, en orden de mayor a menor.';return}
+ db.scenarios={mode:s.mode,limits:Object.fromEntries(scenarioPresets.map(([k],i)=>[k,read[i]]))};save();render();$('scenarioStatus').textContent='Ritmos guardados.';
+}
+function openScenarioPlan(){page='Objetivos';render();$('scenarioCard')?.scrollIntoView?.({block:'start'})}
+function scenariosHtml(){
+ const s=scenarioState();
+ return `<section id="scenarioCard" class="scenario-card"><h2>Ritmo semanal</h2><p>Elige cuántos temas intentar por tanda de jueves a miércoles. Cambiar de ritmo recalcula la propuesta, no toca tu planning guardado.</p>
+ <div class="scenario-choices">${scenarioPresets.map(([k,label])=>`<button onclick="pickScenario('${k}')" aria-pressed="${s.mode===k}"><b>${label}</b><span>${s.limits[k]} temas</span></button>`).join('')}</div>
+ <details><summary>Editar ritmos</summary><form onsubmit="event.preventDefault();saveScenarioLimits()"><div class="scenario-choices">
+ ${scenarioPresets.map(([k,label])=>`<label>${label}<input type="number" id="scenarioLimit_${k}" min="1" max="150" value="${s.limits[k]}"></label>`).join('')}</div>
+ <button type="submit">Guardar ritmos</button></form></details><p id="scenarioStatus" role="status"></p></section>`;
+}
+function scenarioBanner(){
+ const mode=activeScenario(),deadline=deadlines(savedGoals());
+ return `<section class="scenario-banner"><p><b>${mode.label} · ${mode.count} temas por tanda</b></p>
+ <p>${deadline?'Recalcula lo que aún puedes cubrir hasta '+nice(deadline)+'.':'Añade el plazo de Alfonso para repartir lo pendiente.'}</p>
+ <button class="primary" onclick="openScenarioPlan()">Recalcular hasta el plazo</button></section>`;
+}
 function goalProjection(g,asOf=today()){
  const cutoff=deadlines(g);if(!cutoff)return null;
  const loggedThrough=asOf<cutoff?asOf:cutoff;
  const ids=new Set(topics.map(t=>t.id)), done=new Set(db.logs.filter(x=>validDate(x.date)&&x.date>=g.start&&x.date<=loggedThrough&&ids.has(x.id)).map(x=>x.id));
  const remaining=topics.filter(t=>!done.has(t.id));
- const start=g.start>asOf?g.start:asOf;
- const weeks=[];
+ const start=g.start>asOf?g.start:asOf, weeks=[], mode=activeScenario();
+ const studyDays=Math.min(7,Math.max(1,Math.floor(+db.settings.days||6)));
  if(start<=cutoff){
-  const daysPerWeek=Math.min(7,Math.max(1,Math.floor(+db.settings.days||6)));
-  const weeklyTarget=Math.min(topics.length,Math.max(1,Math.floor(+db.settings.count||30)));
   for(let week=weeklyKey(start);week<=cutoff&&weeks.length<105;week=offset(week,7)){
    const cante=offset(week,6),first=start>week?start:week,last=catchMin(cante,cutoff);
-   const wholeStudy=Array.from({length:daysPerWeek},(_,i)=>offset(week,i));
-   const days=wholeStudy.filter(d=>d>=first&&d<=last).length;
-   weeks.push({week,first,last,cante,days,capacity:weeklyTarget*days/daysPerWeek,assigned:[],effort:0});
+   const usable=Array.from({length:studyDays},(_,i)=>offset(week,i)).filter(d=>d>=first&&d<=last);
+   const finished=new Set(db.logs.filter(x=>done.has(x.id)&&x.date>=week&&x.date<=cante&&x.date<=loggedThrough).map(x=>x.id)).size;
+   const capacity=Math.max(0,Math.min(Math.floor(mode.count*usable.length/studyDays),mode.count-finished));
+   weeks.push({week,first,last,cante,days:usable.length,usable,capacity,finished,assigned:[],effort:0});
   }
  }
- const totalDays=weeks.reduce((n,w)=>n+w.days,0), capacity=Math.floor(weeks.reduce((n,w)=>n+w.capacity,0)+1e-8);
- if(totalDays&&remaining.length){
-  // Allocate exact slots proportionally, then respect matching existing weekly plans within those slots.
-  const alive=weeks.filter(w=>w.days);
-  for(const w of alive){w.target=Math.floor(remaining.length*w.days/totalDays);w.remainder=remaining.length*w.days/totalDays-w.target}
-  let extra=remaining.length-alive.reduce((n,w)=>n+w.target,0);
-  for(const w of [...alive].sort((a,b)=>b.remainder-a.remainder||a.first.localeCompare(b.first))){if(extra-->0)w.target++}
-  const pool=new Map(remaining.map(t=>[t.id,t]));
-  function put(w,t){w.assigned.push(t);w.effort+=cost(t);pool.delete(t.id)}
-  for(const w of alive){
-   const fixedWeeks=Object.keys(db.plans).filter(k=>validDate(k)&&weeklyKey(k)===w.week);
-   for(const k of fixedWeeks){for(const x of db.plans[k]||[]){if(w.assigned.length>=w.target)break;const t=pool.get(x.id);if(t)put(w,t)}}
-  }
-  const weights=[2,3,2], weightSum=7;
-  const desired=weights.map((v,i)=>Math.min(remaining.filter(t=>t.i===i).length,remaining.length*v/weightSum));
-  const order=[...pool.values()].sort((a,b)=>priority(b)-priority(a)||cost(b)-cost(a)||desired[b.i]-desired[a.i]||a.n-b.n);
-  for(const t of order){
-   const candidates=alive.filter(w=>w.assigned.length<w.target);
-   candidates.sort((a,b)=>{const weight=w=>w.effort/w.days+0.25*w.assigned.filter(x=>x.i===t.i).length/w.days;return weight(a)-weight(b)||a.first.localeCompare(b.first)});
-   put(candidates[0],t);
-  }
+ const totalDays=weeks.reduce((n,w)=>n+w.days,0), capacity=weeks.reduce((n,w)=>n+w.capacity,0);
+ const oldOrder=new Map();
+ for(const k of Object.keys(db.plans).filter(validDate).sort()){
+  if(k>cutoff)continue;
+  for(const x of db.plans[k]||[])if(!x.done&&!oldOrder.has(x.id))oldOrder.set(x.id,k);
  }
- return {cutoff,done,remaining,weeks,totalDays,capacity};
+ const pool=new Map(remaining.map(t=>[t.id,t]));
+ function put(w,t){w.assigned.push(t);w.effort+=cost(t);pool.delete(t.id)}
+ const subjectPattern=[1,0,2,1,0,2,1];
+ for(const w of weeks){
+   if(!w.capacity||!pool.size)continue;
+   // Work that was already selected in an earlier missed week gets first chance.
+   const earlier=[...pool.values()].filter(t=>oldOrder.has(t.id)&&weeklyKey(oldOrder.get(t.id))<w.week);
+   earlier.sort((a,b)=>oldOrder.get(a.id).localeCompare(oldOrder.get(b.id))||priority(b)-priority(a));
+   // Reserve some room for the rest of the syllabus and all three subjects.
+   for(const t of earlier.slice(0,Math.min(w.capacity,Math.ceil(w.capacity*.45))))put(w,t);
+   for(const k of Object.keys(db.plans).filter(k=>validDate(k)&&weeklyKey(k)===w.week)){
+    for(const x of db.plans[k]||[]){
+     if(w.assigned.length>=Math.ceil(w.capacity*.75))break;
+     const t=pool.get(x.id);if(t)put(w,t);
+    }
+   }
+   for(let i=0;w.assigned.length<w.capacity&&pool.size;i++){
+    const order=[...pool.values()].sort((a,b)=>priority(b)-priority(a)||(a.i===1?-1:0)-(b.i===1?-1:0)||a.n-b.n);
+    const target=subjectPattern[i%subjectPattern.length];
+    const t=order.find(t=>t.i===target)||order[0];
+    put(w,t);
+   }
+ }
+ return {cutoff,done,remaining,weeks,totalDays,capacity,left:[...pool.values()],mode};
 }
-function catchMin(a,b){return a<b?a:b}
-function rangeTopicList(ts){const n=[...ts].map(t=>t.n).sort((a,b)=>a-b),parts=[];for(let i=0;i<n.length;i++){let a=n[i],b=a;while(n[i+1]===b+1)b=n[++i];parts.push(a===b?String(a):a+'–'+b)}return parts.join(', ')}
+function activeScenarioWeek(w){
+ return Object.keys(db.fixed||{}).find(k=>validDate(k)&&weeklyKey(k)===w.week&&w.first<=db.fixed[k]?.end&&k<=w.last)||w.week;
+}
 function applyGoalWeek(key){
  const g=savedGoals(), proj=goalProjection(g), w=proj?.weeks.find(x=>x.week===key);
- if(!w||!w.assigned.length)return;
- if(db.fixed[key]||Object.keys(db.plans).some(k=>validDate(k)&&weeklyKey(k)===key&&db.plans[k].length)){alert('Esa semana ya tiene un planning. No se ha modificado.');return}
- if(!confirm('¿Pasar '+w.assigned.length+' temas al planning de esa semana?'))return;
- const days=Math.min(7,Math.max(1,Math.floor(+db.settings.days||6))), left=Math.max(0,wholeDays(key,w.first)),right=Math.min(days-1,wholeDays(key,w.last));
- if(left>right)return;
- const loads=Array(days).fill(0);
- db.plans[key]=w.assigned.map(t=>{let day=left;for(let k=left+1;k<=right;k++)if(loads[k]<loads[day])day=k;loads[day]+=cost(t);return{id:t.id,day,done:false}});
- save();selection=key;page='Planning';render();
+ if(!w?.assigned.length||!w.usable.length)return;
+ const actual=activeScenarioWeek(w), old=db.plans[actual]||[];
+ const done=old.filter(x=>x.done), doneIds=new Set(done.map(x=>x.id));
+ const picked=w.assigned.filter(t=>!doneIds.has(t.id));
+ if(!confirm((old.length?'¿Actualizar':'¿Guardar')+' esta tanda con '+picked.length+' temas pendientes? Los ya completados se quedan.'))return;
+ const limits=db.fixed[actual]?.end||w.last;
+ const legal=w.usable.filter(d=>d>=actual&&d<=limits).map(d=>wholeDays(actual,d));if(!legal.length)return;
+ db.scenarioUndo??={};
+ db.scenarioUndo[actual]=old.map(x=>({...x}));
+ const loads=Object.fromEntries(legal.map(d=>[d,0]));
+ for(const e of done)if(Object.hasOwn(loads,e.day)){const t=topics.find(t=>t.id===e.id);loads[e.day]+=t?cost(t):1}
+ db.plans[actual]=[...done,...picked.map(t=>{
+   const d=legal.reduce((best,n)=>loads[n]<loads[best]?n:best,legal[0]);
+   loads[d]+=cost(t);return{id:t.id,day:d,done:false};
+ })];
+ save();selection=actual;page='Planning';render();
 }
+function undoScenario(){
+ const key=week(), previous=db.scenarioUndo?.[key];if(!Array.isArray(previous))return;
+ if(!confirm('¿Recuperar el reparto anterior conservando lo que ya has completado?'))return;
+ const done=(db.plans[key]||[]).filter(x=>x.done), byId=new Map(done.map(x=>[x.id,x]));
+ db.plans[key]=previous.map(x=>byId.get(x.id)||x).concat(done.filter(x=>!previous.some(p=>p.id===x.id)));
+ delete db.scenarioUndo[key];save();render();
+}
+
+function catchMin(a,b){return a<b?a:b}
+function rangeTopicList(ts){const n=[...ts].map(t=>t.n).sort((a,b)=>a-b),parts=[];for(let i=0;i<n.length;i++){let a=n[i],b=a;while(n[i+1]===b+1)b=n[++i];parts.push(a===b?String(a):a+'–'+b)}return parts.join(', ')}
 function goalHtml(){
  const g=savedGoals(),p=goalProjection(g), examDays=g.exam?wholeDays(today(),g.exam):null;
- let html=`<section><h2>Fechas de la vuelta</h2><p>La tanda empieza el jueves y se cierra con el cante del miércoles.</p>
+ let html=`${scenariosHtml()}<section><h2>Fechas de la vuelta</h2><p>La tanda empieza el jueves y se cierra con el cante del miércoles.</p>
  <form onsubmit="event.preventDefault();saveGoals()">
  <label>Desde cuándo cuenta esta vuelta <input autocomplete="off" type="date" id="goalStart" required value="${g.start}"></label>
  <label>Fecha límite de Alfonso <input autocomplete="off" type="date" id="goalDue" value="${g.due}"></label>
@@ -168,21 +229,23 @@ function goalHtml(){
  <button class="primary" type="submit">Guardar fechas</button> <p id="goalStatus" role="status"></p></form>
  ${examDays===null?'':`<p><b>Oral:</b> ${labelDate(g.exam)} · ${examDays<0?'fecha pasada':examDays===0?'hoy':'faltan '+examDays+' días'}</p>`}</section>`;
  if(!p)return html+'<section><p>Añade un plazo o el día del oral para repartir los temas pendientes.</p></section>';
- const {done,remaining,weeks,totalDays,capacity,cutoff}=p;
- const overloaded=remaining.length>capacity;
+ const {done,remaining,weeks,totalDays,capacity,cutoff,left,mode}=p;
+ const overloaded=left.length>0, covered=remaining.length-left.length;
  html+=`<section><h2>${done.size} / ${topics.length} temas de la vuelta</h2><progress max="${topics.length}" value="${done.size}"></progress>
  <p>${remaining.length} pendientes · Último día de repaso: <b>${labelDate(cutoff)}</b>.</p>
  ${g.exam&&cutoff===offset(g.exam,-1)?'<p>La app no te asigna temas el día del examen.</p>':''}
  <p><small>Cuentan los temas distintos marcados como completados desde el inicio de la vuelta, no las sesiones repetidas ni los epígrafes sueltos.</small></p>
  ${!remaining.length?'<p><b>Vuelta completa.</b></p>':!totalDays?'<p><b>No quedan días de estudio antes de ese plazo.</b></p>':`<p>Faltan ${totalDays} días de estudio. Necesitas una media de <b>${new Intl.NumberFormat('es-ES',{maximumFractionDigits:1}).format(remaining.length/totalDays)} temas por día</b>.</p>
- ${overloaded?`<p><b>El plazo supera tu carga prevista:</b> faltan ${remaining.length} temas y, a tu ritmo, cabrían unos ${capacity}. La propuesta indica lo que exigiría el plazo, no que sea una carga asumible.</p>`:''}`}</section>`;
+ ${overloaded?`<p><b>Con el ritmo ${mode.label.toLowerCase()} caben ${covered} de ${remaining.length} pendientes.</b> Al llegar al plazo, habrías completado ${done.size+covered} de ${topics.length} y quedarían ${left.length} fuera de esta propuesta.</p>
+ <details><summary>Ver qué quedaría fuera del plazo</summary>${subjects.map((m,i)=>{const rest=left.filter(t=>t.i===i);return rest.length?`<p>${subjectPill(i)} <b>${rest.length}:</b> ${rangeTopicList(rest)}</p>`:''}).join('')}</details>`:''}`}</section>`;
  if(remaining.length&&totalDays){
-  html+='<section><h2>Reparto hasta el plazo</h2><p>La propuesta no cambia tus plannings guardados.</p>'+
+  html+='<section><h2>Reparto hasta el plazo</h2><p>Se tienen en cuenta los pendientes de las semanas anteriores. Solo se cambia una tanda si decides guardar su reparto.</p>'+
     weeks.filter(w=>w.days).map(w=>{
-     const has=Object.keys(db.plans).some(k=>validDate(k)&&weeklyKey(k)===w.week&&db.plans[k].length);
+     const has=!!db.plans[activeScenarioWeek(w)]?.length;
      return `<details class="topic"><summary><b>${nice(w.first)} – ${nice(w.last)}</b> · ${w.assigned.length} temas · ${w.days} días</summary>
      <p><small>Cante: ${labelDate(w.cante)}</small></p>${subjects.map((m,i)=>{const ts=w.assigned.filter(t=>t.i===i);return ts.length?`<p>${subjectPill(i)} <b>(${ts.length}):</b> ${rangeTopicList(ts)}</p>`:''}).join('')}
-     ${w.assigned.length&&!has?`<button onclick="applyGoalWeek('${w.week}')">Pasar esta semana a Planning</button>`:has?'<p><small>Ya tienes un planning para esta tanda. Lo he dejado intacto.</small></p>':''}</details>`
+     ${w.finished?`<p><small>${w.finished} ya hechos en esta tanda.</small></p>`:''}
+     ${w.assigned.length?`<button onclick="applyGoalWeek('${w.week}')">${has?'Actualizar esta tanda conservando los hechos':'Guardar esta tanda en Planning'}</button>`:''}</details>`
     }).join('')+'</section>';
  }
  return html;
@@ -379,7 +442,7 @@ function practiceFromTemario(id){
 
 function colorLegend(){return `<div class="legend"><p><small>La materia va en la etiqueta de color; la dificultad, al lado.</small></p><div class="row">${subjects.map((_,i)=>subjectPill(i)).join('')}</div></div>`}
 
-function rec(id){return db.r[id]||{}}function change(id,k,v){db.r[id]??={};db.r[id][k]=Number(v);save()}function opt(values,v){return '<option value="0">Sin valorar</option>'+values.map(([k,t])=>`<option value="${k}" ${+v===k?'selected':''}>${t}</option>`).join('')}function priority(t){let r=rec(t.id),age=r.last?Math.max(0,(Date.now()-new Date(r.last+'T00:00:00').getTime())/86400000):30;let interval=[7,14,7,3,2][r.diff||0];return (r.seen===1?6:r.seen===2?3:r.seen===3?0:2)+(r.diff||2)+Math.min(10,age/interval*3)}function cost(t){return [1,0.75,1,1.5,2][rec(t.id).diff||0]}function generate(){let old=db.plans[week()]||[];let days=daysCount();const first=Array.from({length:days},(_,n)=>dayDate(n)).findIndex(d=>d>=today());if(db.fixed[week()]){spread(old,days,Math.max(0,first));save();render();return}let done=old.filter(x=>x.done);let chosen=[...done],budget=db.settings.hours*db.settings.days;let used=done.reduce((s,x)=>s+cost(topics.find(t=>t.id===x.id)),0);let queues=subjects.map((_,i)=>topics.filter(t=>t.i===i&&!done.some(x=>x.id===t.id)).sort((a,b)=>priority(b)-priority(a)));let pattern=[1,0,2,1,0,2,1];let attempts=0;while(chosen.length<db.settings.count&&attempts<450){let q=queues[pattern[attempts++%pattern.length]],t=q.shift();if(!t)continue;if(used+cost(t)>budget)continue;chosen.push({id:t.id,done:false,day:0});used+=cost(t)}spread(chosen,days,Math.max(0,first));db.plans[week()]=chosen;save();render()}function complete(id){let x=(db.plans[week()]||[]).find(x=>x.id===id);if(!x||x.done)return;x.done=true;db.r[id]??={};let r=db.r[id];r.last=today();r.rounds=(r.rounds||0)+1;r.seen=r.rounds>=2||r.seen===3?3:2;db.logs.push({id,date:today()});save();render()}function render(){ $('nav').innerHTML=['Inicio','Temario','Planning','Objetivos','Cantes','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||db.settings.count}</h1><progress max="${plan.length||db.settings.count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=`${pacePanel()}<section><h2>${label()}</h2>${picker()}<button class="primary" onclick="generate()">${plan.length?'Reorganizar pendientes':'Generar planning'}</button><p><small>${db.fixed[week()]?'Planning importado. Reorganizar conserva sus temas y los ya completados.':'Por materia, dificultad y tiempo desde el último repaso. Conserva los temas completados.'}</small></p>${Array.from({length:daysCount()},(_,d)=>`<h3>${dateLabel(d)}</h3>${plan.filter(x=>x.day===d).map(x=>{let t=topics.find(t=>t.id===x.id);return `<div class="topic row" data-subject="${t.i}"><span class="topic-title" style="flex:1">${subjectPill(t.i)} <b>Tema ${t.n}</b> ${difficultyPill(t)} <small>${cost(t)} h estimadas</small></span><button ${x.done?'disabled':''} onclick="complete('${x.id}')">${x.done?'Hecho':'Completar'}</button></div>`}).join('')}`).join('')}</section>`;tickPace()}if(page==='Ajustes'){v.innerHTML=`${paceConfig()}<section><h2>Carga semanal</h2>${[['count','Temas objetivo',1,150],['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, no los originales OCR. Conserva el archivo OCR para volver a importarlo si cambias de dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" accept=".gz,.json,application/gzip,application/json" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" accept=".json,application/json" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();tick()}}let ocrDb;
+function rec(id){return db.r[id]||{}}function change(id,k,v){db.r[id]??={};db.r[id][k]=Number(v);save()}function opt(values,v){return '<option value="0">Sin valorar</option>'+values.map(([k,t])=>`<option value="${k}" ${+v===k?'selected':''}>${t}</option>`).join('')}function priority(t){let r=rec(t.id),age=r.last?Math.max(0,(Date.now()-new Date(r.last+'T00:00:00').getTime())/86400000):30;let interval=[7,14,7,3,2][r.diff||0];return (r.seen===1?6:r.seen===2?3:r.seen===3?0:2)+(r.diff||2)+Math.min(10,age/interval*3)}function cost(t){return [1,0.75,1,1.5,2][rec(t.id).diff||0]}function generate(){let old=db.plans[week()]||[];let days=daysCount();const first=Array.from({length:days},(_,n)=>dayDate(n)).findIndex(d=>d>=today());if(db.fixed[week()]){spread(old,days,Math.max(0,first));save();render();return}let done=old.filter(x=>x.done);let chosen=[...done],budget=db.settings.hours*db.settings.days;let used=done.reduce((s,x)=>s+cost(topics.find(t=>t.id===x.id)),0);let queues=subjects.map((_,i)=>topics.filter(t=>t.i===i&&!done.some(x=>x.id===t.id)).sort((a,b)=>priority(b)-priority(a)));let pattern=[1,0,2,1,0,2,1];let attempts=0;while(chosen.length<activeScenario().count&&attempts<450){let q=queues[pattern[attempts++%pattern.length]],t=q.shift();if(!t)continue;if(used+cost(t)>budget)continue;chosen.push({id:t.id,done:false,day:0});used+=cost(t)}spread(chosen,days,Math.max(0,first));db.plans[week()]=chosen;save();render()}function complete(id){let x=(db.plans[week()]||[]).find(x=>x.id===id);if(!x||x.done)return;x.done=true;db.r[id]??={};let r=db.r[id];r.last=today();r.rounds=(r.rounds||0)+1;r.seen=r.rounds>=2||r.seen===3?3:2;db.logs.push({id,date:today()});save();render()}function render(){ $('nav').innerHTML=['Inicio','Temario','Planning','Objetivos','Cantes','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=`${scenarioBanner()}${pacePanel()}<section><h2>${label()}</h2>${picker()}<button class="primary" onclick="generate()">${plan.length?'Reorganizar pendientes':'Generar planning'}</button> ${db.scenarioUndo?.[week()]?`<button onclick="undoScenario()">Recuperar reparto anterior</button>`:''}<p><small>${db.fixed[week()]?'Planning importado. Reorganizar conserva sus temas y los ya completados.':'Por materia, dificultad y tiempo desde el último repaso. Conserva los temas completados.'}</small></p>${Array.from({length:daysCount()},(_,d)=>`<h3>${dateLabel(d)}</h3>${plan.filter(x=>x.day===d).map(x=>{let t=topics.find(t=>t.id===x.id);return `<div class="topic row" data-subject="${t.i}"><span class="topic-title" style="flex:1">${subjectPill(t.i)} <b>Tema ${t.n}</b> ${difficultyPill(t)} <small>${cost(t)} h estimadas</small></span><button ${x.done?'disabled':''} onclick="complete('${x.id}')">${x.done?'Hecho':'Completar'}</button></div>`}).join('')}`).join('')}</section>`;tickPace()}if(page==='Ajustes'){v.innerHTML=`${paceConfig()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, no los originales OCR. Conserva el archivo OCR para volver a importarlo si cambias de dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" accept=".gz,.json,application/gzip,application/json" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" accept=".json,application/json" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();tick()}}let ocrDb;
 function openOcrDb(){
  if(ocrDb)return ocrDb;
  if(!('indexedDB' in window))return Promise.reject(Error('Almacenamiento no disponible'));
