@@ -72,7 +72,86 @@
 @media (max-width:570px){.tm-grid{grid-template-columns:1fr}}
 @media (min-width:550px){.tm-page .tm-subject{font-size:.96rem}}
 
-.scenario-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.scenario-choices button,.scenario-choices label{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}.scenario-choices input{max-width:100%}.scenario-choices button[aria-pressed=true]{background:#e5f1fb;border:2px solid #2f5b87;color:#1b3d60}.scenario-card details,.scenario-banner{background:#edf4fb}.scenario-card details{padding:10px;border-radius:8px}.scenario-card summary{cursor:pointer}.scenario-banner p{margin:4px 0 8px}</style><header><h1>Oral LAJ</h1><small style="color:#dce6ef">Preparación del segundo ejercicio · 1.8</small></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+.scenario-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.scenario-choices button,.scenario-choices label{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}.scenario-choices input{max-width:100%}.scenario-choices button[aria-pressed=true]{background:#e5f1fb;border:2px solid #2f5b87;color:#1b3d60}.scenario-card details,.scenario-banner{background:#edf4fb}.scenario-card details{padding:10px;border-radius:8px}.scenario-card summary{cursor:pointer}.scenario-banner p{margin:4px 0 8px}.cw-browser{padding:18px;border:1px solid #d5e0ed;background:#f2f6fc}
+.cw-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.cw-mode button{min-height:44px;font-weight:650;font-size:.92rem;padding:8px;line-height:1.26}
+.cw-mode button[aria-pressed=true]{background:#243e59;color:white;border-color:#243e59}
+.cw-week-caption{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;color:#334e68}.cw-week-caption span{font-size:.87rem}
+.cw-progress{font-size:.9rem;margin:8px 0 12px;color:#51667c}
+.cw-day{margin:8px 0;padding:3px 7px 6px;border:1px solid #d9e3ed;border-radius:10px;background:white}
+.cw-day summary{font-weight:680;min-height:39px;padding:8px 3px;cursor:pointer}
+.cw-day summary span{text-transform:capitalize}
+.cw-day summary small{margin-left:7px;font-size:.8rem;color:#51667c;font-weight:550;white-space:nowrap}
+.cw-topic{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;text-align:left;border-left:4px solid var(--subject);margin:5px 0;padding:8px;background:white}
+.cw-topic[aria-current=true]{border-top-color:#547391;border-inline-end-color:#547391;border-bottom-color:#547391;background:#f3f8fc}
+.cw-topic-text{min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}
+.cw-topic-text small{flex:1 0 100%;font-size:.79rem}
+.cw-verb{font-size:.84rem;font-weight:690;color:#26547b;flex-shrink:0}
+.cw-subject-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0}
+.cw-subject-tabs button{font-size:.81rem;min-height:44px;padding:5px;background:var(--subject-bg);color:var(--subject)}
+.cw-subject-tabs button[aria-pressed=true]{border:2px solid var(--subject);font-weight:700}
+.cw-all-list{max-height:24rem;overflow:auto;scrollbar-color:#97abbe transparent}
+.cw-active{border:1px solid #d6e2eb;border-top:4px solid #355675;background:#fff;padding:16px}
+.cw-active h2{scroll-margin-top:12px}.cw-active h2:focus{outline:none}
+.pl-page{--pl-ink:#172e42;--pl-muted:#476077;--pl-line:#d8e4ef;--pl-blue:#245481;color:var(--pl-ink)}
+.pl-page h2{color:inherit;letter-spacing:-.025em}
+.pl-page .pl-hero{display:flex;align-items:end;justify-content:space-between;gap:.8rem;margin:0 0 .65rem;padding:1.04rem 1rem;border:1px solid #cfe0ee;border-radius:1rem;background:#e8f1fa}
+.pl-cover{min-width:0}
+.pl-overline{margin:0 0 .26rem;font-size:.7rem;line-height:1.25;color:var(--pl-blue);letter-spacing:.075em;font-weight:790}
+.pl-cover h2{margin:0;font-size:clamp(1.65rem,6vw,2.1rem);line-height:1.12}
+.pl-period{margin:.36rem 0 0;font-size:.95rem;font-weight:670;color:var(--pl-muted)}
+.pl-cover-progress{min-width:5.7rem;padding:.54rem .63rem .32rem;border:1px solid #fff9;border-radius:.72rem;background:#fff9;text-align:center;line-height:1.13}
+.pl-cover-progress div{display:flex;justify-content:center;align-items:baseline;color:var(--pl-blue);font-variant-numeric:tabular-nums;white-space:nowrap;gap:.22rem}
+.pl-cover-progress strong{font-size:1.36rem}
+.pl-cover-progress small{font-size:.72rem;color:var(--pl-muted)}
+.pl-cover-progress progress{height:.46rem;margin-top:.2rem;display:block;accent-color:var(--pl-blue)}
+.pl-page .pl-actions,.pl-page .pl-agenda,.pl-page .pl-pace>section,.pl-page .scenario-banner{margin:.65rem 0;padding:.78rem .87rem;border:1px solid var(--pl-line);border-radius:.8rem}
+.pl-actions label{margin:0 0 .55rem}
+.pl-actions p{margin:.54rem 0 0;line-height:1.35}
+.pl-buttons{display:flex;gap:.42rem;flex-wrap:wrap}
+.pl-page button{min-height:44px}
+.pl-buttons button{font-size:.85rem;font-weight:660}
+.pl-page .pl-cantes{background:#e8f1fa;border:1px solid #91adc6;color:#184d7c}
+.pl-page .pl-cantes:disabled{opacity:.55;cursor:not-allowed}
+.pl-today-brief{display:flex;align-items:center;justify-content:space-between;gap:.44rem;margin:.65rem 0;padding:.46rem .72rem;border:1px solid #b9d1e5;border-radius:.72rem;background:#edf5fc}
+.pl-today-brief > div{display:flex;align-items:baseline;gap:.35rem .55rem;flex-wrap:wrap}
+.pl-today-brief strong{color:#184d7c;font-size:.95rem}
+.pl-today-brief span{color:var(--pl-muted);font-size:.79rem}
+.pl-today-brief button{flex-shrink:0;padding:.3rem .6rem;color:#184d7c;font-size:.79rem;font-weight:720}
+.pl-page .scenario-banner{background:#f3f7fb}
+.pl-page .scenario-banner p{line-height:1.32}
+.pl-page .scenario-banner button,.pl-page .pl-pace button{font-size:.83rem}
+.pl-page .pl-pace h2{margin:.1rem 0 .45rem;font-size:1.08rem}
+.pl-agenda-head{display:flex;align-items:end;justify-content:space-between;gap:.5rem;margin:.12rem 0 .63rem}
+.pl-agenda-head h2{margin:0;font-size:1.23rem;line-height:1.12}
+.pl-agenda-head small{color:var(--pl-muted);white-space:nowrap;font-size:.72rem}
+.pl-day{margin-block:.52rem;border:1px solid var(--pl-line);border-radius:.64rem;background:#f8fbfd;scroll-margin-top:.6rem;overflow:hidden}
+.pl-day[data-today=true]{border-color:#8fadc8;background:#edf5fc}
+.pl-day summary{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:.52rem;min-height:47px;padding:.47rem .5rem .47rem 1.65rem;list-style:none;cursor:pointer}
+.pl-day summary::-webkit-details-marker{display:none}
+.pl-day summary::before{content:'›';position:absolute;inset-inline-start:.6rem;top:50%;transform:translateY(-53%);color:var(--pl-blue);font-weight:770;font-size:1.16rem}
+.pl-day[open] summary::before{transform:translateY(-53%) rotate(90deg)}
+.pl-daytitle{display:flex;align-items:center;flex-wrap:wrap;gap:.14rem .34rem;min-width:0;line-height:1.15}
+.pl-daytitle strong{font-size:.93rem}
+.pl-daytitle strong::first-letter{text-transform:uppercase}
+.pl-daytitle small{flex:1 0 100%;font-size:.72rem;color:var(--pl-muted)}
+.pl-today-chip{display:inline-block;padding:.18em .42em;border-radius:.28rem;background:var(--pl-blue);color:#fff;font-size:.59rem;line-height:1.3;font-weight:770;letter-spacing:.04em}
+.pl-daycount{min-width:2.55rem;padding:.27rem .44rem;border:1px solid var(--pl-line);border-radius:.5rem;background:#fff;color:var(--pl-blue);text-align:center;white-space:nowrap;font-size:.77rem;font-variant-numeric:tabular-nums;font-weight:710}
+.pl-daybody{padding:0 .45rem .45rem}
+.pl-page .pl-topic{display:flex;align-items:center;justify-content:space-between;gap:.42rem;min-width:0;margin:.37rem 0 0;padding:.47rem .45rem .47rem .53rem;border:1px solid var(--pl-line);border-inline-start:4px solid var(--subject);border-radius:.53rem;background:#fff}
+.pl-topic-info{min-width:0}
+.pl-topic-name,.pl-topic-meta{display:flex;flex-wrap:wrap;gap:.25rem .4rem;align-items:center}
+.pl-topic-name b{font-size:.88rem;white-space:nowrap}
+.pl-topic-meta{margin-top:.21rem}
+.pl-topic-meta small,.pl-page .pl-topic .subject-pill,.pl-page .pl-topic .difficulty-pill{font-size:.75rem}
+.pl-page .pl-topic .subject-pill,.pl-page .pl-topic .difficulty-pill{padding:.17rem .4rem}
+.pl-topic button{flex-shrink:0;padding:.33rem .45rem;font-size:.76rem;font-weight:700}
+.pl-done{flex-shrink:0;font-size:.76rem;padding:.42rem .49rem;color:#225c40;background:#e4f2e9;border-radius:.4rem;font-weight:720}
+.pl-empty{margin:.5rem 0;color:var(--pl-muted);line-height:1.35;font-size:.85rem}
+.pl-page :focus-visible{outline:2px solid #1b65a8;outline-offset:2px}
+.pl-day summary:focus-visible{outline-offset:-3px}
+
+</style><header><h1>Oral LAJ</h1><small style="color:#dce6ef">Preparación del segundo ejercicio · 1.9</small></header><main><nav id="nav"></nav><div id="view"></div></main><script>
 const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.')}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return iso(new Date())}
 function offset(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
@@ -134,6 +213,63 @@ function scenariosHtml(){
  ${scenarioPresets.map(([k,label])=>`<label>${label}<input type="number" id="scenarioLimit_${k}" min="1" max="150" value="${s.limits[k]}"></label>`).join('')}</div>
  <button type="submit">Guardar ritmos</button></form></details><p id="scenarioStatus" role="status"></p></section>`;
 }
+const visualDaysOpen=new Map();
+function visualPlanning(plan){
+ const current=today(), key=week(), length=db.fixed[week()]?daysCount():7;
+ const days=Array.from({length},(_,i)=>({date:dayDate(i),label:dateLabel(i),items:plan.filter(x=>x.day===i&&topics.some(t=>t.id===x.id))}));
+ const actualToday=days.find(d=>d.date===current), all=days.flatMap(d=>d.items), finished=all.filter(x=>x.done).length;
+ const activeDay=actualToday?.date||(days.find(d=>d.date>current&&d.items.length)?.date)||(days.find(d=>d.items.length)?.date);
+ const pickedCurrent=current>=key&&current<=offset(key,length-1);
+ return `<div class="pl-page">
+  <section class="pl-hero" aria-labelledby="plTitle">
+   <div class="pl-cover"><p class="pl-overline">ORAL LAJ · TU SEMANA</p><h2 id="plTitle">Planning</h2><p class="pl-period">${esc(label())}</p></div>
+   <div class="pl-cover-progress"><div><strong>${finished}</strong><span> / ${all.length}</span></div><small>temas hechos</small><progress aria-label="Temas completados esta tanda" max="${all.length||1}" value="${finished}"></progress></div>
+  </section>
+  <section class="pl-actions" aria-label="Acciones de la tanda">
+   ${picker()}
+   <div class="pl-buttons"><button class="primary" onclick="generate()">${plan.length?'Reorganizar pendientes':'Generar planning'}</button>
+   <button class="pl-cantes" onclick="openCantesWeek(week())" ${all.length?'':'disabled'}>Cantar esta tanda</button>
+   ${db.scenarioUndo?.[key]?'<button onclick="undoScenario()">Recuperar reparto anterior</button>':''}</div>
+   <p><small>${db.fixed[key]?'Tu planning importado. Se conservan sus temas y los que ya completaste.':'Reparte por materia, dificultad y tiempo desde el último repaso. Conserva los temas hechos.'}</small></p>
+  </section>
+  ${actualToday?`<div class="pl-today-brief"><div><strong>Hoy</strong><span>${actualToday.items.length?actualToday.items.filter(x=>!x.done).length+' pendientes de '+actualToday.items.length:'Sin temas asignados'}</span></div><button onclick="jumpVisualToday()">Ver hoy ↓</button></div>`:pickedCurrent?'':`<div class="pl-today-brief"><div><strong>Otra tanda</strong><span>El ritmo de estudio sigue mostrando el día real de hoy.</span></div><button onclick="selection=null;render()">Tanda actual</button></div>`}
+  <div class="pl-scenario">${scenarioBanner()}</div>
+  <div class="pl-pace">${pacePanel()}</div>
+  <section class="pl-agenda" aria-label="Temas por día"><div class="pl-agenda-head"><div><p class="pl-overline">DE JUEVES A MIÉRCOLES</p><h2>Temas por día</h2></div><small>${all.length} en la tanda</small></div>
+    ${!all.length?'<p class="pl-empty">Todavía no hay temas en esta tanda. Genera el planning o elige un ritmo para empezar.</p>':''}
+    <div class="pl-days">${days.map(d=>visualPlanningDay(d,current,activeDay)).join('')}</div>
+  </section>
+ </div>`;
+}
+function visualPlanningDay(d,current,activeDay){
+ const n=d.items.length, completed=d.items.filter(x=>x.done).length;
+ const todayBadge=d.date===current;
+ const plannedHours=d.items.reduce((h,x)=>h+cost(topics.find(t=>t.id===x.id)),0);
+ const isOpen=visualDaysOpen.has(d.date)?visualDaysOpen.get(d.date):d.date===activeDay;
+ return `<details id="plDay-${d.date}" class="pl-day" ${todayBadge?'data-today="true"':''} ${isOpen?'open':''} ontoggle="rememberVisualDay('${d.date}',this.open)">
+  <summary id="plSummary-${d.date}"><span class="pl-daytitle"><strong>${esc(d.label)}</strong>${todayBadge?'<span class="pl-today-chip">HOY</span>':''}<small>${n?'Estimación: '+plannedHours.toLocaleString('es-ES')+' h':'Sin temas asignados'}</small></span><span class="pl-daycount" aria-label="${completed} de ${n} temas hechos">${n?completed+' / '+n:'—'}</span></summary>
+  <div class="pl-daybody">${d.items.length?d.items.map(x=>visualPlanningTopic(x,d.date)).join(''):'<p class="pl-empty">No hay temas previstos.</p>'}</div>
+ </details>`;
+}
+function visualPlanningTopic(x,date){
+ const t=topics.find(t=>t.id===x.id);
+ return `<article class="pl-topic" data-subject="${t.i}" ${x.done?'data-complete="true"':''}><div class="pl-topic-info">
+  <div class="pl-topic-name"><b>Tema ${t.n}</b> ${subjectPill(t.i)}</div>
+  <div class="pl-topic-meta">${difficultyPill(t)} <small>${cost(t).toLocaleString('es-ES')} h estimadas</small></div>
+ </div>${x.done?'<span class="pl-done"><span aria-hidden="true">✓</span> Hecho</span>':`<button onclick="completeVisualTopic('${x.id}','${date}')" aria-label="Completar tema ${t.n} de ${esc(t.m)}">Completar</button>`}</article>`;
+}
+function rememberVisualDay(date,open){visualDaysOpen.set(date,!!open)}
+function jumpVisualToday(){
+ const date=today(), day=$('plDay-'+date);
+ if(!day)return;
+ day.open=true;rememberVisualDay(date,true);
+ day.scrollIntoView?.({block:'start'});$('plSummary-'+date)?.focus();
+}
+function completeVisualTopic(id,date){
+ rememberVisualDay(date,true);complete(id);
+ $('plSummary-'+date)?.focus({preventScroll:true});
+}
+
 function scenarioBanner(){
  const mode=activeScenario(),deadline=deadlines(savedGoals());
  return `<section class="scenario-banner"><p><b>${mode.label} · ${mode.count} temas por tanda</b></p>
@@ -442,7 +578,7 @@ function practiceFromTemario(id){
 
 function colorLegend(){return `<div class="legend"><p><small>La materia va en la etiqueta de color; la dificultad, al lado.</small></p><div class="row">${subjects.map((_,i)=>subjectPill(i)).join('')}</div></div>`}
 
-function rec(id){return db.r[id]||{}}function change(id,k,v){db.r[id]??={};db.r[id][k]=Number(v);save()}function opt(values,v){return '<option value="0">Sin valorar</option>'+values.map(([k,t])=>`<option value="${k}" ${+v===k?'selected':''}>${t}</option>`).join('')}function priority(t){let r=rec(t.id),age=r.last?Math.max(0,(Date.now()-new Date(r.last+'T00:00:00').getTime())/86400000):30;let interval=[7,14,7,3,2][r.diff||0];return (r.seen===1?6:r.seen===2?3:r.seen===3?0:2)+(r.diff||2)+Math.min(10,age/interval*3)}function cost(t){return [1,0.75,1,1.5,2][rec(t.id).diff||0]}function generate(){let old=db.plans[week()]||[];let days=daysCount();const first=Array.from({length:days},(_,n)=>dayDate(n)).findIndex(d=>d>=today());if(db.fixed[week()]){spread(old,days,Math.max(0,first));save();render();return}let done=old.filter(x=>x.done);let chosen=[...done],budget=db.settings.hours*db.settings.days;let used=done.reduce((s,x)=>s+cost(topics.find(t=>t.id===x.id)),0);let queues=subjects.map((_,i)=>topics.filter(t=>t.i===i&&!done.some(x=>x.id===t.id)).sort((a,b)=>priority(b)-priority(a)));let pattern=[1,0,2,1,0,2,1];let attempts=0;while(chosen.length<activeScenario().count&&attempts<450){let q=queues[pattern[attempts++%pattern.length]],t=q.shift();if(!t)continue;if(used+cost(t)>budget)continue;chosen.push({id:t.id,done:false,day:0});used+=cost(t)}spread(chosen,days,Math.max(0,first));db.plans[week()]=chosen;save();render()}function complete(id){let x=(db.plans[week()]||[]).find(x=>x.id===id);if(!x||x.done)return;x.done=true;db.r[id]??={};let r=db.r[id];r.last=today();r.rounds=(r.rounds||0)+1;r.seen=r.rounds>=2||r.seen===3?3:2;db.logs.push({id,date:today()});save();render()}function render(){ $('nav').innerHTML=['Inicio','Temario','Planning','Objetivos','Cantes','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=`${scenarioBanner()}${pacePanel()}<section><h2>${label()}</h2>${picker()}<button class="primary" onclick="generate()">${plan.length?'Reorganizar pendientes':'Generar planning'}</button> ${db.scenarioUndo?.[week()]?`<button onclick="undoScenario()">Recuperar reparto anterior</button>`:''}<p><small>${db.fixed[week()]?'Planning importado. Reorganizar conserva sus temas y los ya completados.':'Por materia, dificultad y tiempo desde el último repaso. Conserva los temas completados.'}</small></p>${Array.from({length:daysCount()},(_,d)=>`<h3>${dateLabel(d)}</h3>${plan.filter(x=>x.day===d).map(x=>{let t=topics.find(t=>t.id===x.id);return `<div class="topic row" data-subject="${t.i}"><span class="topic-title" style="flex:1">${subjectPill(t.i)} <b>Tema ${t.n}</b> ${difficultyPill(t)} <small>${cost(t)} h estimadas</small></span><button ${x.done?'disabled':''} onclick="complete('${x.id}')">${x.done?'Hecho':'Completar'}</button></div>`}).join('')}`).join('')}</section>`;tickPace()}if(page==='Ajustes'){v.innerHTML=`${paceConfig()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, no los originales OCR. Conserva el archivo OCR para volver a importarlo si cambias de dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" accept=".gz,.json,application/gzip,application/json" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" accept=".json,application/json" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();tick()}}let ocrDb;
+function rec(id){return db.r[id]||{}}function change(id,k,v){db.r[id]??={};db.r[id][k]=Number(v);save()}function opt(values,v){return '<option value="0">Sin valorar</option>'+values.map(([k,t])=>`<option value="${k}" ${+v===k?'selected':''}>${t}</option>`).join('')}function priority(t){let r=rec(t.id),age=r.last?Math.max(0,(Date.now()-new Date(r.last+'T00:00:00').getTime())/86400000):30;let interval=[7,14,7,3,2][r.diff||0];return (r.seen===1?6:r.seen===2?3:r.seen===3?0:2)+(r.diff||2)+Math.min(10,age/interval*3)}function cost(t){return [1,0.75,1,1.5,2][rec(t.id).diff||0]}function generate(){let old=db.plans[week()]||[];let days=daysCount();const first=Array.from({length:days},(_,n)=>dayDate(n)).findIndex(d=>d>=today());if(db.fixed[week()]){spread(old,days,Math.max(0,first));save();render();return}let done=old.filter(x=>x.done);let chosen=[...done],budget=db.settings.hours*db.settings.days;let used=done.reduce((s,x)=>s+cost(topics.find(t=>t.id===x.id)),0);let queues=subjects.map((_,i)=>topics.filter(t=>t.i===i&&!done.some(x=>x.id===t.id)).sort((a,b)=>priority(b)-priority(a)));let pattern=[1,0,2,1,0,2,1];let attempts=0;while(chosen.length<activeScenario().count&&attempts<450){let q=queues[pattern[attempts++%pattern.length]],t=q.shift();if(!t)continue;if(used+cost(t)>budget)continue;chosen.push({id:t.id,done:false,day:0});used+=cost(t)}spread(chosen,days,Math.max(0,first));db.plans[week()]=chosen;save();render()}function complete(id){let x=(db.plans[week()]||[]).find(x=>x.id===id);if(!x||x.done)return;x.done=true;db.r[id]??={};let r=db.r[id];r.last=today();r.rounds=(r.rounds||0)+1;r.seen=r.rounds>=2||r.seen===3?3:2;db.logs.push({id,date:today()});save();render()}function render(){ $('nav').innerHTML=['Inicio','Temario','Planning','Objetivos','Cantes','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${paceConfig()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, no los originales OCR. Conserva el archivo OCR para volver a importarlo si cambias de dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" accept=".gz,.json,application/gzip,application/json" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" accept=".json,application/json" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}}let ocrDb;
 function openOcrDb(){
  if(ocrDb)return ocrDb;
  if(!('indexedDB' in window))return Promise.reject(Error('Almacenamiento no disponible'));
@@ -644,13 +780,132 @@ function resetAutoSection(){
 
 const masteryNames=['Sin valorar','Mal','Regular','Bien','Muy bien'];
 let practiceTopic='', practiceSection='';
+let cantesMode='week',cantesRange=null,cantesSubject=0,cantesFilter='';
+function selectedCantesWeek(){return validDate(cantesRange)?cantesRange:actualWeekKey(today())}
+function cantesWeekEnd(key){return db.fixed?.[key]?.end||offset(key,6)}
+function weekCantesTopics(key=selectedCantesWeek()){
+ const byId=new Map(topics.map(t=>[t.id,t]));
+ return (db.plans[key]||[]).flatMap((row,position)=>{
+  const t=byId.get(row.id);
+  if(!t||!Number.isInteger(row.day)||row.day<0||row.day>6)return [];
+  return [{...t,day:row.day,date:offset(key,row.day),position}];
+ }).sort((a,b)=>a.day-b.day||a.position-b.position);
+}
+function cantesFirstTopic(){
+ if(topics.some(t=>t.id===practiceTopic))return practiceTopic;
+ const weekly=weekCantesTopics(), date=today();
+ return (weekly.find(t=>t.date===date)||weekly.find(t=>t.date>date)||weekly[0]||topics[0]).id;
+}
+function chooseCantesMode(mode){
+ if(mode!=='week'&&mode!=='all')return;
+ cantesMode=mode;paintCantesBrowser(true);
+}
+function changeCantesWeek(key){
+ if(key!==''&&!validDate(key))return;
+ cantesRange=key||null;paintCantesBrowser(true);
+}
+function openCantesWeek(key){
+ cantesMode='week';cantesRange=validDate(key)?key:null;practiceTopic='';practiceSection='';page='Cantes';render();
+}
+function chooseCantesSubject(i){
+ if(!subjects[i])return;
+ cantesSubject=i;cantesFilter='';paintCantesBrowser();$('cwSubject'+i)?.focus?.({preventScroll:true});
+}
+function searchCantes(value){
+ cantesFilter=String(value||'').trim();
+ const list=$('cwAllList');if(list)list.innerHTML=allCantesCards();
+}
+function cantesDateLabel(d){
+ return new Date(d+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'short'});
+}
+function cantesCounts(key){
+ const stop=cantesWeekEnd(key), counts=new Map();
+ for(const x of db.cantes){
+  if(!x?.id||!validDate(x.date)||x.date<key||x.date>stop)continue;
+  const n=counts.get(x.id)||{whole:0,sections:0};
+  if(x.sectionId)n.sections++;else n.whole++;
+  counts.set(x.id,n);
+ }
+ return counts;
+}
+function topicCanteButton(t,status=''){
+ const current=$('ct')?.value===t.id;
+ return `<button class="cw-topic" data-subject="${t.i}" data-cante-topic="${t.id}" aria-current="${current?'true':'false'}" onclick="openWeekCanteTopic(this.dataset.canteTopic)">
+  <span class="cw-topic-text"><b>Tema ${t.n}</b> <span class="subject-pill" data-subject="${t.i}">${subjects[t.i]}</span>${status?`<small>${status}</small>`:''}</span>
+  <span class="cw-verb">${current?'Abrir ficha':'Practicar'}</span>
+ </button>`;
+}
+function weekCantesBrowser(){
+ const key=selectedCantesWeek(), active=actualWeekKey(today()),list=weekCantesTopics(key), counts=cantesCounts(key), end=cantesWeekEnd(key), date=today();
+ const options=[...new Set([active,key,...Object.keys(db.plans).filter(validDate)])].sort();
+ const picker=options.length<2?'':`<label class="study-field">Tanda <select aria-label="Tanda de cantes" onchange="changeCantesWeek(this.value)">${options.map(k=>`<option value="${k}" ${k===key?'selected':''}>${k===active?'Esta semana · ':''}${nice(k)} – ${nice(cantesWeekEnd(k))}</option>`).join('')}</select></label>`;
+ const seen=list.filter(t=>counts.has(t.id)).length, full=list.filter(t=>counts.get(t.id)?.whole).length;
+ let html=`${picker}<div class="cw-week-caption"><b>${nice(key)} – ${nice(end)}</b><span>${list.length} ${list.length===1?'tema':'temas'} en el planning</span></div>`;
+ if(!list.length)return html+`<p>No hay temas asignados a esta tanda todavía.</p>
+ <div class="row"><button class="primary" onclick="returnToCantesPlanning()">Abrir Planning</button><button onclick="chooseCantesMode('all')">Ver todo el temario</button></div>`;
+ const groups=new Map();
+ for(const t of list){if(!groups.has(t.date))groups.set(t.date,[]);groups.get(t.date).push(t)}
+ const focus=groups.has(date)?date:([...groups.keys()].find(d=>d>=date)||[...groups.keys()][0]);
+ html+=`<p class="cw-progress"><b>${full}/${list.length}</b> cantes completos ${seen>full?`· ${seen-full} ${seen-full===1?'tema':'temas'} con práctica por epígrafes`:''}</p>`;
+ html+=[...groups].map(([d,ts])=>`<details class="cw-day" data-day="${d}" ${d===focus?'open':''}><summary><span>${cantesDateLabel(d)}${d===date?' · hoy':''}</span><small>${ts.length} ${ts.length===1?'tema':'temas'}</small></summary>${ts.map(t=>{
+   const n=counts.get(t.id);
+   return topicCanteButton(t,n?.whole?'Cante completo registrado':n?.sections?'Práctica por epígrafes':'');
+ }).join('')}</details>`).join('');
+ return html;
+}
+function allCantesCards(){
+ const q=cantesFilter.toLocaleLowerCase('es').replace(/^tema\s*/,'').trim();
+ const ts=topics.filter(t=>t.i===cantesSubject&&(!q||String(t.n)===q.replace(/^0+(?=\d)/,'')));
+ return ts.length?ts.map(t=>topicCanteButton(t)).join(''):'<p>No hay un tema con ese número en esta materia.</p>';
+}
+function allCantesBrowser(){
+ return `<div class="cw-subject-tabs" aria-label="Materias">
+ ${subjects.map((m,i)=>`<button id="cwSubject${i}" data-subject="${i}" aria-pressed="${i===cantesSubject}" onclick="chooseCantesSubject(${i})">${m}</button>`).join('')}
+ </div><label class="study-field">Buscar por número
+ <input type="search" inputmode="numeric" placeholder="Ej. 21" value="${esc(cantesFilter)}" oninput="searchCantes(this.value)">
+ </label><div class="cw-all-list" id="cwAllList">${allCantesCards()}</div>`;
+}
+function cantesBrowser(){
+ return `<section class="study-top cw-browser" aria-label="Elegir tema para cantar">
+ <p class="study-kicker">CUADERNO DE CANTES</p><h2>¿Qué vas a cantar?</h2>
+ <div class="cw-mode" aria-label="Vistas de Cantes">
+ <button id="cwModeWeek" type="button" aria-pressed="${cantesMode==='week'}" onclick="chooseCantesMode('week')">Cantes semanales</button>
+ <button id="cwModeAll" type="button" aria-pressed="${cantesMode==='all'}" onclick="chooseCantesMode('all')">Todo el temario</button>
+ </div><div id="cwBrowseBody"></div></section>`;
+}
+function paintCantesBrowser(focus=false,keepDays=false){
+ const v=$('cwBrowseBody');if(!v)return;
+ $('cwModeWeek')?.setAttribute?.('aria-pressed',String(cantesMode==='week'));
+ $('cwModeAll')?.setAttribute?.('aria-pressed',String(cantesMode==='all'));
+ const wasOpen=keepDays?[...(v.querySelectorAll?.('details.cw-day[open]')||[])].map(x=>x.dataset.day):[];
+ v.innerHTML=cantesMode==='week'?weekCantesBrowser():allCantesBrowser();
+ if(wasOpen.length)for(const e of v.querySelectorAll?.('details.cw-day')||[])e.open=wasOpen.includes(e.dataset.day);
+ if(focus)$(cantesMode==='week'?'cwModeWeek':'cwModeAll')?.focus?.({preventScroll:true});
+}
+function returnToCantesPlanning(){
+ selection=selectedCantesWeek();page='Planning';render();
+}
+function openWeekCanteTopic(id){
+ if(!topics.some(t=>t.id===id))return;
+ const control=$('ct');if(!control)return;
+ if(control.value!==id){control.value=id;changePracticeTopic()}
+ // Keep the day the user opened in view; update only selection styles.
+ const buttons=$('cwBrowseBody')?.querySelectorAll?.('[data-cante-topic]')||[];
+ for(const b of buttons){
+  const active=b.dataset.canteTopic===id;
+  b.setAttribute('aria-current',String(active));const verb=b.querySelector('.cw-verb');
+  if(verb)verb.textContent=active?'Abrir ficha':'Practicar';
+ }
+ const heading=$('cwActiveHeading');
+ if(heading){heading.scrollIntoView?.({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});heading.focus?.({preventScroll:true})}
+}
+
 function practiceView(){
- const active=topics.some(t=>t.id===practiceTopic)?practiceTopic:topics[0].id;
- return `<div class="practice-workspace">
-  <section class="study-top"><p class="study-kicker">CUADERNO DE CANTES</p><h2>Practicar</h2>
-   <label class="study-field">Elige un tema
-    <select id="ct" onchange="changePracticeTopic()">${topics.map(t=>`<option value="${t.id}" ${t.id===active?'selected':''}>${t.m} · Tema ${t.n}</option>`).join('')}</select>
-   </label>
+ const active=cantesFirstTopic(), topic=topics.find(t=>t.id===active);
+ return `<div class="practice-workspace">${cantesBrowser()}
+  <section class="cw-active">
+   <p class="study-kicker">FICHA ABIERTA</p><h2 id="cwActiveHeading" tabindex="-1">${topic.m} · Tema ${topic.n}</h2>
+   <select id="ct" aria-label="Tema activo" hidden onchange="changePracticeTopic()">${topics.map(t=>`<option value="${t.id}" ${t.id===active?'selected':''}>${t.m} · Tema ${t.n}</option>`).join('')}</select>
    <div id="practiceLabels" class="row"></div>
   </section>
   <section class="outline-card">
@@ -737,7 +992,7 @@ function currentSection(){
  return sectionList($('ct')?.value).find(v=>v.id===practiceSection);
 }
 function syncPractice(){
- const id=$('ct').value;practiceTopic=id;const t=topics.find(x=>x.id===id);if(t)$('practiceLabels').innerHTML=subjectPill(t.i)+difficultyPill(t);
+ const id=$('ct').value;practiceTopic=id;const t=topics.find(x=>x.id===id);if(t){$('practiceLabels').innerHTML=subjectPill(t.i)+difficultyPill(t);const h=$('cwActiveHeading');if(h)h.textContent=t.m+' · Tema '+t.n;}
  const sections=sectionList(id);
  if(!sections.some(x=>x.id===practiceSection))practiceSection='';
  const options=sectionOptionGroups(id);
@@ -810,7 +1065,7 @@ function recordPractice(compareTexts){
   practice.cover=Math.round(n/a.length*100);practice.match=Math.round(n/b.length*100);
   result.innerHTML=`<h3>Práctica registrada</h3><p>Cobertura léxica: ${practice.cover}% · Coincidencia: ${practice.match}% · ${Math.round(b.length/minutes)} palabras/minuto</p>${sect?'':`<p>${minutes>15?'Más de 15 minutos':'Dentro de 15 minutos'}</p>`}`;
  }else result.textContent='Práctica registrada.';
- db.cantes.push(practice);if(db.practiceDrafts)delete db.practiceDrafts[practiceDraftId()];save();renderPracticeStats();
+ db.cantes.push(practice);if(db.practiceDrafts)delete db.practiceDrafts[practiceDraftId()];save();renderPracticeStats();if(cantesMode==='week')paintCantesBrowser(false,true);
  $('minutes').value='';$('transcript').value='';$('mastery').value='0';
 }
 function compare(){recordPractice(true)}
