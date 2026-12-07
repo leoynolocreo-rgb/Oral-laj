@@ -1,5 +1,78 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#243b50"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>Oral LAJ</title><style> *{box-sizing:border-box}body{font:16px system-ui;background:#f3f5f7;color:#243b50;margin:0}main{max-width:760px;margin:auto;padding:16px}header{background:#243b50;color:white;padding:22px}h1{margin:0}h2{font-size:21px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}button,select,input,textarea{font:inherit;border:1px solid #c8d0d8;border-radius:8px;padding:10px;background:white;color:inherit}button{cursor:pointer}button.primary,nav button.active{background:#243b50;color:white}section,article{background:white;border-radius:12px;padding:14px;margin:10px 0}label{display:block;margin:10px 0}textarea{width:100%;min-height:120px}h3:first-letter{text-transform:uppercase}input[type=file]{max-width:100%}small{color:#607080}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.topic{border-bottom:1px solid #ddd;padding:12px 0}.topic select{max-width:100%;flex:1;min-width:135px}#clock{font-size:64px;font-variant-numeric:tabular-nums;text-align:center}progress{width:100%} .topic[data-subject]{border-inline-start:4px solid var(--subject);padding-inline-start:10px}.subject-pill,.difficulty-pill{display:inline-block;padding:3px 8px;border-radius:6px;line-height:1.35;font-size:.875rem;white-space:normal}.subject-pill{background:var(--subject-bg);color:var(--subject);font-weight:650}[data-subject="0"]{--subject-bg:#e9f4e8;--subject:#215a36}[data-subject="1"]{--subject-bg:#fff0df;--subject:#8f4109}[data-subject="2"]{--subject-bg:#e9f2ff;--subject:#164a86}[data-diff="0"]{--diff-bg:#eef2f6;--diff-fg:#344456}[data-diff="1"]{--diff-bg:#e1f4dd;--diff-fg:#245329}[data-diff="2"]{--diff-bg:#fff0ae;--diff-fg:#604600}[data-diff="3"]{--diff-bg:#ffebe8;--diff-fg:#8d2627}[data-diff="4"]{--diff-bg:#a92430;--diff-fg:#fff}.difficulty-pill,.diff-select{background:var(--diff-bg);color:var(--diff-fg)}.diff-select{border-color:var(--diff-fg)}.diff-select option{background:white;color:#243b50}.topic-title{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.legend{margin-block:10px 14px}.legend p{margin:4px 0}
- .pace-time{color:#33475d;background:#eef3f8;border-radius:6px;padding:3px 6px;font-weight:650}.pace-time.late{color:#842428;background:#ffebe8}</style><header><h1>Oral LAJ</h1><small style="color:#dce6ef">Preparación del segundo ejercicio · 1.6</small></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+ .pace-time{color:#33475d;background:#eef3f8;border-radius:6px;padding:3px 6px;font-weight:650}.pace-time.late{color:#842428;background:#ffebe8}.practice-workspace{display:grid;gap:12px}
+.practice-workspace>section,.practice-workspace>details{margin:0}
+.study-top{background:#e8f0f8;border:1px solid #d5e0ed;padding:18px}
+.study-kicker{font-size:.77rem;letter-spacing:.095em;font-weight:750;color:#49627a;margin:0 0 6px}
+.practice-workspace h2{margin:0 0 10px;line-height:1.27}
+.study-field{display:flex;flex-direction:column;gap:6px;min-width:0;font-weight:630}
+.study-field input,.study-field select,.study-field textarea{width:100%;font-weight:400}
+.study-helper{font-size:.87rem;line-height:1.5;color:#51667c;margin:8px 0}
+.outline-card{border:1px solid #d9e3ed}
+.outline-header p:last-child{font-size:.87rem;color:#51667c;margin:0 0 12px}
+.study-node{display:block;width:100%;min-height:44px;text-align:left;overflow-wrap:anywhere;line-height:1.36;border-color:#dbe4ed;margin:3px 0}
+.study-node[aria-pressed=true]{border:2px solid #2e5a84;background:#e6f0fa;color:#1b3d60;font-weight:700}
+.whole-node{background:#edf3f9;font-weight:700}
+.outline-list{list-style:none;padding:0;margin:10px 0}
+.outline-list>li{display:grid;grid-template-columns:27px minmax(0,1fr);align-items:start;gap:6px;margin:6px 0}
+.outline-number{border-radius:8px;display:grid;place-items:center;min-height:27px;background:#edf3f9;color:#355577;font-size:.8rem;font-weight:700;margin-top:8px}
+.outline-list details{min-width:0}
+.outline-branch{cursor:pointer;min-height:44px;padding:10px;border:1px solid #dbe4ed;border-radius:8px;line-height:1.38;background:#fafcfe;font-weight:650;overflow-wrap:anywhere}
+.outline-branch small{margin-inline-start:.35em;color:#51667c;font-size:.8rem;font-weight:500;white-space:nowrap}
+.outline-branch.active-branch{background:#e6f0fa;border-color:#6185ab}
+.outline-children{border-inline-start:2px solid #d7e3ef;padding-inline-start:9px;margin:5px 0 9px 5px}
+.child-node{font-size:.91rem;background:#f8fafc}
+.parent-node{font-size:.91rem;font-weight:650}
+.practice-card{border:1px solid #d5e0ed;border-top:4px solid var(--subject,#30577c);padding:17px}
+#practiceHeading{scroll-margin-top:12px;outline:none}
+.study-transcript textarea{min-height:145px;border:1.5px solid #86a4c1;background:#fcfdff;line-height:1.5}
+.practice-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.study-disclosure{border-top:1px solid #e0e8f0;margin-top:10px;padding-block:9px}
+.study-disclosure summary,.study-group>summary{cursor:pointer;font-weight:650;line-height:1.4;padding-block:4px}
+.study-group{background:white;border:1px solid #d9e3ed;border-radius:12px;padding:10px 14px}
+.study-group>section{padding-inline:0;margin-bottom:0}
+.study-actions{margin-top:12px}
+.practice-workspace button:focus-visible,.practice-workspace summary:focus-visible,.practice-workspace textarea:focus-visible{outline:2px solid #23578d;outline-offset:2px}
+@media (max-width:380px){.practice-fields{grid-template-columns:1fr}.study-top,.practice-card{padding:13px}.outline-list>li{grid-template-columns:23px minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.tm-page{--tm-ink:#172e42;--tm-muted:#4f6275;--tm-edge:#dbe4eb;color:var(--tm-ink)}
+.tm-page .tm-hero{display:flex;align-items:end;justify-content:space-between;gap:.8rem;margin:0 0 .85rem;padding:1.16rem 1rem;background:var(--subject-bg,#f0f5fa);border:1px solid var(--tm-edge);border-radius:1rem}
+.tm-eyebrow{margin:0 0 .3rem;color:var(--subject,#284860);font-size:.72rem;letter-spacing:.08em;font-weight:800}
+.tm-hero h2{margin:0;color:var(--tm-ink);font-size:clamp(1.65rem,6vw,2.1rem);letter-spacing:-.032em;line-height:1.12}
+.tm-intro{margin:.33rem 0 0;color:var(--tm-muted);font-size:.88rem}
+.tm-metric{flex:0 0 min(34%,8.5rem);min-width:5.5rem;padding:.54rem .64rem .3rem;border:1px solid #fff9;border-radius:.72rem;background:#fff9;text-align:center;line-height:1.15}
+.tm-score{font-variant-numeric:tabular-nums;color:var(--subject,#284860);font-size:.86rem;white-space:nowrap}
+.tm-score strong{font-size:1.33rem}
+.tm-metric small{display:block;color:var(--tm-muted);font-size:.72rem;margin:.13rem 0}
+.tm-metric progress{height:.45rem;accent-color:var(--subject,#284860)}
+.tm-subjects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.42rem;margin-bottom:.75rem}
+.tm-page .tm-subject{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:3.18rem;gap:.12rem;padding:.35rem .18rem;border:1px solid var(--tm-edge);border-radius:.7rem;line-height:1.13;color:var(--subject);font-size:.78rem;font-weight:760;text-align:center}
+.tm-subject small{font-size:.69rem;color:var(--tm-muted);font-weight:550}
+.tm-page .tm-subject[aria-pressed=true]{background:var(--subject-bg);border-color:var(--subject);box-shadow:0 0 0 1px var(--subject) inset}
+.tm-page .tm-search{padding:.77rem .88rem .69rem;margin:0 0 .65rem;border:1px solid var(--tm-edge);border-radius:.8rem}
+.tm-search label,.tm-fields label{margin:0 0 .3rem;color:var(--tm-muted);font-size:.79rem;font-weight:720}
+.tm-searchrow{display:flex;gap:.45rem}
+.tm-searchrow input{width:100%;min-width:0}
+.tm-searchrow button{padding-inline:.65rem}
+.tm-result{margin:.38rem 0 0;color:var(--tm-muted);font-size:.78rem}
+.tm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.tm-page .tm-card{min-width:0;margin:0;padding:.77rem .8rem .8rem;border:1px solid var(--tm-edge);border-inline-start:4px solid var(--subject);border-radius:.8rem;background:#fff;box-shadow:0 1px 2px #172e420d}
+.tm-cardhead{display:flex;align-items:center;justify-content:space-between;gap:.45rem;margin-bottom:.56rem}
+.tm-topic-heading{min-width:0}
+.tm-topic-heading h3{margin:0;color:var(--tm-ink);letter-spacing:-.023em;font-size:1.2rem;line-height:1.1}
+.tm-topic-heading p{margin:.25rem 0 0;color:var(--tm-muted);font-size:.75rem}
+.tm-page .tm-practice{flex-shrink:0;min-height:44px;padding:.42rem .59rem;background:var(--subject-bg);color:var(--subject);border-color:transparent;border-radius:.55rem;font-size:.81rem;font-weight:770}
+.tm-practice span{margin-inline-start:.13rem}
+.tm-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.43rem}
+.tm-fields label{min-width:0;margin:0}
+.tm-fields select{display:block;width:100%;min-width:0;min-height:44px;margin:.18rem 0 0;padding-inline:.39rem;font-weight:510;font-size:1rem}
+.tm-page :focus-visible{outline:2px solid #1b65a8;outline-offset:3px}
+.tm-page .tm-empty{grid-column:1/-1;margin:0;border:1px solid var(--tm-edge);border-radius:.8rem}
+.tm-empty h3{margin:.15rem 0 .3rem;font-size:1rem}
+.tm-empty p{margin:0;color:var(--tm-muted);font-size:.88rem}
+@media (max-width:570px){.tm-grid{grid-template-columns:1fr}}
+@media (min-width:550px){.tm-page .tm-subject{font-size:.96rem}}
+
+</style><header><h1>Oral LAJ</h1><small style="color:#dce6ef">Preparación del segundo ejercicio · 1.7</small></header><main><nav id="nav"></nav><div id="view"></div></main><script>
 const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.')}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return iso(new Date())}
 function offset(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
@@ -220,9 +293,93 @@ async function importPlan(file){if(!file)return;try{const x=JSON.parse(await fil
 for(const w of x.weeks){const old=db.plans[w.start]||[],byId=new Map(old.map(t=>[t.id,t]));const items=w.ids.map(id=>({...byId.get(id),id,done:!!byId.get(id)?.done,day:byId.get(id)?.day||0}));items.push(...old.filter(t=>t.done&&!w.ids.includes(t.id)));db.fixed[w.start]={end:w.end,ids:w.ids};const days=1+Math.round((new Date(w.end+'T12:00:00')-new Date(w.start+'T12:00:00'))/86400000);spread(items,days);db.plans[w.start]=items}for(const [id,r] of Object.entries(x.ratings||{})){if(topics.some(t=>t.id===id)&&[1,2,3].includes(r?.seen)&&[1,2,3,4].includes(r?.diff))db.r[id]??={seen:r.seen,diff:r.diff}}save();selection=null;page='Planning';render()}catch{alert('No se pudo importar el planning. Elige el archivo JSON del plan.')}}
 function subjectPill(i){return `<span class="subject-pill" data-subject="${i}">${subjects[i]}</span>`}
 function difficultyPill(t){const d=Number(rec(t.id).diff)||0;return `<span class="difficulty-pill" data-diff="${d}">${['Sin valorar','Muy fácil','Fácil','Difícil','Muy difícil'][d]||'Sin valorar'}</span>`}
+let temarioSearch='';
+const TM_SEEN=[[3,'Varias veces'],[2,'Pocas veces'],[1,'Nunca visto']];
+const TM_DIFF=[[1,'Muy fácil'],[2,'Fácil'],[3,'Difícil'],[4,'Muy difícil']];
+function temarioScope(){return topics.filter(t=>t.i===filter)}
+function temarioComplete(t){
+ const r=rec(t.id);
+ return TM_SEEN.some(([n])=>n===+r.seen)&&TM_DIFF.some(([n])=>n===+r.diff);
+}
+function temarioView(){
+ const group=temarioScope();
+ return `<div class="tm-page">
+  <section class="tm-hero" data-subject="${filter}" aria-labelledby="temarioTitle">
+    <div><p class="tm-eyebrow">ORAL LAJ · TU BIBLIOTECA</p><h2 id="temarioTitle">Mi temario</h2>
+    <p class="tm-intro">Clasifica tus temas y salta directamente al cante.</p></div>
+    <div class="tm-metric" id="tmMetric">${temarioMetric(group)}</div>
+  </section>
+  <div class="tm-subjects" role="group" aria-label="Materias">
+    ${subjects.map((m,i)=>`<button type="button" class="tm-subject" data-subject="${i}" aria-pressed="${filter===i}" onclick="setTemarioSubject(${i})"><span>${esc(m)}</span><small>${topics.filter(t=>t.i===i).length} temas</small></button>`).join('')}
+  </div>
+  <section class="tm-search" aria-label="Buscar temas">
+    <label for="tmQuery">Buscar por número</label><div class="tm-searchrow"><input id="tmQuery" type="search" inputmode="numeric" placeholder="Ej. 21" value="${esc(temarioSearch)}" oninput="filterTemario(this.value)"><button id="tmClear" type="button" onclick="clearTemarioSearch()" ${temarioSearch?'':'hidden'}>Borrar</button></div>
+    <p id="tmResults" class="tm-result" role="status">${esc(temarioResultLabel(group))}</p>
+  </section>
+  <div id="tmGrid" class="tm-grid">${temarioCards(group)}</div>
+ </div>`;
+}
+function temarioMetric(group=temarioScope()){
+ const complete=group.filter(temarioComplete).length;
+ return `<div class="tm-score"><strong>${complete}</strong> / ${group.length}</div><small>temas clasificados</small><progress aria-label="Temas clasificados" max="${group.length}" value="${complete}"></progress>`;
+}
+function temarioFind(group){
+ const q=temarioSearch.trim().toLocaleLowerCase('es');
+ if(!q)return group;
+ const parsed=q.match(/^(?:tema\s*)?0*(\d{1,2})$/);
+ return parsed?group.filter(t=>t.n===Number(parsed[1])):[];
+}
+function temarioResultLabel(group){
+ const n=temarioFind(group).length;
+ return `${n} ${n===1?'tema':'temas'} · ${subjects[filter]}`;
+}
+function temarioCards(group){
+ const found=temarioFind(group);
+ if(!found.length)return `<section class="tm-empty"><h3>No encuentro ese tema en ${esc(subjects[filter])}</h3><p>Comprueba el número o cambia de materia.</p></section>`;
+ return found.map(t=>{
+  const r=rec(t.id), diff=[1,2,3,4].includes(+r.diff)?+r.diff:0, seen=[1,2,3].includes(+r.seen)?+r.seen:0;
+  const rounds=Number.isFinite(+r.rounds)?Math.max(0,+r.rounds):0;
+  const lastDate=typeof r.last==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.last)&&Number.isFinite(Date.parse(r.last+'T12:00:00'))?nice(r.last):'';
+  return `<article class="tm-card" id="tmCard-${t.id}" data-subject="${t.i}" aria-labelledby="tmTitle-${t.id}">
+   <div class="tm-cardhead"><div class="tm-topic-heading"><h3 id="tmTitle-${t.id}">Tema ${t.n}</h3><p>${rounds===0?'Sin vueltas registradas':rounds+(rounds===1?' vuelta':' vueltas')}${lastDate?' · Última: '+esc(lastDate):''}</p></div>
+   <button type="button" class="tm-practice" onclick="practiceFromTemario('${t.id}')" aria-label="Practicar tema ${t.n} de ${esc(t.m)}">Practicar <span aria-hidden="true">→</span></button></div>
+   <div class="tm-fields">
+     <label>Lo he visto<select aria-label="Lo he visto, tema ${t.n}" onchange="rateTemario('${t.id}','seen',this)"><option value="0">Sin indicar</option>${TM_SEEN.map(([n,v])=>`<option value="${n}" ${n===seen?'selected':''}>${v}</option>`).join('')}</select></label>
+     <label>Dificultad<select class="diff-select" data-diff="${diff}" aria-label="Dificultad, tema ${t.n}" onchange="rateTemario('${t.id}','diff',this)">${opt(TM_DIFF,diff)}</select></label>
+   </div>
+  </article>`;
+ }).join('');
+}
+function setTemarioSubject(i){
+ if(!subjects[i]||i===filter)return;
+ filter=i;render();document.querySelector?.('.tm-subject[aria-pressed="true"]')?.focus();
+}
+function filterTemario(value){
+ temarioSearch=String(value).slice(0,30);
+ const group=temarioScope();
+ $('tmGrid').innerHTML=temarioCards(group);
+ $('tmResults').textContent=temarioResultLabel(group);
+ $('tmClear').hidden=!temarioSearch;
+}
+function clearTemarioSearch(){$('tmQuery').value='';filterTemario('');$('tmQuery').focus()}
+function rateTemario(id,key,control){
+ if(!topics.some(x=>x.id===id)||!['seen','diff'].includes(key))return;
+ const value=Number(control.value), allowed=key==='seen'?TM_SEEN:TM_DIFF;
+ if(value!==0&&!allowed.some(([n])=>n===value))return;
+ change(id,key,value);
+ if(key==='diff')control.dataset.diff=String(value);
+ $('tmMetric').innerHTML=temarioMetric();
+}
+function practiceFromTemario(id){
+ if(!topics.some(x=>x.id===id))return;
+ practiceTopic=id;practiceSection='';page='Cantes';render();
+ $('view').scrollIntoView?.({block:'start'});
+ $('ct')?.focus({preventScroll:true});
+}
+
 function colorLegend(){return `<div class="legend"><p><small>La materia va en la etiqueta de color; la dificultad, al lado.</small></p><div class="row">${subjects.map((_,i)=>subjectPill(i)).join('')}</div></div>`}
 
-function rec(id){return db.r[id]||{}}function change(id,k,v){db.r[id]??={};db.r[id][k]=Number(v);save()}function opt(values,v){return '<option value="0">Sin valorar</option>'+values.map(([k,t])=>`<option value="${k}" ${+v===k?'selected':''}>${t}</option>`).join('')}function priority(t){let r=rec(t.id),age=r.last?Math.max(0,(Date.now()-new Date(r.last+'T00:00:00').getTime())/86400000):30;let interval=[7,14,7,3,2][r.diff||0];return (r.seen===1?6:r.seen===2?3:r.seen===3?0:2)+(r.diff||2)+Math.min(10,age/interval*3)}function cost(t){return [1,0.75,1,1.5,2][rec(t.id).diff||0]}function generate(){let old=db.plans[week()]||[];let days=daysCount();const first=Array.from({length:days},(_,n)=>dayDate(n)).findIndex(d=>d>=today());if(db.fixed[week()]){spread(old,days,Math.max(0,first));save();render();return}let done=old.filter(x=>x.done);let chosen=[...done],budget=db.settings.hours*db.settings.days;let used=done.reduce((s,x)=>s+cost(topics.find(t=>t.id===x.id)),0);let queues=subjects.map((_,i)=>topics.filter(t=>t.i===i&&!done.some(x=>x.id===t.id)).sort((a,b)=>priority(b)-priority(a)));let pattern=[1,0,2,1,0,2,1];let attempts=0;while(chosen.length<db.settings.count&&attempts<450){let q=queues[pattern[attempts++%pattern.length]],t=q.shift();if(!t)continue;if(used+cost(t)>budget)continue;chosen.push({id:t.id,done:false,day:0});used+=cost(t)}spread(chosen,days,Math.max(0,first));db.plans[week()]=chosen;save();render()}function complete(id){let x=(db.plans[week()]||[]).find(x=>x.id===id);if(!x||x.done)return;x.done=true;db.r[id]??={};let r=db.r[id];r.last=today();r.rounds=(r.rounds||0)+1;r.seen=r.rounds>=2||r.seen===3?3:2;db.logs.push({id,date:today()});save();render()}function render(){ $('nav').innerHTML=['Inicio','Temario','Planning','Objetivos','Cantes','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||db.settings.count}</h1><progress max="${plan.length||db.settings.count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=`<section><div class="row">${subjects.map((m,i)=>`<button class="${filter===i?'primary':''}" onclick="filter=${i};render()">${m}</button>`).join('')}</div>${colorLegend()}${topics.filter(t=>t.i===filter).map(t=>{let r=rec(t.id);return `<div class="topic" data-subject="${t.i}"><div class="topic-title">${subjectPill(t.i)} <b>Tema ${t.n}</b></div> <small>${Number(r.rounds)||0} vueltas registradas · ${esc(r.last||'Sin fecha')}</small><div class="row"><select aria-label="Exposición previa" onchange="change('${t.id}','seen',this.value)">${opt([[3,'Varias veces'],[2,'Pocas veces'],[1,'Nunca visto']],r.seen)}</select><select class="diff-select" data-diff="${Number(r.diff)||0}" aria-label="Dificultad" onchange="change('${t.id}','diff',this.value);this.dataset.diff=this.value">${opt([[1,'Muy fácil'],[2,'Fácil'],[3,'Difícil'],[4,'Muy difícil']],r.diff)}</select></div></div>`}).join('')}</section>`}if(page==='Planning'){v.innerHTML=`${pacePanel()}<section><h2>${label()}</h2>${picker()}<button class="primary" onclick="generate()">${plan.length?'Reorganizar pendientes':'Generar planning'}</button><p><small>${db.fixed[week()]?'Planning importado. Reorganizar conserva sus temas y los ya completados.':'Por materia, dificultad y tiempo desde el último repaso. Conserva los temas completados.'}</small></p>${Array.from({length:daysCount()},(_,d)=>`<h3>${dateLabel(d)}</h3>${plan.filter(x=>x.day===d).map(x=>{let t=topics.find(t=>t.id===x.id);return `<div class="topic row" data-subject="${t.i}"><span class="topic-title" style="flex:1">${subjectPill(t.i)} <b>Tema ${t.n}</b> ${difficultyPill(t)} <small>${cost(t)} h estimadas</small></span><button ${x.done?'disabled':''} onclick="complete('${x.id}')">${x.done?'Hecho':'Completar'}</button></div>`}).join('')}`).join('')}</section>`;tickPace()}if(page==='Ajustes'){v.innerHTML=`${paceConfig()}<section><h2>Carga semanal</h2>${[['count','Temas objetivo',1,150],['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, no los originales OCR. Conserva el archivo OCR para volver a importarlo si cambias de dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" accept=".gz,.json,application/gzip,application/json" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" accept=".json,application/json" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();tick()}}let ocrDb;
+function rec(id){return db.r[id]||{}}function change(id,k,v){db.r[id]??={};db.r[id][k]=Number(v);save()}function opt(values,v){return '<option value="0">Sin valorar</option>'+values.map(([k,t])=>`<option value="${k}" ${+v===k?'selected':''}>${t}</option>`).join('')}function priority(t){let r=rec(t.id),age=r.last?Math.max(0,(Date.now()-new Date(r.last+'T00:00:00').getTime())/86400000):30;let interval=[7,14,7,3,2][r.diff||0];return (r.seen===1?6:r.seen===2?3:r.seen===3?0:2)+(r.diff||2)+Math.min(10,age/interval*3)}function cost(t){return [1,0.75,1,1.5,2][rec(t.id).diff||0]}function generate(){let old=db.plans[week()]||[];let days=daysCount();const first=Array.from({length:days},(_,n)=>dayDate(n)).findIndex(d=>d>=today());if(db.fixed[week()]){spread(old,days,Math.max(0,first));save();render();return}let done=old.filter(x=>x.done);let chosen=[...done],budget=db.settings.hours*db.settings.days;let used=done.reduce((s,x)=>s+cost(topics.find(t=>t.id===x.id)),0);let queues=subjects.map((_,i)=>topics.filter(t=>t.i===i&&!done.some(x=>x.id===t.id)).sort((a,b)=>priority(b)-priority(a)));let pattern=[1,0,2,1,0,2,1];let attempts=0;while(chosen.length<db.settings.count&&attempts<450){let q=queues[pattern[attempts++%pattern.length]],t=q.shift();if(!t)continue;if(used+cost(t)>budget)continue;chosen.push({id:t.id,done:false,day:0});used+=cost(t)}spread(chosen,days,Math.max(0,first));db.plans[week()]=chosen;save();render()}function complete(id){let x=(db.plans[week()]||[]).find(x=>x.id===id);if(!x||x.done)return;x.done=true;db.r[id]??={};let r=db.r[id];r.last=today();r.rounds=(r.rounds||0)+1;r.seen=r.rounds>=2||r.seen===3?3:2;db.logs.push({id,date:today()});save();render()}function render(){ $('nav').innerHTML=['Inicio','Temario','Planning','Objetivos','Cantes','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||db.settings.count}</h1><progress max="${plan.length||db.settings.count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=`${pacePanel()}<section><h2>${label()}</h2>${picker()}<button class="primary" onclick="generate()">${plan.length?'Reorganizar pendientes':'Generar planning'}</button><p><small>${db.fixed[week()]?'Planning importado. Reorganizar conserva sus temas y los ya completados.':'Por materia, dificultad y tiempo desde el último repaso. Conserva los temas completados.'}</small></p>${Array.from({length:daysCount()},(_,d)=>`<h3>${dateLabel(d)}</h3>${plan.filter(x=>x.day===d).map(x=>{let t=topics.find(t=>t.id===x.id);return `<div class="topic row" data-subject="${t.i}"><span class="topic-title" style="flex:1">${subjectPill(t.i)} <b>Tema ${t.n}</b> ${difficultyPill(t)} <small>${cost(t)} h estimadas</small></span><button ${x.done?'disabled':''} onclick="complete('${x.id}')">${x.done?'Hecho':'Completar'}</button></div>`}).join('')}`).join('')}</section>`;tickPace()}if(page==='Ajustes'){v.innerHTML=`${paceConfig()}<section><h2>Carga semanal</h2>${[['count','Temas objetivo',1,150],['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, no los originales OCR. Conserva el archivo OCR para volver a importarlo si cambias de dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" accept=".gz,.json,application/gzip,application/json" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" accept=".json,application/json" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();tick()}}let ocrDb;
 function openOcrDb(){
  if(ocrDb)return ocrDb;
  if(!('indexedDB' in window))return Promise.reject(Error('Almacenamiento no disponible'));
@@ -398,7 +555,7 @@ async function fetchAutomaticSections(id){
  const current=$('ct'), scope=$('practiceScope'), state=$('autoSectionStatus');
  if(!current||current.value!==id||!scope||!state)return;
  const item=outlinesInMemory.get(id);
- scope.innerHTML=sectionOptionGroups(id);scope.value=practiceSection;
+ scope.innerHTML=sectionOptionGroups(id);scope.value=practiceSection;paintOutline();
  const count=item?.outline?.[2].length||0;
  state.textContent=count?(item.mismatch?'Fichas disponibles. Para rellenar su texto, importa los originales OCR de este lote.':count+' fichas de este tema, contando los subepígrafes.'):
  'Si aún no hay fichas, puedes importarlas en Ajustes o añadir un epígrafe a mano.';
@@ -411,7 +568,7 @@ function renameAutoSection(){
  db.autoSectionLabels??={};db.autoSectionLabels[topic]??={};
  db.autoSectionLabels[topic][current.id]=input.trim().replace(/\s+/g,' ').slice(0,160);
  save();const scope=$('practiceScope');scope.innerHTML=sectionOptionGroups(topic);scope.value=current.id;
- renderPracticeStats();
+ paintOutline();paintPracticeHeading();renderPracticeStats();
 }
 function resetAutoSection(){
  const current=currentSection(), box=$('sectionText'), topic=$('ct').value;
@@ -426,20 +583,90 @@ const masteryNames=['Sin valorar','Mal','Regular','Bien','Muy bien'];
 let practiceTopic='', practiceSection='';
 function practiceView(){
  const active=topics.some(t=>t.id===practiceTopic)?practiceTopic:topics[0].id;
- return `<section><h2>Cronómetro ascendente</h2><div id="clock">00:00</div><div class="row"><button onclick="start()">Iniciar</button><button onclick="pause()">Pausar</button><button onclick="reset()">Reiniciar</button><button onclick="usePracticeTimer()">Usar tiempo del cronómetro</button></div></section>
- <section><h2>Practicar cante</h2><label>Tema <select id="ct" onchange="changePracticeTopic()">${topics.map(t=>`<option value="${t.id}" ${t.id===active?'selected':''}>${t.m} ${t.n}</option>`).join('')}</select></label>
- <p id="practiceLabels" class="row"></p><label>Qué quiero practicar <select id="practiceScope" onchange="pickPracticeSection()"></select></label>
- <p><small id="autoSectionStatus" role="status">Buscando fichas de este tema…</small></p><div class="row"><label for="newSection">Añadir un epígrafe</label><input id="newSection" type="text" maxlength="160" placeholder="Ej. 2. La competencia objetiva"><button onclick="addPracticeSection()">Añadir</button></div>
- <div id="sectionOnly" hidden><label>Texto de este epígrafe (opcional)<textarea id="sectionText" placeholder="Pega solo el fragmento de los apuntes que quieras comparar" oninput="saveSectionText(this.value)"></textarea></label><button id="renameAutoSection" onclick="renameAutoSection()" hidden>Cambiar título de la ficha</button> <button id="resetAutoSection" onclick="resetAutoSection()" hidden>Restaurar fragmento original</button><small> También puedes seleccionar el fragmento en el texto completo y pulsar «Usar selección».</small></div>
- <details id="practiceOriginal" open><summary>Texto original del tema</summary><label>Texto original<textarea id="original" oninput="saveOriginal(this.value)"></textarea></label><p><small id="originalSource" role="status"></small></p><div class="row"><button onclick="resetOriginal()">Cargar original OCR</button><button id="copySection" onclick="copySectionSelection()" hidden>Usar selección para el epígrafe</button></div></details>
- <label>Tiempo dedicado (minutos) <input id="minutes" type="number" inputmode="decimal" min="0.1" max="1440" step="0.1" placeholder="Ej. 12"></label>
- <label>Cómo me lo sé <select id="mastery">${masteryNames.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></label>
- <label>Transcripción (opcional)<textarea id="transcript" placeholder="Pégala desde Notas de Voz si quieres comparar"></textarea></label>
- <div class="row"><button class="primary" onclick="recordPractice(false)">Registrar práctica</button><button id="compareBtn" onclick="compare()">Comparar y registrar</button></div><div id="result" role="status"></div>
- <p><small>Practicar un epígrafe no marca el tema completo como hecho. La comparación solo mide coincidencia de palabras.</small></p></section>
- ${evaluationView()}<section aria-label="Resumen de práctica"><h2>Tiempo y dominio</h2><div id="practiceSummary"></div></section>
- <section><h2>Historial de cantes</h2><div id="practiceHistory"></div></section>`
+ return `<div class="practice-workspace">
+  <section class="study-top"><p class="study-kicker">CUADERNO DE CANTES</p><h2>Practicar</h2>
+   <label class="study-field">Elige un tema
+    <select id="ct" onchange="changePracticeTopic()">${topics.map(t=>`<option value="${t.id}" ${t.id===active?'selected':''}>${t.m} · Tema ${t.n}</option>`).join('')}</select>
+   </label>
+   <div id="practiceLabels" class="row"></div>
+  </section>
+  <section class="outline-card">
+   <div class="outline-header"><p class="study-kicker">ESQUEMA</p><h2>Partes del tema</h2><p id="autoSectionStatus" role="status">Buscando fichas de este tema…</p></div>
+   <select id="practiceScope" aria-label="Elige el ámbito del cante" onchange="pickPracticeSection()" hidden></select>
+   <div id="outlineTree"></div>
+   <details class="study-disclosure"><summary>Añadir mi propio epígrafe</summary>
+    <div class="row"><label for="newSection">Título</label><input id="newSection" type="text" maxlength="160" placeholder="Ej. La competencia objetiva"><button onclick="addPracticeSection();moveToPractice()">Añadir ficha</button></div>
+   </details>
+  </section>
+  <section id="practiceCard" class="practice-card" aria-labelledby="practiceHeading">
+   <p class="study-kicker" id="practiceKind"></p><h2 id="practiceHeading" tabindex="-1"></h2>
+   <label class="study-field study-transcript">Tu transcripción<textarea id="transcript" placeholder="Pega aquí la transcripción del cante" oninput="keepPracticeDraft(this.value)"></textarea></label>
+   <p class="study-helper" id="practiceDraftHelp">Se guarda un borrador separado para esta ficha hasta que registres el cante.</p>
+   <details class="study-disclosure" id="practiceReference"><summary>Ver o editar el texto de referencia</summary>
+    <div id="sectionOnly" hidden><label class="study-field">Texto de este epígrafe<textarea id="sectionText" placeholder="Pega solo el fragmento que quieras comparar" oninput="saveSectionText(this.value)"></textarea></label>
+     <div class="row"><button id="renameAutoSection" onclick="renameAutoSection()" hidden>Renombrar ficha</button><button id="resetAutoSection" onclick="resetAutoSection()" hidden>Restaurar original</button></div>
+    </div>
+    <details class="study-disclosure" id="practiceOriginal" open><summary>OCR del tema completo</summary><label class="study-field">Texto original<textarea id="original" oninput="saveOriginal(this.value)"></textarea></label>
+     <p><small id="originalSource" role="status"></small></p><div class="row"><button onclick="resetOriginal()">Cargar original OCR</button><button id="copySection" onclick="copySectionSelection()" hidden>Usar selección para el epígrafe</button></div>
+    </details>
+   </details>
+   <div class="practice-fields"><label class="study-field">Minutos dedicados <input id="minutes" type="number" inputmode="decimal" min="0.1" max="1440" step="0.1" placeholder="Ej. 12"></label>
+    <label class="study-field">Cómo me lo sé <select id="mastery">${masteryNames.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></label></div>
+   <details class="study-disclosure"><summary>Cronómetro</summary><div id="clock">00:00</div><div class="row"><button onclick="start()">Iniciar</button><button onclick="pause()">Pausar</button><button onclick="reset()">Reiniciar</button><button onclick="usePracticeTimer()">Usar tiempo</button></div></details>
+   <div class="row study-actions"><button class="primary" onclick="recordPractice(false)">Registrar práctica</button><button id="compareBtn" onclick="compare()">Comparar y registrar</button></div>
+   <div id="result" role="status"></div>
+  </section>
+  <details class="study-group"><summary>Evaluar la transcripción o la grabación</summary>${evaluationView()}</details>
+  <details class="study-group"><summary>Tiempo y dominio de este tema</summary><div id="practiceSummary"></div></details>
+  <details class="study-group"><summary>Historial de cantes</summary><div id="practiceHistory"></div></details>
+ </div>`;
 }
+function practiceDraftId(){
+ const topic=$('ct')?.value;
+ return topic?topic+':'+(currentSection()?.id||'completo'):'';
+}
+function keepPracticeDraft(value){
+ const key=practiceDraftId();if(!key)return;
+ db.practiceDrafts??={};
+ if(value.trim())db.practiceDrafts[key]=value;else delete db.practiceDrafts[key];
+ save();
+}
+function chooseOutline(id){
+ practiceSection=id;syncPractice();moveToPractice();
+}
+function moveToPractice(){
+ if(!$('practiceHeading')?.textContent)return;
+ $('practiceHeading')?.scrollIntoView?.({behavior:'smooth',block:'start'});
+ $('practiceHeading')?.focus?.({preventScroll:true});
+}
+let lastOutlineTopic;
+function paintOutline(){
+ const el=$('outlineTree'),select=$('ct');if(!el||!select)return;
+ const topic=select.value, same=topic===lastOutlineTopic;
+ const openSet=new Set(same&&el.querySelectorAll?[...el.querySelectorAll('details[open]')].map(e=>e.dataset.branch):[]);
+ lastOutlineTopic=topic;
+ const all=sectionList(topic), main=all.filter(x=>x.auto&&!x.parent), manual=all.filter(x=>!x.auto);
+ const button=(s,label,style='')=>`<button class="study-node ${style}" data-node="${esc(s?.id||'')}" type="button" aria-pressed="${practiceSection===(s?.id||'')}" onclick="chooseOutline(this.dataset.node)">${esc(label)}</button>`;
+ let html=button(null,'Tema completo','whole-node');
+ if(main.length){html+='<ol class="outline-list">'+main.map((s,i)=>{
+  const children=all.filter(x=>x.auto&&x.parent===s.id), selected=practiceSection===s.id||children.some(x=>x.id===practiceSection);
+  if(!children.length)return `<li><span class="outline-number">${i+1}</span>${button(s,s.label)}</li>`;
+  return `<li><span class="outline-number">${i+1}</span><details data-branch="${esc(s.id)}" ${selected||openSet.has(s.id)?'open':''}>
+   <summary class="outline-branch${selected?' active-branch':''}">${esc(s.label)} <small>${children.length} subep.</small></summary>
+   <div class="outline-children">${button(s,'Practicar el epígrafe completo','parent-node')}${children.map(k=>button(k,k.label,'child-node')).join('')}</div>
+  </details></li>`;
+ }).join('')+'</ol>'}
+ if(manual.length)html+=`<div class="outline-my"><p class="study-kicker">MIS FICHAS</p>${manual.map(s=>button(s,s.label)).join('')}</div>`;
+ if(!main.length&&!manual.length)html+='<p class="study-helper">Si aún no hay fichas, puedes importarlas en Ajustes o añadir un epígrafe a mano.</p>';
+ el.innerHTML=html;
+}
+function paintPracticeHeading(){
+ const topic=topics.find(t=>t.id===$('ct').value), part=currentSection();
+ $('practiceCard').dataset??={};$('practiceCard').dataset.subject=topic?.i??0;
+ $('practiceKind').textContent=part?(part.parent?'SUBEPÍGRAFE':'EPÍGRAFE'):'TEMA COMPLETO';
+ $('practiceHeading').textContent=part?.label||topic?.m+' · Tema '+topic?.n;
+}
+
 function sectionList(topic){
  return [...automaticSections(topic),...manualOnly(topic)];
 }
@@ -456,7 +683,13 @@ function syncPractice(){
  only.hidden=copy.hidden=!current;$('resetAutoSection').hidden=!current?.auto;$('renameAutoSection').hidden=!current?.auto;
  $('practiceOriginal').open=!current;
  $('sectionText').value=current?.text||'';
- $('minutes').value='';$('mastery').value='0';$('transcript').value='';$('result').textContent='';
+ $('minutes').value='';$('mastery').value='0';$('transcript').value=db.practiceDrafts?.[practiceDraftId()]||'';$('result').textContent='';
+ if($('evalStatus'))$('evalStatus').textContent='';
+ if($('evalReport'))$('evalReport').innerHTML='';
+ if($('evalSource'))$('evalSource').value='';
+ if($('evalAudio'))$('evalAudio').value='';
+ if($('evalButton'))$('evalButton').disabled=false;
+ paintPracticeHeading();paintOutline();
  renderPracticeStats();loadText();fetchAutomaticSections(id);
 }
 function changePracticeTopic(){practiceSection='';syncPractice()}
@@ -514,7 +747,7 @@ function recordPractice(compareTexts){
   practice.cover=Math.round(n/a.length*100);practice.match=Math.round(n/b.length*100);
   result.innerHTML=`<h3>Práctica registrada</h3><p>Cobertura léxica: ${practice.cover}% · Coincidencia: ${practice.match}% · ${Math.round(b.length/minutes)} palabras/minuto</p>${sect?'':`<p>${minutes>15?'Más de 15 minutos':'Dentro de 15 minutos'}</p>`}`;
  }else result.textContent='Práctica registrada.';
- db.cantes.push(practice);save();renderPracticeStats();
+ db.cantes.push(practice);if(db.practiceDrafts)delete db.practiceDrafts[practiceDraftId()];save();renderPracticeStats();
  $('minutes').value='';$('transcript').value='';$('mastery').value='0';
 }
 function compare(){recordPractice(true)}
