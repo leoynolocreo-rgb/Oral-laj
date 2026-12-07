@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#243b50"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>Oral LAJ</title><style> *{box-sizing:border-box}body{font:16px system-ui;background:#f3f5f7;color:#243b50;margin:0}main{max-width:760px;margin:auto;padding:16px}header{background:#243b50;color:white;padding:22px}h1{margin:0}h2{font-size:21px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}button,select,input,textarea{font:inherit;border:1px solid #c8d0d8;border-radius:8px;padding:10px;background:white;color:inherit}button{cursor:pointer}button.primary,nav button.active{background:#243b50;color:white}section,article{background:white;border-radius:12px;padding:14px;margin:10px 0}label{display:block;margin:10px 0}textarea{width:100%;min-height:120px}h3:first-letter{text-transform:uppercase}input[type=file]{max-width:100%}small{color:#607080}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.topic{border-bottom:1px solid #ddd;padding:12px 0}.topic select{max-width:100%;flex:1;min-width:135px}#clock{font-size:64px;font-variant-numeric:tabular-nums;text-align:center}progress{width:100%}</style><header><h1>Oral LAJ</h1><small style="color:#dce6ef">Preparación del segundo ejercicio · 1.2</small></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#243b50"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>Oral LAJ</title><style> *{box-sizing:border-box}body{font:16px system-ui;background:#f3f5f7;color:#243b50;margin:0}main{max-width:760px;margin:auto;padding:16px}header{background:#243b50;color:white;padding:22px}h1{margin:0}h2{font-size:21px}nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}button,select,input,textarea{font:inherit;border:1px solid #c8d0d8;border-radius:8px;padding:10px;background:white;color:inherit}button{cursor:pointer}button.primary,nav button.active{background:#243b50;color:white}section,article{background:white;border-radius:12px;padding:14px;margin:10px 0}label{display:block;margin:10px 0}textarea{width:100%;min-height:120px}h3:first-letter{text-transform:uppercase}input[type=file]{max-width:100%}small{color:#607080}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.topic{border-bottom:1px solid #ddd;padding:12px 0}.topic select{max-width:100%;flex:1;min-width:135px}#clock{font-size:64px;font-variant-numeric:tabular-nums;text-align:center}progress{width:100%}</style><header><h1>Oral LAJ</h1><small style="color:#dce6ef">Preparación del segundo ejercicio · 1.3</small></header><main><nav id="nav"></nav><div id="view"></div></main><script>
 const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.')}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return iso(new Date())}
 function offset(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
@@ -9,11 +9,116 @@ function dayDate(n){return offset(week(),n)}
 function dateLabel(n){const isoDay=dayDate(n),d=new Date(isoDay+'T12:00:00');return d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'short'})+(d.getDay()===3?' · cante':'')}
 function daysCount(){return db.fixed[week()]?1+Math.round((new Date(db.fixed[week()].end+'T12:00:00')-new Date(week()+'T12:00:00'))/86400000):db.settings.days}
 function label(){return `${nice(week())} – ${nice(db.fixed[week()]?.end||offset(week(),6))}`}
+function validDate(v){
+ if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;
+ const d=new Date(v+'T12:00:00');return Number.isFinite(+d)&&iso(d)===v;
+}
+function wholeDays(a,b){return Math.round((Date.parse(b+'T12:00:00Z')-Date.parse(a+'T12:00:00Z'))/86400000)}
+function weeklyKey(date){const d=new Date(date+'T12:00:00');return offset(date,-(d.getDay()+3)%7)}
+function savedGoals(){const g=db.goals||{};return {start:validDate(g.start)?g.start:today(),due:validDate(g.due)?g.due:'',exam:validDate(g.exam)?g.exam:''}}
+function nextCante(date){return offset(weeklyKey(date),6)}
+function labelDate(v){return new Date(v+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}
+function saveGoals(){
+ const start=$('goalStart').value,due=$('goalDue').value,exam=$('goalExam').value, status=$('goalStatus');
+ if(!validDate(start)||due&&!validDate(due)||exam&&!validDate(exam)){status.textContent='Revisa las fechas.';return}
+ if(due&&due<start){status.textContent='El plazo no puede ser anterior al inicio de la vuelta.';return}
+ if(exam&&exam<=start&&(!db.goals?.exam||exam!==db.goals.exam)){status.textContent='La fecha de examen debe ser posterior al inicio de la vuelta.';return}
+ if(due&&wholeDays(start,due)>730||exam&&wholeDays(start,exam)>730){status.textContent='Elige un periodo de dos años o menos.';return}
+ db.goals={start,due,exam};save();render();$('goalStatus').textContent='Fechas guardadas.';
+}
+function deadlines(g){
+ const examCutoff=g.exam?offset(g.exam,-1):'';
+ return [g.due,examCutoff].filter(Boolean).sort()[0]||'';
+}
+function goalProjection(g,asOf=today()){
+ const cutoff=deadlines(g);if(!cutoff)return null;
+ const loggedThrough=asOf<cutoff?asOf:cutoff;
+ const ids=new Set(topics.map(t=>t.id)), done=new Set(db.logs.filter(x=>validDate(x.date)&&x.date>=g.start&&x.date<=loggedThrough&&ids.has(x.id)).map(x=>x.id));
+ const remaining=topics.filter(t=>!done.has(t.id));
+ const start=g.start>asOf?g.start:asOf;
+ const weeks=[];
+ if(start<=cutoff){
+  const daysPerWeek=Math.min(7,Math.max(1,Math.floor(+db.settings.days||6)));
+  const weeklyTarget=Math.min(topics.length,Math.max(1,Math.floor(+db.settings.count||30)));
+  for(let week=weeklyKey(start);week<=cutoff&&weeks.length<105;week=offset(week,7)){
+   const cante=offset(week,6),first=start>week?start:week,last=catchMin(cante,cutoff);
+   const wholeStudy=Array.from({length:daysPerWeek},(_,i)=>offset(week,i));
+   const days=wholeStudy.filter(d=>d>=first&&d<=last).length;
+   weeks.push({week,first,last,cante,days,capacity:weeklyTarget*days/daysPerWeek,assigned:[],effort:0});
+  }
+ }
+ const totalDays=weeks.reduce((n,w)=>n+w.days,0), capacity=Math.floor(weeks.reduce((n,w)=>n+w.capacity,0)+1e-8);
+ if(totalDays&&remaining.length){
+  // Allocate exact slots proportionally, then respect matching existing weekly plans within those slots.
+  const alive=weeks.filter(w=>w.days);
+  for(const w of alive){w.target=Math.floor(remaining.length*w.days/totalDays);w.remainder=remaining.length*w.days/totalDays-w.target}
+  let extra=remaining.length-alive.reduce((n,w)=>n+w.target,0);
+  for(const w of [...alive].sort((a,b)=>b.remainder-a.remainder||a.first.localeCompare(b.first))){if(extra-->0)w.target++}
+  const pool=new Map(remaining.map(t=>[t.id,t]));
+  function put(w,t){w.assigned.push(t);w.effort+=cost(t);pool.delete(t.id)}
+  for(const w of alive){
+   const fixedWeeks=Object.keys(db.plans).filter(k=>validDate(k)&&weeklyKey(k)===w.week);
+   for(const k of fixedWeeks){for(const x of db.plans[k]||[]){if(w.assigned.length>=w.target)break;const t=pool.get(x.id);if(t)put(w,t)}}
+  }
+  const weights=[2,3,2], weightSum=7;
+  const desired=weights.map((v,i)=>Math.min(remaining.filter(t=>t.i===i).length,remaining.length*v/weightSum));
+  const order=[...pool.values()].sort((a,b)=>priority(b)-priority(a)||cost(b)-cost(a)||desired[b.i]-desired[a.i]||a.n-b.n);
+  for(const t of order){
+   const candidates=alive.filter(w=>w.assigned.length<w.target);
+   candidates.sort((a,b)=>{const weight=w=>w.effort/w.days+0.25*w.assigned.filter(x=>x.i===t.i).length/w.days;return weight(a)-weight(b)||a.first.localeCompare(b.first)});
+   put(candidates[0],t);
+  }
+ }
+ return {cutoff,done,remaining,weeks,totalDays,capacity};
+}
+function catchMin(a,b){return a<b?a:b}
+function rangeTopicList(ts){const n=[...ts].map(t=>t.n).sort((a,b)=>a-b),parts=[];for(let i=0;i<n.length;i++){let a=n[i],b=a;while(n[i+1]===b+1)b=n[++i];parts.push(a===b?String(a):a+'–'+b)}return parts.join(', ')}
+function applyGoalWeek(key){
+ const g=savedGoals(), proj=goalProjection(g), w=proj?.weeks.find(x=>x.week===key);
+ if(!w||!w.assigned.length)return;
+ if(db.fixed[key]||Object.keys(db.plans).some(k=>validDate(k)&&weeklyKey(k)===key&&db.plans[k].length)){alert('Esa semana ya tiene un planning. No se ha modificado.');return}
+ if(!confirm('¿Pasar '+w.assigned.length+' temas al planning de esa semana?'))return;
+ const days=Math.min(7,Math.max(1,Math.floor(+db.settings.days||6))), left=Math.max(0,wholeDays(key,w.first)),right=Math.min(days-1,wholeDays(key,w.last));
+ if(left>right)return;
+ const loads=Array(days).fill(0);
+ db.plans[key]=w.assigned.map(t=>{let day=left;for(let k=left+1;k<=right;k++)if(loads[k]<loads[day])day=k;loads[day]+=cost(t);return{id:t.id,day,done:false}});
+ save();selection=key;page='Planning';render();
+}
+function goalHtml(){
+ const g=savedGoals(),p=goalProjection(g), examDays=g.exam?wholeDays(today(),g.exam):null;
+ let html=`<section><h2>Fechas de la vuelta</h2><p>La tanda empieza el jueves y se cierra con el cante del miércoles.</p>
+ <form onsubmit="event.preventDefault();saveGoals()">
+ <label>Desde cuándo cuenta esta vuelta <input autocomplete="off" type="date" id="goalStart" required value="${g.start}"></label>
+ <label>Fecha límite de Alfonso <input autocomplete="off" type="date" id="goalDue" value="${g.due}"></label>
+ <label>Fecha oficial del oral (opcional) <input autocomplete="off" type="date" id="goalExam" value="${g.exam}"></label>
+ <button class="primary" type="submit">Guardar fechas</button> <p id="goalStatus" role="status"></p></form>
+ ${examDays===null?'':`<p><b>Oral:</b> ${labelDate(g.exam)} · ${examDays<0?'fecha pasada':examDays===0?'hoy':'faltan '+examDays+' días'}</p>`}</section>`;
+ if(!p)return html+'<section><p>Añade un plazo o el día del oral para repartir los temas pendientes.</p></section>';
+ const {done,remaining,weeks,totalDays,capacity,cutoff}=p;
+ const overloaded=remaining.length>capacity;
+ html+=`<section><h2>${done.size} / ${topics.length} temas de la vuelta</h2><progress max="${topics.length}" value="${done.size}"></progress>
+ <p>${remaining.length} pendientes · Último día de repaso: <b>${labelDate(cutoff)}</b>.</p>
+ ${g.exam&&cutoff===offset(g.exam,-1)?'<p>La app no te asigna temas el día del examen.</p>':''}
+ <p><small>Cuentan los temas distintos marcados como completados desde el inicio de la vuelta, no las sesiones repetidas ni los epígrafes sueltos.</small></p>
+ ${!remaining.length?'<p><b>Vuelta completa.</b></p>':!totalDays?'<p><b>No quedan días de estudio antes de ese plazo.</b></p>':`<p>Faltan ${totalDays} días de estudio. Necesitas una media de <b>${new Intl.NumberFormat('es-ES',{maximumFractionDigits:1}).format(remaining.length/totalDays)} temas por día</b>.</p>
+ ${overloaded?`<p><b>El plazo supera tu carga prevista:</b> faltan ${remaining.length} temas y, a tu ritmo, cabrían unos ${capacity}. La propuesta indica lo que exigiría el plazo, no que sea una carga asumible.</p>`:''}`}</section>`;
+ if(remaining.length&&totalDays){
+  html+='<section><h2>Reparto hasta el plazo</h2><p>La propuesta no cambia tus plannings guardados.</p>'+
+    weeks.filter(w=>w.days).map(w=>{
+     const has=Object.keys(db.plans).some(k=>validDate(k)&&weeklyKey(k)===w.week&&db.plans[k].length);
+     return `<details class="topic"><summary><b>${nice(w.first)} – ${nice(w.last)}</b> · ${w.assigned.length} temas · ${w.days} días</summary>
+     <p><small>Cante: ${labelDate(w.cante)}</small></p>${subjects.map((m,i)=>{const ts=w.assigned.filter(t=>t.i===i);return ts.length?`<p><b>${m} (${ts.length}):</b> ${rangeTopicList(ts)}</p>`:''}).join('')}
+     ${w.assigned.length&&!has?`<button onclick="applyGoalWeek('${w.week}')">Pasar esta semana a Planning</button>`:has?'<p><small>Ya tienes un planning para esta tanda. Lo he dejado intacto.</small></p>':''}</details>`
+    }).join('')+'</section>';
+ }
+ return html;
+}
+
 function picker(){const chosen=week();const ids=[...new Set([chosen,...Object.keys(db.fixed),...Object.keys(db.plans)])].sort();return ids.length>1?`<label>Semana <select onchange="selection=this.value;render()">${ids.map(k=>`<option value="${k}" ${k===chosen?'selected':''}>${nice(k)} – ${nice(db.fixed[k]?.end||offset(k,6))}</option>`).join('')}</select> <button onclick="selection=null;render()">Semana actual</button></label>`:''}
 function spread(items,days,start=0){const loads=Array(days).fill(0);for(const x of items.filter(x=>x.done)){x.day=Math.min(days-1,x.day||0);loads[x.day]+=cost(topics.find(t=>t.id===x.id))}for(const x of items.filter(x=>!x.done).sort((a,b)=>priority(topics.find(t=>t.id===b.id))-priority(topics.find(t=>t.id===a.id)))){const d=loads.indexOf(Math.min(...loads.slice(start)),start);x.day=d;loads[d]+=cost(topics.find(t=>t.id===x.id))}}
 async function importPlan(file){if(!file)return;try{const x=JSON.parse(await file.text());if(x.kind!=='oral-laj-plan-v1'||!Array.isArray(x.weeks)||!x.weeks.length||x.weeks.length>52)throw Error();const seen=new Set();for(const w of x.weeks){if(!/^\d{4}-\d{2}-\d{2}$/.test(w.start)||!/^\d{4}-\d{2}-\d{2}$/.test(w.end)||!Number.isFinite(Date.parse(w.start))||!Number.isFinite(Date.parse(w.end))||w.end<w.start||w.end>offset(w.start,6)||!Array.isArray(w.ids)||!w.ids.length||new Set(w.ids).size!==w.ids.length||w.ids.some(id=>!topics.some(t=>t.id===id))||seen.has(w.start))throw Error();seen.add(w.start)}
 for(const w of x.weeks){const old=db.plans[w.start]||[],byId=new Map(old.map(t=>[t.id,t]));const items=w.ids.map(id=>({...byId.get(id),id,done:!!byId.get(id)?.done,day:byId.get(id)?.day||0}));items.push(...old.filter(t=>t.done&&!w.ids.includes(t.id)));db.fixed[w.start]={end:w.end,ids:w.ids};const days=1+Math.round((new Date(w.end+'T12:00:00')-new Date(w.start+'T12:00:00'))/86400000);spread(items,days);db.plans[w.start]=items}for(const [id,r] of Object.entries(x.ratings||{})){if(topics.some(t=>t.id===id)&&[1,2,3].includes(r?.seen)&&[1,2,3,4].includes(r?.diff))db.r[id]??={seen:r.seen,diff:r.diff}}save();selection=null;page='Planning';render()}catch{alert('No se pudo importar el planning. Elige el archivo JSON del plan.')}}
-function rec(id){return db.r[id]||{}}function change(id,k,v){db.r[id]??={};db.r[id][k]=Number(v);save()}function opt(values,v){return '<option value="0">Sin valorar</option>'+values.map(([k,t])=>`<option value="${k}" ${+v===k?'selected':''}>${t}</option>`).join('')}function priority(t){let r=rec(t.id),age=r.last?Math.max(0,(Date.now()-new Date(r.last+'T00:00:00').getTime())/86400000):30;let interval=[7,14,7,3,2][r.diff||0];return (r.seen===1?6:r.seen===2?3:r.seen===3?0:2)+(r.diff||2)+Math.min(10,age/interval*3)}function cost(t){return [1,0.75,1,1.5,2][rec(t.id).diff||0]}function generate(){let old=db.plans[week()]||[];let days=daysCount();const first=Array.from({length:days},(_,n)=>dayDate(n)).findIndex(d=>d>=today());if(db.fixed[week()]){spread(old,days,Math.max(0,first));save();render();return}let done=old.filter(x=>x.done);let chosen=[...done],budget=db.settings.hours*db.settings.days;let used=done.reduce((s,x)=>s+cost(topics.find(t=>t.id===x.id)),0);let queues=subjects.map((_,i)=>topics.filter(t=>t.i===i&&!done.some(x=>x.id===t.id)).sort((a,b)=>priority(b)-priority(a)));let pattern=[1,0,2,1,0,2,1];let attempts=0;while(chosen.length<db.settings.count&&attempts<450){let q=queues[pattern[attempts++%pattern.length]],t=q.shift();if(!t)continue;if(used+cost(t)>budget)continue;chosen.push({id:t.id,done:false,day:0});used+=cost(t)}spread(chosen,days,Math.max(0,first));db.plans[week()]=chosen;save();render()}function complete(id){let x=(db.plans[week()]||[]).find(x=>x.id===id);if(!x||x.done)return;x.done=true;db.r[id]??={};let r=db.r[id];r.last=today();r.rounds=(r.rounds||0)+1;r.seen=r.rounds>=2||r.seen===3?3:2;db.logs.push({id,date:today()});save();render()}function render(){ $('nav').innerHTML=['Inicio','Temario','Planning','Cantes','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||db.settings.count}</h1><progress max="${plan.length||db.settings.count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>`}if(page==='Temario'){v.innerHTML=`<section><div class="row">${subjects.map((m,i)=>`<button class="${filter===i?'primary':''}" onclick="filter=${i};render()">${m}</button>`).join('')}</div>${topics.filter(t=>t.i===filter).map(t=>{let r=rec(t.id);return `<div class="topic"><b>Tema ${t.n}</b> <small>${Number(r.rounds)||0} vueltas registradas · ${esc(r.last||'Sin fecha')}</small><div class="row"><select aria-label="Exposición previa" onchange="change('${t.id}','seen',this.value)">${opt([[3,'Varias veces'],[2,'Pocas veces'],[1,'Nunca visto']],r.seen)}</select><select aria-label="Dificultad" onchange="change('${t.id}','diff',this.value)">${opt([[1,'Muy fácil'],[2,'Fácil'],[3,'Difícil'],[4,'Muy difícil']],r.diff)}</select></div></div>`}).join('')}</section>`}if(page==='Planning'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<button class="primary" onclick="generate()">${plan.length?'Reorganizar pendientes':'Generar planning'}</button><p><small>${db.fixed[week()]?'Planning importado. Reorganizar conserva sus temas y los ya completados.':'Por materia, dificultad y tiempo desde el último repaso. Conserva los temas completados.'}</small></p>${Array.from({length:daysCount()},(_,d)=>`<h3>${dateLabel(d)}</h3>${plan.filter(x=>x.day===d).map(x=>{let t=topics.find(t=>t.id===x.id);return `<div class="topic row"><span style="flex:1">${t.m} ${t.n} · ${cost(t)} h estimadas</span><button ${x.done?'disabled':''} onclick="complete('${x.id}')">${x.done?'Hecho':'Completar'}</button></div>`}).join('')}`).join('')}</section>`}if(page==='Ajustes'){v.innerHTML=`<section><h2>Carga semanal</h2>${[['count','Temas objetivo',1,150],['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, no los originales OCR. Conserva el archivo OCR para volver a importarlo si cambias de dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" accept=".gz,.json,application/gzip,application/json" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section>`;showOcrCount()}if(page==='Cantes'){v.innerHTML=`<section><h2>Cronómetro ascendente</h2><div id="clock">00:00</div><div class="row"><button onclick="start()">Iniciar</button><button onclick="pause()">Pausar</button><button onclick="reset()">Reiniciar</button></div></section><section><h2>Comparar cante</h2><select id="ct" onchange="loadText()">${topics.map(t=>`<option value="${t.id}">${t.m} ${t.n}</option>`).join('')}</select><label>Texto original<textarea id="original" oninput="saveOriginal(this.value)"></textarea></label><p><small id="originalSource" role="status"></small></p><button onclick="resetOriginal()">Cargar original OCR</button><label>Transcripción (puedes pegarla desde Notas de Voz)<textarea id="transcript"></textarea></label><label>Duración en minutos <input id="minutes" type="number" min="0.1" step="0.1" value="15"></label><button id="compareBtn" class="primary" onclick="compare()">Comparar y registrar</button><div id="result"></div><p><small>Usa la transcripción de Notas de Voz si está disponible. No se analiza audio ni se evalúa jurídicamente con IA.</small></p></section><section><h2>Historial</h2>${db.cantes.slice().reverse().map(c=>`<p>${esc(c.date)} · ${esc(c.name)} · cobertura ${esc(c.cover)}% · ${esc(c.minutes)} min</p>`).join('')}</section>`;loadText();tick()}}let ocrDb;
+function rec(id){return db.r[id]||{}}function change(id,k,v){db.r[id]??={};db.r[id][k]=Number(v);save()}function opt(values,v){return '<option value="0">Sin valorar</option>'+values.map(([k,t])=>`<option value="${k}" ${+v===k?'selected':''}>${t}</option>`).join('')}function priority(t){let r=rec(t.id),age=r.last?Math.max(0,(Date.now()-new Date(r.last+'T00:00:00').getTime())/86400000):30;let interval=[7,14,7,3,2][r.diff||0];return (r.seen===1?6:r.seen===2?3:r.seen===3?0:2)+(r.diff||2)+Math.min(10,age/interval*3)}function cost(t){return [1,0.75,1,1.5,2][rec(t.id).diff||0]}function generate(){let old=db.plans[week()]||[];let days=daysCount();const first=Array.from({length:days},(_,n)=>dayDate(n)).findIndex(d=>d>=today());if(db.fixed[week()]){spread(old,days,Math.max(0,first));save();render();return}let done=old.filter(x=>x.done);let chosen=[...done],budget=db.settings.hours*db.settings.days;let used=done.reduce((s,x)=>s+cost(topics.find(t=>t.id===x.id)),0);let queues=subjects.map((_,i)=>topics.filter(t=>t.i===i&&!done.some(x=>x.id===t.id)).sort((a,b)=>priority(b)-priority(a)));let pattern=[1,0,2,1,0,2,1];let attempts=0;while(chosen.length<db.settings.count&&attempts<450){let q=queues[pattern[attempts++%pattern.length]],t=q.shift();if(!t)continue;if(used+cost(t)>budget)continue;chosen.push({id:t.id,done:false,day:0});used+=cost(t)}spread(chosen,days,Math.max(0,first));db.plans[week()]=chosen;save();render()}function complete(id){let x=(db.plans[week()]||[]).find(x=>x.id===id);if(!x||x.done)return;x.done=true;db.r[id]??={};let r=db.r[id];r.last=today();r.rounds=(r.rounds||0)+1;r.seen=r.rounds>=2||r.seen===3?3:2;db.logs.push({id,date:today()});save();render()}function render(){ $('nav').innerHTML=['Inicio','Temario','Planning','Objetivos','Cantes','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||db.settings.count}</h1><progress max="${plan.length||db.settings.count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>`}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=`<section><div class="row">${subjects.map((m,i)=>`<button class="${filter===i?'primary':''}" onclick="filter=${i};render()">${m}</button>`).join('')}</div>${topics.filter(t=>t.i===filter).map(t=>{let r=rec(t.id);return `<div class="topic"><b>Tema ${t.n}</b> <small>${Number(r.rounds)||0} vueltas registradas · ${esc(r.last||'Sin fecha')}</small><div class="row"><select aria-label="Exposición previa" onchange="change('${t.id}','seen',this.value)">${opt([[3,'Varias veces'],[2,'Pocas veces'],[1,'Nunca visto']],r.seen)}</select><select aria-label="Dificultad" onchange="change('${t.id}','diff',this.value)">${opt([[1,'Muy fácil'],[2,'Fácil'],[3,'Difícil'],[4,'Muy difícil']],r.diff)}</select></div></div>`}).join('')}</section>`}if(page==='Planning'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<button class="primary" onclick="generate()">${plan.length?'Reorganizar pendientes':'Generar planning'}</button><p><small>${db.fixed[week()]?'Planning importado. Reorganizar conserva sus temas y los ya completados.':'Por materia, dificultad y tiempo desde el último repaso. Conserva los temas completados.'}</small></p>${Array.from({length:daysCount()},(_,d)=>`<h3>${dateLabel(d)}</h3>${plan.filter(x=>x.day===d).map(x=>{let t=topics.find(t=>t.id===x.id);return `<div class="topic row"><span style="flex:1">${t.m} ${t.n} · ${cost(t)} h estimadas</span><button ${x.done?'disabled':''} onclick="complete('${x.id}')">${x.done?'Hecho':'Completar'}</button></div>`}).join('')}`).join('')}</section>`}if(page==='Ajustes'){v.innerHTML=`<section><h2>Carga semanal</h2>${[['count','Temas objetivo',1,150],['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, no los originales OCR. Conserva el archivo OCR para volver a importarlo si cambias de dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" accept=".gz,.json,application/gzip,application/json" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section>`;showOcrCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();tick()}}let ocrDb;
 function openOcrDb(){
  if(ocrDb)return ocrDb;
  if(!('indexedDB' in window))return Promise.reject(Error('Almacenamiento no disponible'));
@@ -91,5 +196,116 @@ function resetOriginal(){
  const id=$('ct').value;if(Object.hasOwn(db.texts,id)&&!confirm('¿Quitar tus cambios y volver al original OCR guardado?'))return;
  delete db.texts[id];save();loadText();
 }
-function words(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[\p{L}\p{N}]+/gu)||[]}function compare(){let a=words($('original').value),b=words($('transcript').value),minutes=Number($('minutes').value);if(!a.length||!b.length||!(minutes>0))return alert('Introduce ambos textos y la duración.');let counts=new Map;for(let w of a)counts.set(w,(counts.get(w)||0)+1);let n=0;for(let w of b)if(counts.get(w)>0){n++;counts.set(w,counts.get(w)-1)}let cover=Math.round(n/a.length*100),match=Math.round(n/b.length*100),t=topics.find(t=>t.id===$('ct').value);db.cantes.push({id:t.id,name:t.m+' '+t.n,date:today(),cover,match,minutes,transcript:$('transcript').value});save();$('result').innerHTML=`<h3>Cobertura léxica: ${cover}%</h3><p>Coincidencia: ${match}% · ${Math.round(b.length/minutes)} palabras/minuto</p><p>${minutes>15?'Exceso de tiempo':'Dentro del tiempo'} · No mide exactitud jurídica ni orden de palabras.</p>`}let elapsed=0,started=null;function tick(){let s=Math.floor((elapsed+(started?Date.now()-started:0))/1000);if($('clock')){$('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('clock').style.color=s>=900?'#b42318':''}}function start(){if(!started)started=Date.now();tick()}function pause(){if(started){elapsed+=Date.now()-started;started=null}tick()}function reset(){elapsed=0;started=null;tick()}setInterval(tick,250);function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='oral-laj-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}async function restore(f){if(!f)return;try{let x=JSON.parse(await f.text());if(!x.r||!Array.isArray(x.logs)||!x.plans||!x.settings||!Array.isArray(x.cantes)||!x.texts||!Object.values(x.plans).every(p=>Array.isArray(p)&&p.every(e=>topics.some(t=>t.id===e?.id)))||x.fixed&&(!Object.values(x.fixed).every(w=>w&&typeof w.end==='string')))throw Error();if(confirm('¿Sustituir los datos actuales por la copia?')){db=x;db.fixed??={};selection=null;save();render()}}catch{alert('Copia no válida')}}render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+function words(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[\p{L}\p{N}]+/gu)||[]}const masteryNames=['Sin valorar','Mal','Regular','Bien','Muy bien'];
+let practiceTopic='', practiceSection='';
+function practiceView(){
+ const active=topics.some(t=>t.id===practiceTopic)?practiceTopic:topics[0].id;
+ return `<section><h2>Cronómetro ascendente</h2><div id="clock">00:00</div><div class="row"><button onclick="start()">Iniciar</button><button onclick="pause()">Pausar</button><button onclick="reset()">Reiniciar</button><button onclick="usePracticeTimer()">Usar tiempo del cronómetro</button></div></section>
+ <section><h2>Practicar cante</h2><label>Tema <select id="ct" onchange="changePracticeTopic()">${topics.map(t=>`<option value="${t.id}" ${t.id===active?'selected':''}>${t.m} ${t.n}</option>`).join('')}</select></label>
+ <label>Qué quiero practicar <select id="practiceScope" onchange="pickPracticeSection()"></select></label>
+ <div class="row"><label for="newSection">Añadir un epígrafe</label><input id="newSection" type="text" maxlength="160" placeholder="Ej. 2. La competencia objetiva"><button onclick="addPracticeSection()">Añadir</button></div>
+ <div id="sectionOnly" hidden><label>Texto de este epígrafe (opcional)<textarea id="sectionText" placeholder="Pega solo el fragmento de los apuntes que quieras comparar" oninput="saveSectionText(this.value)"></textarea></label><small>También puedes seleccionar el fragmento en el texto completo y pulsar «Usar selección».</small></div>
+ <details id="practiceOriginal" open><summary>Texto original del tema</summary><label>Texto original<textarea id="original" oninput="saveOriginal(this.value)"></textarea></label><p><small id="originalSource" role="status"></small></p><div class="row"><button onclick="resetOriginal()">Cargar original OCR</button><button id="copySection" onclick="copySectionSelection()" hidden>Usar selección para el epígrafe</button></div></details>
+ <label>Tiempo dedicado (minutos) <input id="minutes" type="number" inputmode="decimal" min="0.1" max="1440" step="0.1" placeholder="Ej. 12"></label>
+ <label>Cómo me lo sé <select id="mastery">${masteryNames.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></label>
+ <label>Transcripción (opcional)<textarea id="transcript" placeholder="Pégala desde Notas de Voz si quieres comparar"></textarea></label>
+ <div class="row"><button class="primary" onclick="recordPractice(false)">Registrar práctica</button><button id="compareBtn" onclick="compare()">Comparar y registrar</button></div><div id="result" role="status"></div>
+ <p><small>Practicar un epígrafe no marca el tema completo como hecho. La comparación solo mide coincidencia de palabras.</small></p></section>
+ <section aria-label="Resumen de práctica"><h2>Tiempo y dominio</h2><div id="practiceSummary"></div></section>
+ <section><h2>Historial de cantes</h2><div id="practiceHistory"></div></section>`
+}
+function sectionList(topic){
+ const data=db.epigrafes?.[topic];
+ return Array.isArray(data)?data.filter(v=>v&&typeof v.id==='string'&&typeof v.label==='string'):[];
+}
+function currentSection(){
+ return sectionList($('ct')?.value).find(v=>v.id===practiceSection);
+}
+function syncPractice(){
+ const id=$('ct').value;practiceTopic=id;
+ const sections=sectionList(id);
+ if(!sections.some(x=>x.id===practiceSection))practiceSection='';
+ const options='<option value="">Tema completo</option>'+sections.map(x=>`<option value="${esc(x.id)}">${esc(x.label)}</option>`).join('');
+ const scope=$('practiceScope');scope.innerHTML=options;scope.value=practiceSection;
+ const current=currentSection(), only=$('sectionOnly'), copy=$('copySection');
+ only.hidden=copy.hidden=!current;
+ $('practiceOriginal').open=!current;
+ $('sectionText').value=current?.text||'';
+ $('minutes').value='';$('mastery').value='0';$('transcript').value='';$('result').textContent='';
+ renderPracticeStats();loadText();
+}
+function changePracticeTopic(){practiceSection='';syncPractice()}
+function pickPracticeSection(){practiceSection=$('practiceScope').value;syncPractice()}
+function addPracticeSection(){
+ const field=$('newSection'), id=$('ct').value;
+ const label=field.value.trim().replace(/\s+/g,' ').slice(0,160);
+ if(!label){$('result').textContent='Escribe el nombre del epígrafe.';field.focus();return}
+ const list=sectionList(id);
+ let existing=list.find(x=>x.label.toLocaleLowerCase('es')===label.toLocaleLowerCase('es'));
+ if(!existing){
+  if(list.length>=100){$('result').textContent='Este tema ya tiene 100 epígrafes.';return}
+  existing={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),label,text:''};
+  db.epigrafes??={};db.epigrafes[id]=[...list,existing];save();
+ }
+ field.value='';practiceSection=existing.id;syncPractice();
+}
+function saveSectionText(value){
+ const current=currentSection();if(!current)return;
+ current.text=value;save();
+}
+function copySectionSelection(){
+ const field=$('original'), text=field.value.slice(field.selectionStart,field.selectionEnd).trim();
+ if(!text){$('result').textContent='Selecciona primero el fragmento del texto original.';field.focus();return}
+ $('sectionText').value=text;saveSectionText(text);
+ $('result').textContent='Fragmento guardado en este epígrafe.';
+}
+function usePracticeTimer(){
+ const ms=elapsed+(started!==null?Date.now()-started:0);
+ if(ms<1000){$('result').textContent='Inicia el cronómetro antes de copiar su tiempo.';return}
+ $('minutes').value=String(Math.max(.1,Math.round(ms/6000)/10));
+ $('result').textContent='Tiempo del cronómetro copiado. Todavía no se ha registrado.';
+}
+function recordPractice(compareTexts){
+ const topic=$('ct').value, sect=currentSection(), source=sect?$('sectionText'):$('original');
+ const minutes=Number($('minutes').value);
+ const mastery=Number($('mastery').value);
+ if(!Number.isFinite(minutes)||minutes<=0||minutes>1440){
+  $('result').textContent='Indica el tiempo dedicado, entre 0,1 y 1.440 minutos.';$('minutes').focus();return
+ }
+ const t=topics.find(x=>x.id===topic);
+ if(!t)return;
+ const tran=$('transcript').value;
+ const practice={id:t.id,name:t.m+' '+t.n,date:today(),minutes,mastery:masteryNames[mastery]&&Number.isInteger(mastery)?mastery:0,transcript:tran};
+ if(sect){practice.sectionId=sect.id;practice.sectionLabel=sect.label}
+ const result=$('result');
+ if(compareTexts){
+  const a=words(source.value), b=words(tran);
+  if(!a.length||!b.length){result.textContent='Para comparar, introduce el texto original y la transcripción. También puedes registrar sin comparar.';return}
+  const counts=new Map;
+  for(const w of a)counts.set(w,(counts.get(w)||0)+1);
+  let n=0;for(const w of b)if(counts.get(w)>0){n++;counts.set(w,counts.get(w)-1)}
+  practice.cover=Math.round(n/a.length*100);practice.match=Math.round(n/b.length*100);
+  result.innerHTML=`<h3>Práctica registrada</h3><p>Cobertura léxica: ${practice.cover}% · Coincidencia: ${practice.match}% · ${Math.round(b.length/minutes)} palabras/minuto</p>${sect?'':`<p>${minutes>15?'Más de 15 minutos':'Dentro de 15 minutos'}</p>`}`;
+ }else result.textContent='Práctica registrada.';
+ db.cantes.push(practice);save();renderPracticeStats();
+ $('minutes').value='';$('transcript').value='';$('mastery').value='0';
+}
+function compare(){recordPractice(true)}
+function practiceTotal(rows){
+ return Math.round(rows.reduce((a,x)=>a+(Number.isFinite(+x.minutes)&&+x.minutes>0?+x.minutes:0),0)*10)/10;
+}
+function renderPracticeStats(){
+ const summary=$('practiceSummary'), history=$('practiceHistory');if(!summary||!history)return;
+ const id=$('ct').value, rows=db.cantes.filter(c=>c?.id===id), list=sectionList(id);
+ const lines=[['Tema completo',rows.filter(c=>!c.sectionId)],...list.map(s=>[s.label,rows.filter(c=>c.sectionId===s.id)])];
+ const num=n=>n.toLocaleString('es-ES');
+ summary.innerHTML=`<p><b>${num(practiceTotal(rows))} min</b> en este tema, contando todos sus epígrafes.</p>`+lines.map(([label,entries])=>{
+  const last=entries.slice().reverse().find(e=>Number.isInteger(e.mastery)&&e.mastery>0&&e.mastery<masteryNames.length);
+  return `<p><b>${esc(label)}</b> · ${num(practiceTotal(entries))} min · ${last?masteryNames[last.mastery]:'Sin valorar'}</p>`
+ }).join('');
+ const recent=db.cantes.slice(-30).reverse().filter(Boolean);
+ history.innerHTML=recent.length?recent.map(c=>`<p>${esc(c.date)} · ${esc(c.name)}${c.sectionLabel?' · '+esc(c.sectionLabel):''} · ${esc(c.minutes)} min${c.mastery&&Number.isInteger(c.mastery)&&masteryNames[c.mastery]?' · '+masteryNames[c.mastery]:''}${Number.isFinite(c.cover)?' · cobertura '+esc(c.cover)+'%':''}</p>`).join(''):'<p>Aún no hay prácticas registradas.</p>';
+}
+
+let elapsed=0,started=null;function tick(){let s=Math.floor((elapsed+(started?Date.now()-started:0))/1000);if($('clock')){$('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('clock').style.color=s>=900?'#b42318':''}}function start(){if(!started)started=Date.now();tick()}function pause(){if(started){elapsed+=Date.now()-started;started=null}tick()}function reset(){elapsed=0;started=null;tick()}setInterval(tick,250);function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='oral-laj-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}async function restore(f){if(!f)return;try{let x=JSON.parse(await f.text());if(!x.r||!Array.isArray(x.logs)||!x.plans||!x.settings||!Array.isArray(x.cantes)||!x.texts||!Object.values(x.plans).every(p=>Array.isArray(p)&&p.every(e=>topics.some(t=>t.id===e?.id)))||x.fixed&&(!Object.values(x.fixed).every(w=>w&&typeof w.end==='string')))throw Error();if(confirm('¿Sustituir los datos actuales por la copia?')){db=x;db.fixed??={};selection=null;save();render()}}catch{alert('Copia no válida')}}render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></html>
