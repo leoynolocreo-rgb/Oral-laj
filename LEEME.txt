@@ -1,18 +1,16 @@
-ORAL LAJ · GitHub Pages
+ORAL LAJ · Aplicación web estática
 
-La app ya está en la raíz del repositorio. Activa Pages desde Settings > Pages, rama
-main, / (root). El código está separado del planning y no contiene datos
-de estudio personales.
+El sitio se publica desde la raíz de la rama main. Abre la URL de GitHub Pages
+en Safari. Desde Compartir, usa Añadir a pantalla de inicio y Abrir como app web.
 
-Abre la URL de Pages con Safari. En Compartir, usa Añadir a pantalla de
-inicio y, si aparece, Abrir como app web. Abre esa app antes de importar
-para guardar el estado en el acceso que vayas a utilizar habitualmente.
+En Ajustes puedes importar el planning, los originales OCR y las fichas de
+epígrafes desde sus respectivos JSON privados. No se suben al repositorio.
+La importación de fichas no cambia tus plannings ni los cantes registrados.
 
-En Ajustes > Importar planning elige el JSON privado, que se entrega
-por separado y no hay que subir a GitHub. Las semanas se pueden seleccionar
-en Planning. Importar asigna los temas a días, no los marca como completados.
-La distribución por día se puede reordenar manteniendo el listado semanal.
+Cantes permite practicar el tema completo, un epígrafe o un subepígrafe, editar
+la referencia y registrar tiempo y dominio. La evaluación lee una transcripción
+pegada y, opcionalmente, un audio para estimar silencios. No transcribe el audio,
+no verifica la exactitud jurídica y no envía archivos o apuntes a ningún servidor.
 
-Los datos solo se guardan en el almacenamiento local de ese acceso y no se
-sincronizan. En Ajustes puedes exportar e importar una copia. Cantes compara
-texto escrito o transcrito; no transcribe audio ni evalúa la exactitud jurídica.
+El progreso y los textos se guardan en este dispositivo. Conserva los archivos
+de importación y exporta periódicamente una copia de tu progreso.
