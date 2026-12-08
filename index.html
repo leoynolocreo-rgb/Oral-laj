@@ -482,6 +482,13 @@ html:not([data-theme=eink]) .cante-capture{position:fixed;z-index:90;top:calc(.3
 .guide-outline-row button{overflow-wrap:anywhere}
 .guide-outline-row small{display:block;color:inherit;margin-top:.18rem}
 .guide-outline-row .guide-outline-pencil{text-align:center;padding:0}
+.schema-body{margin:.25rem .25rem .45rem .45rem}
+.schema-body summary{font-size:.87rem;cursor:pointer;min-height:44px;padding:.5rem .3rem}
+.schema-body-rows{display:grid;gap:.28rem}
+.schema-body-rows button.schema-paragraph{border-inline-start:3px solid currentColor;text-align:left;}
+.schema-paragraph span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;white-space:pre-wrap}
+.schema-paragraph small{display:block;color:inherit;font-weight:650;margin-bottom:.18rem}
+.schema-paragraph[data-role=list] span{white-space:pre-wrap}
 .guide-outline-list [aria-current]{font-weight:750;border:2px solid currentColor}
 .guide-badge{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;border:1.5px solid currentColor;border-radius:.65rem;padding:.55rem .65rem;margin:.5rem 0}
 .guide-badge span{font-size:.86rem}
@@ -629,7 +636,7 @@ html[data-theme=eink] .doc-editor :is(button,textarea,.doc-edit-source){backgrou
 #subnav button{font-size:clamp(.73rem,3.1vw,.86rem)}
 #subnav button:not(.active){border-style:dashed}
 #subnav[hidden],body.guided-immersive :is(#nav,#subnav),body.mental-immersive :is(#nav,#subnav){display:none!important}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.21</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.22</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -1690,16 +1697,52 @@ function sectionOptionGroups(topic){
  const all=sectionList(topic);
  const opt=(s,sub=false)=>`<option value="${esc(s.id)}">${sub?'↳ ':''}${esc(s.label)}</option>`;
  return '<option value="">Tema completo</option>'+orderedGuideRoots(all).map(s=>{
-  const kids=orderOutlineSiblings(all.filter(k=>k.parent===s.id));
+  const kids=outlineDescendants(all,s.id);
   return kids.length?`<optgroup label="${esc(s.label)}">${opt(s)}${kids.map(k=>opt(k,true)).join('')}</optgroup>`:opt(s);
  }).join('');
+}
+const cachedOutlineSpans=new WeakMap();
+function expandedOcrSpans(item){
+ if(!item?.outline)return [];
+ const saved=cachedOutlineSpans.get(item);if(saved)return saved;
+ const base=item.outline[2],raw=item.original;
+ if(!raw||!base.length)return base;
+ const min=Math.min(...base.map(r=>r[2])), proof=[];
+ // Require an isolated complete uppercase line, not a wrap, citation, or the preface/outline before the first block.
+ for(const m of raw.matchAll(/[^\r\n]+/g)){
+  const line=m[0].trim(),at=m.index,last=m.index+m[0].length;
+  if(at<min||line.length>154||!outlineEntireTitleUpper(line)||/^\s*(?:\d{1,3}|[a-z]|[ivxlcdm]{1,6})\s*[.)ºª-]\s+/iu.test(line)||/^\s*(?:ART[ÍI]CULO|ART\.?|STS|STC)\s+\d+[\w. /ºª-]*$/iu.test(line))continue;
+  if(!/\n[ \t]*\n[ \t]*$/.test(raw.slice(Math.max(0,at-12),at))||!/^\r?\n[ \t]*\r?\n/.test(raw.slice(last,last+12)))continue;
+  let start=last;while(start<raw.length&&/\s/.test(raw[start]))start++;
+  if(start>=raw.length||base.some(r=>r[2]>=at&&r[2]<=start+2))continue;
+  proof.push({at,start,label:line,id:'ocr-'+at.toString(36)+'-'+outlineHash(line)});
+  if(proof.length+base.length>=100)break;
+ }
+ if(!proof.length){cachedOutlineSpans.set(item,base);return base;}
+ const rootMark=[...base.filter(r=>!r[4]).map(r=>({start:r[2],at:r[2],id:r[0]})),...proof].sort((a,b)=>a.start-b.start);
+ const out=base.map(row=>{
+  const [id,label,start,end,parent]=row;
+  const cut=proof.find(p=>p.at>start&&p.at<end);
+  const recent=rootMark.filter(p=>p.start<=start).at(-1);
+  const adopt=parent&&recent&&proof.includes(recent)?recent.id:parent;
+  return [id,label,start,cut?.at??end,adopt];
+ });
+ for(const seed of proof){
+  const next=rootMark.find(p=>p.start>seed.start);
+  const originalNext=next&&base.find(r=>r[0]===next.id&&!r[4]);
+  const lower=originalNext?base.filter(r=>!r[4]&&r[3]<=originalNext[2]).sort((a,b)=>b[3]-a[3])[0]?.[3]:null;
+  const stop=lower&&lower>seed.start?Math.min(next.at,lower):next?.at||raw.length;
+  out.push([seed.id,seed.label,seed.start,stop,null]);
+ }
+ out.sort((a,b)=>a[2]-b[2]||Number(!!a[4])-Number(!!b[4]));
+ cachedOutlineSpans.set(item,out);return out;
 }
 function automaticSections(topic){
  const item=outlinesInMemory.get(topic);
  if(!item?.outline)return [];
  const edits=db.autoSectionEdits?.[topic]||{};
- return item.outline[2].map(([id,label,start,end,parent])=>({
-  id,label:db.autoSectionLabels?.[topic]?.[id]||label,parent,auto:true,
+ return expandedOcrSpans(item).map(([id,label,start,end,parent])=>({
+  id,label:db.autoSectionLabels?.[topic]?.[id]||label,originalLabel:label,ocrStart:start,ocrEnd:end,parent,auto:true,
   get text(){return Object.hasOwn(edits,id)?edits[id]:item.original.slice(start,end).trim()}
  }));
 }
@@ -2003,15 +2046,23 @@ function practiceView(){
   </dialog>
   <dialog id="guideOutlineDialog" class="cante-edit" aria-labelledby="guideOutlineTitle">
    <h2 id="guideOutlineTitle" tabindex="-1">Esquema de estudio</h2>
-   <p>Toca un apartado para ir a él, o el lápiz para corregirlo. El OCR original y tus grabaciones se conservan.</p>
+   <p>Abre <b>Desarrollo</b> para corregir un párrafo o una enumeración. Usa el lápiz para cambiar un título o moverlo bajo otro. El original y tus grabaciones se conservan.</p>
    <div id="guideOutlineRows"></div>
    <p id="guideOutlineStatus" role="status"></p>
    <div class="row"><button type="button" onclick="openOutlineEdit('new','',true)">＋ Epígrafe</button><button id="guideOutlineClose" type="button" class="primary" onclick="$('guideOutlineDialog').close()">Cerrar esquema</button></div>
+  </dialog>
+  <dialog id="schemaParagraphDialog" class="cante-edit" aria-labelledby="schemaParagraphTitle">
+   <h2 id="schemaParagraphTitle">Editar desarrollo</h2><p id="schemaParagraphName"></p>
+   <label>Texto del párrafo<textarea id="schemaParagraphText" rows="7"></textarea></label>
+   <label>Tipo de párrafo<select id="schemaParagraphType"><option value="">Automático</option><option value="normal">Párrafo normal</option><option value="heading">Encabezado</option><option value="subhead">Subepígrafe</option><option value="list">Enumeración</option></select></label>
+   <p role="status" id="schemaParagraphStatus"></p>
+   <div class="row"><button type="button" class="primary" onclick="finishSchemaParagraph()">Guardar párrafo</button><button type="button" onclick="$('schemaParagraphDialog').close()">Cancelar</button><button id="schemaParagraphRestore" type="button" onclick="finishSchemaParagraph(true)" hidden>Restaurar texto del OCR</button></div>
   </dialog>
   <dialog id="canteEdit" class="cante-edit" aria-labelledby="canteEditTitle">
    <form onsubmit="commitOutlineEdit(event)">
     <h2 id="canteEditTitle"></h2><p id="canteEditAt"></p>
     <label>Título<input id="canteEditLabel" type="text" maxlength="160" required></label>
+    <label id="canteEditTreeLabel">Nivel y ubicación <select id="canteEditTree"></select></label>
     <label id="canteEditPosition">Colocar <select id="canteEditBefore"></select></label>
     <label>Texto de los apuntes (opcional)<textarea id="canteEditNotes" placeholder="Pega aquí el texto de este apartado"></textarea></label>
     <p id="canteEditStatus" role="status"></p>
@@ -2539,8 +2590,9 @@ function ocrForActiveScope(){
  const id=$('ct')?.value, scope=currentSection(), item=outlinesInMemory.get(id);
  if(scope&&isGuidedIntro())return {scope,item:null,text:guidedOwnText(id,scope)};
  if(!scope)return {scope:null,item,text:item?.rawOCR||item?.original||''};
- const p=item?.outline?.[2]?.find(x=>x[0]===scope.id);
- return {scope,item,text:p&&item.original?item.original.slice(p[2],p[3]):''};
+ const spans=expandedOcrSpans(item),p=spans.find(x=>x[0]===scope.id);
+ const refined=item?.outline&&spans!==item.outline[2]?{...item,outline:[item.outline[0],item.outline[1],spans]}:item;
+ return {scope,item:refined,text:p&&item.original?item.original.slice(p[2],p[3]):''};
 }
 function ocrTokens(text){
  return [...String(text||'').matchAll(/[\p{L}\p{N}]+/gu)].map(m=>({raw:m[0],n:speechNorm(m[0]),at:m.index}));
@@ -2972,7 +3024,7 @@ function docSourceRawOffset(d,i,raw=originalOcrForScan(d.topic)){
 }
 function docSourcePatchInfo(d,i=d?.page){
  const before=d?.rows[i];if(typeof before!=='string')return null;
- const raw=originalOcrForScan(d.topic), scope=docWorkingSourceScope();
+ const raw=originalOcrForScan(d.topic), scope=d.scopeOverride||docWorkingSourceScope();
  const offset=docSourceRawOffset(d,i,raw);
  const key=offset>=0?'p'+offset:'s'+scope+':'+(d.paraKeys?.[i]||outlineHash(before));
  const rec=db.workOcrCorrections?.[d.topic]?.[key];
@@ -3680,12 +3732,12 @@ function paintOutline(){
     <button class="cante-ref cante-icon" type="button" data-node="${key}" aria-label="Preparar referencia: ${title}" aria-expanded="${open&&readingMode}" title="Preparar referencia" onclick="selectCanteInline(this.dataset.node,true)">${outlineIcon('mic')}</button>
     ${s?`<button class="cante-icon cante-pencil" type="button" data-node="${key}" aria-label="Editar: ${title}" title="Editar apartado" onclick="openOutlineEdit('edit',this.dataset.node)">${outlineIcon('edit')}</button>`:`<button class="cante-icon cante-pencil" type="button" aria-label="Editar texto del tema completo" title="Editar texto del tema" onclick="openOutlineEdit('whole','')">${outlineIcon('edit')}</button>`}
    </div><div class="cante-inline"></div>
-   ${!s||child?'':renderChildren(s.id,number)}
+   ${!s?'':renderChildren(s.id,number)}
   </li>`;
  };
  function renderChildren(id,n){
-  const children=orderOutlineSiblings(all.filter(x=>x.parent===id));
-  return children.length?`<ul aria-label="Subepígrafes">${children.map((x,i)=>renderNode(x,n+'.'+(i+1),true)).join('')}</ul>`:'';
+  const children=guidedChildren(all,id);
+  return children.length?`<ul aria-label="Subepígrafes y apartados">${children.map((x,i)=>renderNode(x,n+'.'+(i+1),true)).join('')}</ul>`:'';
  }
  const roots=orderedGuideRoots(all);
  el.innerHTML='<ul class="cante-tree">'+renderNode(null)+roots.map((x,i)=>renderNode(x,String(i+1))).join('')+'</ul>';
@@ -3694,19 +3746,122 @@ function paintOutline(){
  if(focusWasInCard&&oldSlot!==card.parentElement&&slot)activeElement.focus({preventScroll:true});
 }
 let outlineEditState;
+const openSchemaBodies=new Set();
+let schemaParagraphEdit=null;
+function outlineDepth(all,id){
+ let depth=0,p=all.find(x=>x.id===id);const seen=new Set([id]);
+ while(p?.parent&&!seen.has(p.parent)){
+  p=all.find(x=>x.id===p.parent);if(!p)break;
+  seen.add(p.id);depth++;
+ }
+ return depth;
+}
+function outlineEntireTitleUpper(text){
+ const t=String(text||'').trim();
+ if(!t||/[,;]$/.test(t)||/^(?:TEMA\s+\d+[.\s]*|EDITORIAL(?:\s+.+)?|P[ÁA]GINA\s+\d+[.\s]*)$/iu.test(t))return false;
+ const letters=(t.match(/\p{L}/gu)||[]).join('');
+ return letters.length>=8&&letters===letters.toLocaleUpperCase('es')&&letters!==letters.toLocaleLowerCase('es');
+}
+function outlineTitleEvidence(topic,node){
+ if(!node?.auto)return '';
+ const item=outlinesInMemory.get(topic);
+ const span=expandedOcrSpans(item).find(x=>x[0]===node.id),raw=item?.original;
+ if(!span||!raw)return '';
+ const at=span[2],end=span[3];
+ const prior=raw.slice(Math.max(0,at-320),at).trimEnd().split(/\n+/).slice(-3);
+ const from=raw.slice(at,Math.min(end,at+240)).trimStart().split(/\n+/).slice(0,2);
+ const norm=v=>speechNorm(v).replace(/^\s*(?:[ivxlcdm]{1,6}|\d+)[.):-]\s+/i,'').replace(/[^a-z0-9]+/g,' ').trim();
+ const wanted=norm(node.originalLabel||node.label);
+ const possible=[prior.at(-1),prior.slice(-2).join(' '),from[0],...prior,...from].filter(Boolean).map(s=>s.trim());
+ return possible.find(s=>norm(s)===wanted)||'';
+}
+function outlineShownLabel(topic,node){
+ if(!node)return '';
+ if(db.autoSectionLabels?.[topic]?.[node.id])return node.label;
+ const evidence=outlineTitleEvidence(topic,node);
+ return !node.parent&&outlineEntireTitleUpper(evidence)?evidence:node.label;
+}
+function outlineEditorialType(all,node,topic){
+ const depth=outlineDepth(all,node.id), evidence=outlineTitleEvidence(topic,node);
+ if(depth===0)return 'Epígrafe';
+ return depth>=2||/^\s*(?:\d{1,2}|[a-z])[.)ºª]\s+/i.test(evidence)?'Apartado':'Subepígrafe';
+}
+function outlineDescendants(all,id){
+ const result=[],seen=new Set([id]);
+ function visit(at){
+  for(const n of guidedChildren(all,at))if(!seen.has(n.id)){seen.add(n.id);result.push(n);visit(n.id);}
+ }
+ visit(id);return result;
+}
+function outlineGroupBody(topic,node,all){
+ const children=guidedChildren(all,node.id);
+ return {scope:children.length?guidedIntroKey(node.id):node.id,text:children.length?guidedOwnText(topic,node):node.text||''};
+}
+function outlineBodyDoc(topic,nodeId){
+ const all=sectionList(topic),node=all.find(s=>s.id===nodeId);if(!node)return null;
+ const b=outlineGroupBody(topic,node,all),parsed=oralParagraphs(b.text),rows=parsed.length?parsed.map(x=>x.text):b.text?[b.text]:[];
+ return {topic,scopeOverride:b.scope,sourceText:b.text,rows,sourceOffsets:parsed.length?parsed.map(x=>x.off):b.text?[0]:[],paraKeys:docParaKeys(rows),page:0};
+}
+function outlineBodyPanel(topic,node){
+ const d=outlineBodyDoc(topic,node.id);if(!d?.rows.length)return '';
+ const k=topic+':'+node.id;
+ return `<details class="schema-body" data-node="${esc(node.id)}" ${openSchemaBodies.has(k)?'open':''} ontoggle="rememberSchemaBody(this)">
+  <summary>Desarrollo · ${d.rows.length} ${d.rows.length===1?'párrafo':'párrafos'}</summary>
+  <div class="schema-body-rows">${d.rows.map((row,i)=>{
+   const info=docSourcePatchInfo(d,i),rec=info?.rec,role=rec?.role||guessDocRole(d,i),copy=rec?.after??row;
+   return `<button type="button" class="schema-paragraph" data-role="${esc(role)}" data-node="${esc(node.id)}" data-index="${i}" onclick="editSchemaParagraph(this.dataset.node,Number(this.dataset.index))" aria-label="Editar párrafo ${i+1} de ${esc(node.label)}"><small>Párrafo ${i+1}${role!=='normal'?' · '+esc(docRoleLabels[role]):''}</small><span>${esc(copy||'Sin texto en tu copia')}</span></button>`;
+  }).join('')}</div>
+ </details>`;
+}
+function rememberSchemaBody(d){
+ if(!d.isConnected)return;
+ const key=$('ct')?.value+':'+d.dataset.node;
+ if(d.open)openSchemaBodies.add(key);else openSchemaBodies.delete(key);
+}
+function editSchemaParagraph(id,i){
+ if(voiceSession)return;
+ const topic=$('ct')?.value,d=outlineBodyDoc(topic,id),info=docSourcePatchInfo(d,i),dlg=$('schemaParagraphDialog');
+ if(!d||!info||!dlg||dlg.open)return;
+ schemaParagraphEdit={id,i,topic,info};d.page=i;
+ $('schemaParagraphName').textContent='Párrafo '+(i+1)+' de este apartado';
+ $('schemaParagraphText').value=info.rec?.after??info.before;
+ const type=$('schemaParagraphType');
+ type.value=info.rec?.role||'';
+ type.options[0].textContent='Automático ('+docRoleLabels[guessDocRole(d,i)]+')';
+ $('schemaParagraphRestore').hidden=!info.rec||info.rec.after===info.before;
+ $('schemaParagraphStatus').textContent='';
+ dlg.showModal();$('schemaParagraphText').focus({preventScroll:true});
+}
+function finishSchemaParagraph(restore=false){
+ const e=schemaParagraphEdit;if(!e||voiceSession||$('ct')?.value!==e.topic)return;
+ const text=restore?e.info.before:$('schemaParagraphText').value.trim(),role=$('schemaParagraphType').value;
+ if(text.length>Math.max(20000,e.info.before.length)){$('schemaParagraphStatus').textContent='Es demasiado texto para un solo párrafo.';return;}
+ if(!writeDocSourcePatch(e.info,text,role)){$('schemaParagraphStatus').textContent='No he podido guardar el cambio.';return;}
+ $('schemaParagraphDialog').close();schemaParagraphEdit=null;
+ openSchemaBodies.add(e.topic+':'+e.id);
+ paintGuideOutlineEdit();
+ if(guidedActive&&!readingMode)syncCoachReview();else paintGuidedReadPreview();
+ const b=[...$('guideOutlineRows').querySelectorAll('button.schema-paragraph')].find(x=>x.dataset.node===e.id&&Number(x.dataset.index)===e.i);
+ b?.focus({preventScroll:true});
+}
+
 function openOutlineEdit(kind,id,guide=false){
  if(voiceSession){voiceMessage('Detén la grabación antes de editar el esquema.');return}
  const topic=$('ct').value,all=sectionList(topic), node=all.find(s=>s.id===id);
  if((kind==='edit'||kind==='child')&&!node)return;
- const parent=kind==='child'?(node.parent||node.id):null;
+ const parent=kind==='child'?(guide&&outlineDepth(all,node.id)<2?node.id:node.parent||node.id):null;
  outlineEditState={kind,topic,id,parent,guide};
  const parentId=kind==='child'?parent:node?.parent;
+ const tree=$('canteEditTree'),blocked=new Set(node&&kind==='edit'?[id,...outlineDescendants(all,id).map(x=>x.id)]:[]);
+ $('canteEditTreeLabel').hidden=!guide||kind==='whole';
+ tree.innerHTML='<option value="">Epígrafe principal</option>'+all.filter(x=>!blocked.has(x.id)&&outlineDepth(all,x.id)<2).map(x=>`<option value="${esc(x.id)}">${outlineDepth(all,x.id)===0?'Subepígrafe de: ':'Apartado de: '}${esc(x.label)}</option>`).join('');
+ tree.value=parentId||'';
  const order=$('canteEditBefore');
  $('canteEditPosition').hidden=kind==='whole'||(kind==='edit'&&!!node?.auto)||(!guide&&!parentId);
  order.innerHTML='<option value="">'+(parentId?'Al final del apartado':'Al final del tema')+'</option>'+orderOutlineSiblings(all.filter(s=>s.id!==id&&(s.parent||null)===(parentId||null))).map(s=>`<option value="${esc(s.id)}">Antes de: ${esc(s.label)}</option>`).join('');
  order.value=[...order.options].some(o=>o.value===node?.before)?node.before:'';
  const parentLabel=all.find(s=>s.id===parent)?.label||'';
- $('canteEditTitle').textContent=kind==='edit'?'Editar apartado':kind==='child'?'Añadir subepígrafe':kind==='whole'?'Editar apuntes del tema':'Añadir epígrafe';
+ $('canteEditTitle').textContent=kind==='edit'?'Editar apartado':kind==='child'?(outlineDepth(all,parent)>0?'Añadir apartado':'Añadir subepígrafe'):kind==='whole'?'Editar apuntes del tema':'Añadir epígrafe';
  $('canteEditAt').textContent=kind==='child'?'Debajo de: '+parentLabel:'';
  $('canteEditStatus').textContent='';
  const label=$('canteEditLabel'), notes=$('canteEditNotes');
@@ -3714,7 +3869,8 @@ function openOutlineEdit(kind,id,guide=false){
  label.value=kind==='edit'?node.label:'';
  notes.parentElement.firstChild.textContent=guide&&kind==='edit'&&guidedChildren(all,id).length?'Texto propio del epígrafe (sin subepígrafes)':'Texto de los apuntes (opcional)';
  notes.value=kind==='edit'?(guide&&guidedChildren(all,id).length?guidedOwnText(topic,node):node.text):kind==='whole'?($('original').disabled?db.texts?.[topic]||'':$('original').value):'';
- $('canteEditChild').hidden=kind!=='edit'||!!node?.parent;
+ $('canteEditChild').hidden=kind!=='edit'||(guide?outlineDepth(all,id)>=2:!!node?.parent);
+ $('canteEditChild').textContent=node?.parent?'＋ Apartado':'＋ Subepígrafe';
  $('canteEditChild').dataset.node=id;
  $('canteEditHide').hidden=!guide||kind!=='edit';
  if(!$('canteEdit').open)$('canteEdit').showModal();
@@ -3723,17 +3879,27 @@ function openOutlineEdit(kind,id,guide=false){
 function commitOutlineEdit(event){
  event.preventDefault();
  const st=outlineEditState;if(!st||$('ct').value!==st.topic)return;
- const {kind,topic,id,parent,guide}=st, label=$('canteEditLabel').value.trim().replace(/\s+/g,' ').slice(0,160);
+ const {kind,topic,id,guide}=st, label=$('canteEditLabel').value.trim().replace(/\s+/g,' ').slice(0,160);
  const text=$('canteEditNotes').value, status=$('canteEditStatus'),all=sectionList(topic);
  const node=all.find(s=>s.id===id);
+ const parent=guide&&kind!=='whole'?$('canteEditTree').value||null:st.parent;
+ const nextParent=guide&&(kind==='edit'||kind==='new'||kind==='child')?parent:node?.parent||null;
+ if(guide&&kind!=='whole'&&nextParent){
+  const found=all.find(x=>x.id===nextParent);
+  const editing=kind==='edit'&&!!node;
+  const height=editing?Math.max(0,...outlineDescendants(all,id).map(x=>outlineDepth(all,x.id)-outlineDepth(all,id))):0;
+  if(!found||editing&&(found.id===id||outlineDescendants(all,id).some(x=>x.id===nextParent))||outlineDepth(all,nextParent)+1+height>2){
+   status.textContent='Ese cambio no cabe en los tres niveles del esquema.';return;
+  }
+ }
  if(kind!=='whole'&&!label){status.textContent='Escribe un título.';return}
  if(kind==='whole'&&$('original').disabled){status.textContent='Espera a que terminen de cargar los apuntes.';return}
  if((kind==='new'||kind==='child')&&all.length>=100){status.textContent='El tema ya tiene 100 apartados.';return}
  const snapshot={};
- for(const k of ['texts','epigrafes','autoSectionLabels','autoSectionEdits','guideOwnNotes'])snapshot[k]=db[k]?.[topic];
+ for(const k of ['texts','epigrafes','autoSectionLabels','autoSectionEdits','guideOwnNotes','outlineParents'])snapshot[k]=db[k]?.[topic];
  let target=id;
  const position=$('canteEditBefore').value;
- const before=all.some(s=>s.id!==id&&s.id===position&&(s.parent||null)===(kind==='child'?parent:node?.parent||null))?position:'';
+ const before=all.some(s=>s.id!==id&&s.id===position&&(s.parent||null)===(guide?nextParent:(kind==='child'?parent:node?.parent||null)))?position:'';
  const ownEdit=guide&&kind==='edit'&&node?.auto&&guidedChildren(all,id).length;
  if(ownEdit&&text!==guidedOwnText(topic,node)){
   db.guideOwnNotes??={};db.guideOwnNotes[topic]={...snapshot.guideOwnNotes,[id]:text};
@@ -3742,9 +3908,10 @@ function commitOutlineEdit(event){
  else if(kind==='edit'&&node?.auto){
   db.autoSectionLabels??={};db.autoSectionEdits??={};
   if(label!==node.label)db.autoSectionLabels[topic]={...snapshot.autoSectionLabels,[id]:label};
+  if(guide&&nextParent!==(node.parent||null)){db.outlineParents??={};db.outlineParents[topic]={...snapshot.outlineParents,[id]:nextParent};}
   if(!ownEdit&&text!==node.text)db.autoSectionEdits[topic]={...snapshot.autoSectionEdits,[id]:text};
  }else if(kind==='edit'&&node){
-  db.epigrafes[topic]=manualOnly(topic).map(x=>x.id===id?{...x,label,text,before}:x);
+  db.epigrafes[topic]=manualOnly(topic).map(x=>x.id===id?{...x,label,text,before,...(guide?{parent:nextParent}:{})}:x);
  }else if(kind==='new'||kind==='child'){
   target='s'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2,8));
   db.epigrafes??={};db.epigrafes[topic]=[...manualOnly(topic),{id:target,label,text,...(parent?{parent}:{}),...(before?{before}:{})}];
@@ -3780,7 +3947,7 @@ function guidedOwnText(topic,node){
  const overrides=db.guideOwnNotes?.[topic]||{};
  if(Object.hasOwn(overrides,node.id))return overrides[node.id];
  if(!node.auto)return node.text||'';
- const item=outlinesInMemory.get(topic),rows=item?.outline?.[2]||[],root=rows.find(r=>r[0]===node.id);
+ const item=outlinesInMemory.get(topic),rows=expandedOcrSpans(item),root=rows.find(r=>r[0]===node.id);
  const first=rows.filter(r=>r[4]===node.id).sort((a,b)=>a[2]-b[2])[0];
  if(!root||!first)return node.text||'';
  const prefix=item.original.slice(root[2],first[2]).trim(), lines=prefix.split('\n');
@@ -3790,13 +3957,14 @@ function guidedOwnText(topic,node){
 }
 function guidedSequence(topic){
  const all=sectionList(topic);
- return orderedGuideRoots(all).flatMap(node=>{
+ function collect(node){
   const children=guidedChildren(all,node.id);
   if(!children.length)return [node.id];
   const hasIntro=guidedOwnText(topic,node).length>0||!!savedReading(topic,guidedIntroKey(node.id));
   const canInfer=!!outlinesInMemory.get(topic)?.original&&children.some(k=>k.auto);
-  return [...(hasIntro||!canInfer?[node.id]:[]),...children.map(k=>k.id)];
- });
+  return [...(hasIntro||!canInfer?[node.id]:[]),...children.flatMap(collect)];
+ }
+ return orderedGuideRoots(all).flatMap(collect);
 }
 function guideStash(g){
  const bookmarks={...g?.bookmarks};
@@ -3829,16 +3997,14 @@ function refreshGuideOutline(){
 }
 function paintGuideOutlineEdit(){
  const topic=$('ct').value,all=sectionList(topic), ids=guidedSequence(topic), g=guidedState(), current=guidedActive?g?.ids[g?.index]:null;
- const node=(s,sub=false)=>{
-  const fallback=!ids.includes(s.id)?guidedChildren(all,s.id).find(k=>ids.includes(k.id)):null;
-  const kind=sub?'Subepígrafe':fallback?'Epígrafe · empieza en '+fallback.label:guidedChildren(all,s.id).length?'Introducción del epígrafe':'Epígrafe';
+ const node=(s)=>{
+  const fallback=!ids.includes(s.id)?outlineDescendants(all,s.id).find(k=>ids.includes(k.id)):null;
+  const kind=outlineEditorialType(all,s,topic);
   const hint=guidedActive&&Object.hasOwn(g?.results||{},s.id)?' · Recorrido':'';
-  return `<div class="guide-outline-row"><button type="button" data-part="${esc(s.id)}" ${s.id===current?'aria-current="true"':''} aria-label="Ir a: ${esc(s.label)}" onclick="goToGuidedPart(this.dataset.part)">${esc(s.label)}<small>${esc(kind+hint)}</small></button><button type="button" class="guide-outline-pencil" aria-label="Editar: ${esc(s.label)}" data-part="${esc(s.id)}" onclick="openOutlineEdit('edit',this.dataset.part,true)">✎</button></div>`;
+  const display=outlineShownLabel(topic,s),children=guidedChildren(all,s.id);
+  return `<li><div class="guide-outline-row"><button type="button" data-part="${esc(s.id)}" ${s.id===current?'aria-current="true"':''} aria-label="Ir a: ${esc(s.label)}" onclick="goToGuidedPart(this.dataset.part)">${esc(display)}<small>${esc(kind+hint+(fallback?' · empieza en '+fallback.label:''))}</small></button><button type="button" class="guide-outline-pencil" aria-label="Editar: ${esc(s.label)}" data-part="${esc(s.id)}" onclick="openOutlineEdit('edit',this.dataset.part,true)">✎</button></div>${outlineBodyPanel(topic,s)}${children.length?'<ul>'+children.map(node).join('')+'</ul>':''}</li>`;
  };
- const visible='<ul class="guide-outline-list">'+orderedGuideRoots(all).map(parent=>{
-  const kids=guidedChildren(all,parent.id);
-  return '<li>'+node(parent)+(kids.length?'<ul>'+kids.map(s=>'<li>'+node(s,true)+'</li>').join('')+'</ul>':'')+'</li>';
- }).join('')+'</ul>';
+ const visible='<ul class="guide-outline-list">'+orderedGuideRoots(all).map(node).join('')+'</ul>';
  const off=db.outlineHidden?.[topic]||{}, allRaw=[...automaticSections(topic),...manualOnly(topic)];
  const hidden=allRaw.filter(s=>Object.hasOwn(off,s.id));
  $('guideOutlineRows').innerHTML=visible+(hidden.length?`<details><summary>Apartados quitados (${hidden.length})</summary><ul class="guide-outline-list">${hidden.map(s=>`<li><button type="button" data-part="${esc(s.id)}" onclick="setGuideOutlineHidden(this.dataset.part,false)">Restaurar: ${esc(s.label)}</button></li>`).join('')}</ul></details>`:'');
@@ -3856,7 +4022,7 @@ async function openGuideOutline(){
 function goToGuidedPart(partId){
  if(voiceSession)return;
  const topic=$('ct')?.value, ids=guidedSequence(topic);
- const target=ids.includes(partId)?partId:guidedChildren(sectionList(topic),partId).find(x=>ids.includes(x.id))?.id;
+ const target=ids.includes(partId)?partId:outlineDescendants(sectionList(topic),partId).find(x=>ids.includes(x.id))?.id;
  if(!target)return;
  const g=guidedState();
  if($('guideOutlineDialog')?.open)$('guideOutlineDialog').close();
@@ -4527,7 +4693,7 @@ function guidedNext(pending=false,skipIntro=false){
  if(saveGuided(planned))guidedPresent(true);
 }
 function studyOwl(){
- const src=`<svg class="owl-figure" viewBox="0 0 90 76" aria-hidden="true" focusable="false" stroke="var(--owl-ink)" stroke-width="2.21" stroke-linecap="round" stroke-linejoin="round">
+ const src=`<svg class="owl-figure" viewBox="0 0 90 76" aria-hidden="true" focusable="false" stroke="var(--owl-ink)" stroke-width="2.22" stroke-linecap="round" stroke-linejoin="round">
  <path fill="var(--owl-feather)" d="M25 25 21 9l15 8c5-2 12-2 18 0l15-8-4 16c7 7 11 15 11 24 0 15-12 22-31 22S14 64 14 49c0-9 4-17 11-24Z"/>
  <path fill="var(--owl-chest)" stroke="none" d="M20 38c0-12 14-18 25-8 12-10 25-4 25 8 0 9-7 12-12 16-6 5-18 5-24 0-5-4-14-7-14-16Z"/>
  <path fill="none" d="M19 48c7 1 11 5 12 11m40-11c-7 1-11 5-12 11"/>
@@ -4754,7 +4920,7 @@ function captureScope(){
 }
 function paintVoiceScope(){
  const part=currentSection(),all=sectionList($('ct')?.value),root=part&&(part.parent?all.find(x=>x.id===part.parent):part);
- const kids=root?orderOutlineSiblings(all.filter(x=>x.parent===root.id)):[];
+ const kids=root?outlineDescendants(all,root.id):[];
  const label=$('canteScopeChoice'),select=$('canteScopeVoice'),badge=$('canteScopeBadge');
  if(!label||!select||!badge)return;
  label.hidden=!kids.length;badge.hidden=!!kids.length;badge.textContent=captureScope().kind;
@@ -4772,10 +4938,11 @@ function changeVoiceScope(select){
 }
 
 function sectionList(topic){
+ const edits=db.outlineParents?.[topic]||{};
  const raw=[...automaticSections(topic),...manualOnly(topic)],hidden=db.outlineHidden?.[topic]||{};
- const visible=raw.filter(x=>!Object.hasOwn(hidden,x.id));
- const roots=new Set(visible.filter(x=>!x.parent||Object.hasOwn(hidden,x.parent)).map(x=>x.id));
- return visible.map(x=>x.parent&&!roots.has(x.parent)?{...x,parent:null}:x);
+ const visible=raw.filter(x=>!Object.hasOwn(hidden,x.id)).map(x=>Object.hasOwn(edits,x.id)?{...x,parent:edits[x.id]}:x);
+ const byId=new Map(visible.map(x=>[x.id,x]));
+ return visible.map(x=>{const seen=new Set([x.id]);let parent=x.parent;while(parent){if(seen.has(parent)||!byId.has(parent))return {...x,parent:null};seen.add(parent);parent=byId.get(parent).parent;}return x;});
 }
 function currentSection(){
  return sectionList($('ct')?.value).find(v=>v.id===practiceSection);
