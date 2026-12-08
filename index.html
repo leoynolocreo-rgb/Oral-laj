@@ -596,6 +596,11 @@ body.mental-immersive #cantePicker{margin:0}
 #mentalPracticeSlot :is(#practiceKind,#practiceHeading){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .mental-drill-entry{margin-top:.7rem;display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
 .mental-drill-entry small{color:var(--studio-subtle,inherit)}
+.mental-exam-entry{margin:.48rem 0 .6rem}
+.mental-exam-entry .cw-mode-exam{border:1px solid var(--studio-line);color:var(--studio-subtle);font-size:.84rem;min-height:44px;background:var(--studio-card)}
+.mental-oral-card h3{margin:.3rem 0;font-size:1.2rem}
+.mental-oral-card small{font-weight:700;color:var(--studio-subtle)}
+.mental-drill-note-copy{white-space:pre-wrap;overflow-wrap:anywhere}
 .mental-drill{max-width:min(36rem,calc(100% - 1rem));width:100%;max-height:calc(100% - 1rem);padding:clamp(.65rem,3vw,1.15rem);color:var(--studio-text);background:var(--studio-card);border:1px solid var(--studio-line);border-radius:.9rem;overflow:auto;overscroll-behavior:contain}
 .mental-drill::backdrop{background:var(--studio-bg,#101118)}
 .mental-drill :is(button,select,summary){min-height:44px}
@@ -951,7 +956,7 @@ html[data-theme=eink] .plan-share-dialog{background:#fff;color:#111;border-color
 @media(min-height:620px){html:not([data-theme=eink]) #cantePicker[data-guided=reading] .guide-identity[data-pin-title]{position:sticky;top:max(.32rem,env(safe-area-inset-top));z-index:5;box-shadow:0 4px 14px #0002}}
 html[data-theme=eink] .guide-identity{background:#fff;color:#111;border-color:#111}
 html[data-theme=eink] .guide-identity .guide-role,html[data-theme=eink] .guide-identity .guide-parent{color:#222}
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.45</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.46</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -2853,7 +2858,7 @@ function cantesBrowser(){
  <button id="cwModeWeek" type="button" aria-pressed="${cantesMode==='week'}" onclick="chooseCantesMode('week')">${studioIcon('planning')} Cantes semanales</button>
  <button id="cwModeAll" type="button" aria-pressed="${cantesMode==='all'}" onclick="chooseCantesMode('all')">${studioIcon('temario')} Todo el temario</button>
  <button id="cwModePreparador" type="button" aria-pressed="${cantesMode==='preparador'}" onclick="chooseCantesMode('preparador')">${studioIcon('exam')} Con mi preparador</button>
- </div><div id="cwBrowseBody"></div></section>`;
+ </div><div class="mental-exam-entry"><button type="button" class="cw-mode-exam" onclick="openMentalDrill(true)">Simulacro de examen completo</button></div><div id="cwBrowseBody"></div></section>`;
 }
 function paintCantesBrowser(focus=false,keepDays=false){
  const v=$('cwBrowseBody');if(!v)return;
@@ -2877,7 +2882,7 @@ function practiceView(){
    <div class="cante-outline-head"><h2 id="cwActiveHeading" tabindex="-1">${topic.m} · Tema ${topic.n}</h2><button type="button" onclick="openGuideOutline(true)">Preparar esquema</button></div>
    ${topicHubMarkup()}
    <div class="guide-launch"><button type="button" onclick="openMentalRoute('auto')">Mi esquema mental</button></div>
-   <div id="mentalBoard" class="guide-board" hidden><div id="mentalHead"></div><div id="mentalPhotoSlot"></div><div id="mentalPracticeSlot"></div><div id="mentalFooter" class="guide-footer"></div><div class="mental-drill-entry"><button type="button" onclick="openMentalDrill()">Practicar los 4 esquemas</button><small>3 o 15 min en total</small></div></div>
+   <div id="mentalBoard" class="guide-board" hidden><div id="mentalHead"></div><div id="mentalPhotoSlot"></div><div id="mentalPracticeSlot"></div><div id="mentalFooter" class="guide-footer"></div></div>
    <div class="guide-launch"><button id="guidedLaunch" class="primary" type="button" onclick="launchGuidedFromCante()">Comenzar sesión guiada</button> <button type="button" onclick="openGuideOutline()">Elegir por dónde empezar</button><p class="study-helper" id="guidedLaunchStatus" role="status" hidden></p></div>
    <div id="guidedBoard" class="guide-board" hidden><div id="guidedIdentity" class="guide-identity" hidden></div><div id="guidedProgress"></div><div id="guidedPracticeSlot"></div><div id="guidedFooter" class="guide-footer"></div></div>
    <p class="cante-legend">Toca un título para cantar de memoria. <span class="cante-mic-note">${outlineIcon('mic')}</span> sirve para preparar la referencia.</p>
@@ -7144,7 +7149,7 @@ async function paintMentalPhoto(message=''){
   <div class="row"><button id="mentalPhotoPick" type="button" onclick="$('mentalPhotoFile').click()">Añadir foto</button>
   <input id="mentalPhotoFile" type="file" accept="image/*" hidden onchange="saveMentalPhoto(this)">
   <button id="mentalPhotoRemove" type="button" onclick="removeMentalPhoto()" hidden>Quitar foto</button>
-  <button id="mentalPhotoPractice" type="button" onclick="openMentalRoute('recall')" hidden>Repetir sin mirar</button></div>
+  <button id="mentalPhotoPractice" type="button" class="primary" onclick="openMentalDrill()" hidden>Practicar foto · 3 min</button></div><p id="mentalPhotoPracticeCount" class="mental-photo-help" aria-live="polite"></p>
   <p class="mental-photo-help">Solo se guarda en este dispositivo. La foto no se transcribe ni se compara automáticamente.</p>
   <p id="mentalPhotoStatus" role="status">${esc(message)}</p></section>`;
  const status=$('mentalPhotoStatus');
@@ -7156,7 +7161,7 @@ async function paintMentalPhoto(message=''){
    mentalPhotoURL=URL.createObjectURL(blob);
    const img=new Image();img.src=mentalPhotoURL;img.alt='Foto de tu esquema mental hecho a mano';
    $('mentalPhotoPreview').append(img);$('mentalPhotoPick').textContent='Cambiar foto';
-   $('mentalPhotoRemove').hidden=false;$('mentalPhotoPractice').hidden=false;
+   $('mentalPhotoRemove').hidden=false;$('mentalPhotoPractice').hidden=false;paintPhotoPracticeCount(id);
   }
  }catch{if(round===mentalPhotoPaintRound&&status.isConnected){status.textContent='No he podido abrir el almacenamiento de fotos en este dispositivo.';}}
 }
@@ -7278,131 +7283,206 @@ function paintMentalRoute(){
 }
 const mentalIgnore=new Set(['vale','bueno','prim','primer','primeram','lueg','despue','continu','ultim','segund','tercer','habl','decir','dig','dich','dec','cosa','mism','aqui']);
 const mentalScaffolding=/\b(?:primero|primera|primero que nada|despu[eé]s|luego|a continuaci[oó]n|por [uú]ltimo|para terminar|comento|digo|menciono|explico|empiezo|acabo|cierro|arranco|habl[oa]|tengo que decir|va|vamos|suelo decir|se recoge|se contempla|incluye|consiste|tiene|est[aá]|dice|vale)\b/giu;
-/* Private session for preparing four outlines; never changes the catalogue or an existing mental map. */
-const mentalDrillSubjects=[0,1,1,2], mentalDrillStorage='oral-laj-mental-drill-v1';
-let mentalDrillSession=null, mentalDrillTickId=0;
+/* Each individual practice is separate from the complete exam and all saved mental maps. */
+const mentalExamSubjects=[0,1,1,2], mentalPrepSeconds={solo:180,exam:900}, mentalOralSeconds=3600;
+const mentalDrillPrefix='oral-laj-outline-practice-v2:', mentalPhotoDrillPrefix='oral-laj-photo-practice-v1:';
+let mentalDrillActive=null, mentalDrillTickId=0;
+const mentalDrillMemory=new Map();
 function mentalDrillDialog(){
  return `<dialog id="mentalDrillDialog" class="mental-drill" aria-labelledby="mentalDrillTitle" onclose="closeMentalDrillTimer()">
-   <div class="mental-drill-head"><h2 id="mentalDrillTitle" tabindex="-1">Practicar los 4 esquemas</h2><button type="button" onclick="this.closest('dialog').close()">Cerrar</button></div>
-   <div id="mentalDrillClock" class="mental-drill-clock"><span id="mentalDrillTime" role="timer" aria-label="Tiempo restante">03:00</span><small>Tiempo total para los cuatro</small></div>
+   <div class="mental-drill-head"><h2 id="mentalDrillTitle" tabindex="-1"></h2><button type="button" onclick="this.closest('dialog').close()">Cerrar</button></div>
+   <div id="mentalDrillClock" class="mental-drill-clock"><span id="mentalDrillTime" role="timer" aria-label="Tiempo restante">03:00</span><small id="mentalDrillClockLabel"></small></div>
    <div id="mentalDrillContent"></div>
    <p id="mentalDrillStatus" role="status"></p>
  </dialog>`;
 }
-function mentalDrillSave(){
- try{sessionStorage.setItem(mentalDrillStorage,JSON.stringify(mentalDrillSession));}catch{}
-}
-function mentalDrillLabel(i){return ['Civil','Procesal Civil 1','Procesal Civil 2','Procesal Penal'][i]}
-function readMentalDrill(){
- if(mentalDrillSession)return mentalDrillSession;
- let old=null;try{old=JSON.parse(sessionStorage.getItem(mentalDrillStorage));}catch{}
- const picked=new Set(), ids=mentalDrillSubjects.map((subject,i)=>{
+function mentalDrillRead(context){
+ const k=context.mode==='exam'?'examen':'tema:'+context.topic;
+ if(mentalDrillMemory.has(k))return mentalDrillMemory.get(k);
+ let old=null;try{old=JSON.parse(sessionStorage.getItem(mentalDrillPrefix+k));}catch{}
+ const picked=new Set(), ids=context.mode==='solo'?[context.topic]:mentalExamSubjects.map((subject,i)=>{
   const id=old?.ids?.[i];
   if(picked.has(id)||!topics.some(t=>t.id===id&&t.i===subject))return '';
   picked.add(id);return id;
  });
- const ready=ids.every(Boolean);
- const run=Number.isFinite(old?.end)&&old.end>0&&ready;
- mentalDrillSession={minutes:old?.minutes===15?15:3,ids,
-  end:run?old.end:0,finished:run&&(old?.finished==='done'||old?.finished==='expired')?old.finished:'',
-  remaining:Number.isInteger(old?.remaining)&&old.remaining>=0&&old.remaining<=900?old.remaining:null,
-  done:ids.map((_,i)=>run&&old?.done?.[i]===true),
-  notes:ids.map((_,i)=>run&&typeof old?.notes?.[i]==='string'?old.notes[i].slice(0,2000):'')};
- return mentalDrillSession;
+ const ready=ids.every(Boolean), valEnd=v=>Number.isFinite(v)&&v>0?v:0;
+ const rest=(v,limit)=>Number.isInteger(v)&&v>=0&&v<=limit?v:0;
+ const finish=v=>v==='done'||v==='expired'?v:'';
+ const prepEnd=ready?valEnd(old?.prepEnd):0;
+ const prepFinished=prepEnd?finish(old?.prepFinished):'';
+ const oralEnd=context.mode==='exam'&&prepFinished?valEnd(old?.oralEnd):0;
+ const s={k,mode:context.mode,ids,prepEnd,prepFinished,prepRemaining:rest(old?.prepRemaining,mentalPrepSeconds[context.mode]),
+  attempt:typeof old?.attempt==='string'&&old.attempt.length<90?old.attempt:'',
+  oralEnd,oralFinished:oralEnd?finish(old?.oralFinished):'',oralRemaining:rest(old?.oralRemaining,mentalOralSeconds),
+  done:ids.map((_,i)=>prepEnd>0&&old?.done?.[i]===true),
+  notes:ids.map((_,i)=>prepEnd&&typeof old?.notes?.[i]==='string'?old.notes[i].slice(0,2000):'')};
+ mentalDrillMemory.set(k,s);
+ return s;
 }
-function openMentalDrill(){
- if(voiceSession){voiceMessage('Detén la grabación antes de abrir el ensayo.');return}
- if(!mentalMode)return;
- const d=$('mentalDrillDialog');if(!d||d.open)return;
- const s=readMentalDrill(), t=topics.find(t=>t.id===$('ct')?.value);
- if(!s.end&&t&&!s.ids.includes(t.id)){
-  const at=mentalDrillSubjects.findIndex((i,k)=>i===t.i&&!s.ids[k]);
-  if(at>=0){s.ids[at]=t.id;mentalDrillSave();}
+function mentalDrillSave(s){
+ try{sessionStorage.setItem(mentalDrillPrefix+s.k,JSON.stringify(s));}catch{}
+}
+function mentalDrillLabel(i){return ['Civil','Procesal Civil 1','Procesal Civil 2','Procesal Penal'][i]}
+function mentalPhotoPracticeLog(id){
+ try{
+  const log=JSON.parse(localStorage.getItem(mentalPhotoDrillPrefix+id));
+  return Array.isArray(log)?log.filter(e=>e&&typeof e.attempt==='string'&&(e.result==='Bien'||e.result==='Mal')):[];
+ }catch{return []}
+}
+function paintPhotoPracticeCount(id){
+ const line=$('mentalPhotoPracticeCount');if(!line||$('ct')?.value!==id)return;
+ const log=mentalPhotoPracticeLog(id), n=log.length;
+ line.textContent=(n===1?'1 práctica registrada':n+' prácticas registradas')+(n?' · Última: '+log[n-1].result:'');
+}
+function rateMentalPhotoPractice(result){
+ const s=mentalDrillActive;if(!s||s.mode!=='solo'||s.prepFinished!=='expired'||!s.attempt||!['Bien','Mal'].includes(result))return;
+ const id=s.ids[0], log=mentalPhotoPracticeLog(id);
+ if(!log.some(e=>e.attempt===s.attempt)){
+  try{localStorage.setItem(mentalPhotoDrillPrefix+id,JSON.stringify([...log,{attempt:s.attempt,at:Date.now(),result}]));}
+  catch{$('mentalDrillStatus').textContent='No he podido guardar la práctica en este dispositivo. Vuelve a intentarlo.';return}
  }
+ paintPhotoPracticeCount(id);paintMentalDrill();$('mentalDrillAgain')?.focus({preventScroll:true});
+}
+function openMentalDrill(full=false){
+ if(voiceSession){voiceMessage('Detén la grabación antes de abrir la práctica.');return}
+ if(full?page!=='Cantes':mentalMode!=='build'||$('mentalPhotoPractice')?.hidden!==false)return;
+ const topic=$('ct')?.value;
+ if(!full&&!topics.some(t=>t.id===topic))return;
+ const d=$('mentalDrillDialog');if(!d||d.open)return;
+ mentalDrillActive=mentalDrillRead(full?{mode:'exam'}:{mode:'solo',topic});
  paintMentalDrill();d.showModal();$('mentalDrillTitle')?.focus({preventScroll:true});
- closeMentalDrillTimer();mentalDrillTickId=setInterval(tickMentalDrill,250);
+ if(mentalDrillTickId)clearInterval(mentalDrillTickId);
+ mentalDrillTickId=setInterval(tickMentalDrill,250);
 }
 function closeMentalDrillTimer(){
+ if($('mentalDrillDialog')?.open)return;
  if(mentalDrillTickId){clearInterval(mentalDrillTickId);mentalDrillTickId=0;}
 }
-function mentalDrillTime(){
- const s=readMentalDrill();
- if(s.finished==='expired')return 0;
- if(s.finished==='done'&&Number.isFinite(s.remaining))return s.remaining;
- return s.end?Math.max(0,Math.ceil((s.end-Date.now())/1000)):s.minutes*60;
+function mentalDrillClockText(n){
+ return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+}
+function mentalDrillRemaining(s,phase,now){
+ return s[phase+'Finished']?s[phase+'Remaining']:s[phase+'End']?Math.max(0,Math.ceil((s[phase+'End']-now)/1000)):phase==='prep'?mentalPrepSeconds[s.mode]:mentalOralSeconds;
+}
+function mentalDrillClock(s,now){
+ if(s.oralEnd){
+  const total=mentalDrillRemaining(s,'oral',now), made=mentalOralSeconds-total;
+  const block=Math.min(3,Math.floor(made/900));
+  return {total,block,left:total?total-(3-block)*900:0,label:'Tiempo del tema'};
+ }
+ return {left:mentalDrillRemaining(s,'prep',now),label:s.mode==='exam'?'Preparación de los cuatro':'Práctica sin mirar'};
+}
+function mentalDrillSync(s,now){
+ const phase=s.oralEnd?'oral':'prep';
+ if(!s[phase+'End']||s[phase+'Finished']||now<s[phase+'End'])return false;
+ s[phase+'Finished']='expired';s[phase+'Remaining']=0;mentalDrillSave(s);
+ return true;
 }
 function tickMentalDrill(){
  const d=$('mentalDrillDialog');if(!d?.open){closeMentalDrillTimer();return}
- const s=readMentalDrill(), left=mentalDrillTime(), clock=$('mentalDrillTime');
- const t=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+ const s=mentalDrillActive, now=Date.now();if(!s)return;
+ if(mentalDrillSync(s,now)){paintMentalDrill();return}
+ const c=mentalDrillClock(s,now);
+ if(s.oralEnd&&d.dataset.drillBlock!==String(c.block)){paintMentalDrill();return}
+ const clock=$('mentalDrillTime'), t=mentalDrillClockText(c.left);
  if(clock&&clock.textContent!==t)clock.textContent=t;
- if(!left&&s.end&&!s.finished){
-  s.finished='expired';mentalDrillSave();
-  d.dataset.drillStage='expired';
-  for(const x of d.querySelectorAll('[data-mental-drill-check]'))x.disabled=true;
-  for(const x of d.querySelectorAll('[data-mental-drill-note]'))x.readOnly=true;
-  $('mentalDrillFinish').hidden=true;$('mentalDrillAgain').hidden=false;
-  $('mentalDrillStatus').textContent='Se acabó el tiempo. Puedes revisar lo que has anotado.';
- }
+ const total=$('mentalOralTotal');
+ if(total&&total.textContent!==mentalDrillClockText(c.total))total.textContent=mentalDrillClockText(c.total);
 }
 function paintMentalDrill(){
- const d=$('mentalDrillDialog'), root=$('mentalDrillContent'), s=readMentalDrill();if(!d||!root)return;
- if(s.end&&Date.now()>=s.end&&!s.finished){s.finished='expired';mentalDrillSave();}
- d.dataset.drillStage=s.finished||(s.end?'running':'setup');
- const time=mentalDrillTime();$('mentalDrillTime').textContent=String(Math.floor(time/60)).padStart(2,'0')+':'+String(time%60).padStart(2,'0');
+ const d=$('mentalDrillDialog'), root=$('mentalDrillContent'),s=mentalDrillActive;if(!d||!root||!s)return;
+ const now=Date.now(), exam=s.mode==='exam';mentalDrillSync(s,now);
+ $('mentalDrillTitle').textContent=exam?'Simulacro de examen completo':'Practicar el esquema de la foto';
+ const c=mentalDrillClock(s,now);
+ d.dataset.drillStage=s.oralEnd?(s.oralFinished||'oral'):(s.prepFinished||(s.prepEnd?'running':'setup'));
+ d.dataset.drillBlock=c.block??'';
+ $('mentalDrillTime').textContent=mentalDrillClockText(c.left);$('mentalDrillClockLabel').textContent=c.label;
  const status=$('mentalDrillStatus');
- status.textContent=s.finished==='expired'?'Se acabó el tiempo. Puedes revisar lo que has anotado.':s.finished==='done'?'Ensayo terminado. Puedes revisar lo que has anotado.':'';
- if(!s.end){
-  root.innerHTML=`<p>Elige cuatro temas. El cronómetro empieza cuando pulses «Empezar».</p>
-   <label>Modalidad<select id="mentalDrillMode" onchange="pickMentalDrillMinutes(this.value)"><option value="3" ${s.minutes===3?'selected':''}>3 min · Entreno con mi preparador</option><option value="15" ${s.minutes===15?'selected':''}>15 min · Preparación del examen</option></select></label>
-   <div class="mental-drill-topics">${mentalDrillSubjects.map((i,k)=>`<label>${mentalDrillLabel(k)}<select id="mentalDrillTopic${k}" onchange="pickMentalDrillTopic(${k},this.value)" aria-label="${mentalDrillLabel(k)}"><option value="">Elige un tema</option>${topics.filter(t=>t.i===i).map(t=>`<option value="${t.id}" ${s.ids[k]===t.id?'selected':''} ${s.ids.some((id,j)=>j!==k&&id===t.id)?'disabled':''}>Tema ${t.n}</option>`).join('')}</select></label>`).join('')}</div>
-   <button id="mentalDrillStart" type="button" class="primary" onclick="startMentalDrill()" ${s.ids.every(Boolean)?'':'disabled'}>Empezar</button>`;
+ status.textContent=s.oralFinished==='expired'?'Se acabó el tiempo de la exposición.':s.oralFinished==='done'?'Simulacro terminado.':s.oralEnd?'':
+  s.prepFinished==='expired'?'Se acabó el tiempo de preparación.':s.prepFinished==='done'?(exam?'Preparación terminada.':'Práctica terminada.'):'';
+ if(s.oralEnd){
+  const topic=topics.find(t=>t.id===s.ids[c.block]);
+  root.innerHTML=`<section class="mental-drill-card mental-oral-card"><small>Exposición · Bloque ${c.block+1} de 4</small>
+   <h3 id="mentalOralTopic" aria-live="polite">${topic.m} · Tema ${topic.n}</h3>
+   <p>Tiempo total restante: <b id="mentalOralTotal">${mentalDrillClockText(c.total)}</b></p>
+   ${s.notes[c.block]?`<details><summary>Ver mis palabras clave</summary><p class="mental-drill-note-copy">${esc(s.notes[c.block])}</p></details>`:''}</section>
+   ${s.oralFinished?'<button id="mentalDrillAgain" type="button" class="primary" onclick="resetMentalDrill()">Otro simulacro</button>':'<button id="mentalOralFinish" type="button" onclick="finishMentalDrill(true)">Terminar exposición</button>'}`;
   return;
  }
- root.innerHTML=`<p>Haz los esquemas en papel o apunta aquí tus palabras clave. Marca cada uno al acabar.</p>${s.ids.map((id,i)=>{
-  const t=topics.find(t=>t.id===id);
+ if(!exam){
+  const t=topics.find(t=>t.id===s.ids[0]),record=mentalPhotoPracticeLog(t.id).find(x=>x.attempt===s.attempt);
+  status.textContent=record?'Práctica registrada: '+record.result+'.':s.prepFinished?'Se acabó el tiempo.':'';
+  root.innerHTML=`<p><b>${t.m} · Tema ${t.n}</b></p>${!s.prepEnd?
+   '<p>Repite el esquema sin mirar. Tienes 3 minutos.</p><button id="mentalDrillStart" type="button" class="primary" onclick="startMentalDrill()">Empezar</button>':
+   !s.prepFinished?'<p>Repite el esquema sin mirar.</p><button type="button" onclick="cancelMentalPhotoPractice()">Cancelar práctica</button>':
+   record?'<button id="mentalDrillAgain" type="button" class="primary" onclick="resetMentalDrill()">Otra práctica</button>':
+   '<p>¿Cómo te ha salido?</p><div class="mental-drill-tools"><button type="button" class="primary" onclick="rateMentalPhotoPractice(\'Bien\')">Bien</button><button type="button" onclick="rateMentalPhotoPractice(\'Mal\')">Mal</button></div>'}`;
+  return;
+ }
+ if(!s.prepEnd){
+  root.innerHTML=`<p>Elige los cuatro temas. Tendrás 15 minutos en total para prepararlos y, si quieres seguir, 15 minutos de exposición por tema.</p>
+   <div class="mental-drill-topics">${mentalExamSubjects.map((i,k)=>`<label>${mentalDrillLabel(k)}<select id="mentalDrillTopic${k}" onchange="pickMentalDrillTopic(${k},this.value)" aria-label="${mentalDrillLabel(k)}"><option value="">Elige un tema</option>${topics.filter(t=>t.i===i).map(t=>`<option value="${t.id}" ${s.ids[k]===t.id?'selected':''} ${s.ids.some((id,j)=>j!==k&&id===t.id)?'disabled':''}>Tema ${t.n}</option>`).join('')}</select></label>`).join('')}</div>
+   <button id="mentalDrillStart" type="button" class="primary" onclick="startMentalDrill()" ${s.ids.every(Boolean)?'':'disabled'}>Empezar preparación</button>`;
+  return;
+ }
+ root.innerHTML=`${s.prepFinished?'':`<p>${exam?'Haz los esquemas en papel o apunta aquí tus palabras clave. Marca cada uno al acabar.':'Haz tu esquema en papel o apunta aquí tus palabras clave.'}</p>`}${s.ids.map((id,i)=>{
+  const t=topics.find(t=>t.id===id), label=exam?mentalDrillLabel(i):t.m;
   return `<section class="mental-drill-card" aria-labelledby="mentalDrillCard${i}">
-   <h3 id="mentalDrillCard${i}">${i+1}. ${mentalDrillLabel(i)} · Tema ${t.n}</h3>
-   <label class="drill-check"><input type="checkbox" data-mental-drill-check onchange="changeMentalDrillDone(${i},this.checked)" ${s.done[i]?'checked':''} ${s.finished?'disabled':''}> Esquema listo</label>
-   <details ${s.notes[i]?'open':''}><summary>Palabras clave</summary><textarea aria-label="Palabras clave, ${mentalDrillLabel(i)}" maxlength="2000" rows="2" data-mental-drill-note oninput="changeMentalDrillNote(${i},this.value)" ${s.finished?'readonly':''}>
+   <h3 id="mentalDrillCard${i}">${exam?(i+1)+'. ':''}${label} · Tema ${t.n}</h3>
+   <label class="drill-check"><input type="checkbox" data-mental-drill-check onchange="changeMentalDrillDone(${i},this.checked)" ${s.done[i]?'checked':''} ${s.prepFinished?'disabled':''}> Esquema listo</label>
+   <details ${s.notes[i]?'open':''}><summary>Palabras clave</summary><textarea aria-label="Palabras clave, ${label}" maxlength="2000" rows="2" data-mental-drill-note oninput="changeMentalDrillNote(${i},this.value)" ${s.prepFinished?'readonly':''}>
 ${esc(s.notes[i])}</textarea></details>
   </section>`;
  }).join('')}
  <div class="mental-drill-tools">
-  <button id="mentalDrillFinish" type="button" class="primary" onclick="finishMentalDrill()" ${s.finished?'hidden':''}>Terminar ensayo</button>
-  <button id="mentalDrillAgain" type="button" class="primary" onclick="resetMentalDrill()" ${s.finished?'':'hidden'}>Otro ensayo</button>
+  ${s.prepFinished?(exam?'<button id="mentalOralStart" type="button" class="primary" onclick="startMentalOral()">Empezar exposición · 60 min</button>':'')+
+   `<button id="mentalDrillAgain" type="button" ${exam?'':'class="primary"'} onclick="resetMentalDrill()">${exam?'Otro simulacro':'Repetir práctica'}</button>`:
+   `<button id="mentalDrillFinish" type="button" class="primary" onclick="finishMentalDrill()">${exam?'Terminar preparación':'Terminar práctica'}</button>`}
  </div>`;
 }
-function pickMentalDrillMinutes(value){
- const s=readMentalDrill();if(s.end)return;
- s.minutes=value==='15'?15:3;mentalDrillSave();paintMentalDrill();$('mentalDrillMode')?.focus({preventScroll:true});
-}
 function pickMentalDrillTopic(i,id){
- const s=readMentalDrill();
- if(s.end||!Number.isInteger(i)||i<0||i>3||id&&(!topics.some(t=>t.id===id&&t.i===mentalDrillSubjects[i])||s.ids.some((v,j)=>j!==i&&v===id)))return;
- s.ids[i]=id;mentalDrillSave();paintMentalDrill();$('mentalDrillTopic'+i)?.focus({preventScroll:true});
+ const s=mentalDrillActive;
+ if(!s||s.mode!=='exam'||s.prepEnd||!Number.isInteger(i)||i<0||i>3||id&&(!topics.some(t=>t.id===id&&t.i===mentalExamSubjects[i])||s.ids.some((v,j)=>j!==i&&v===id)))return;
+ s.ids[i]=id;mentalDrillSave(s);paintMentalDrill();$('mentalDrillTopic'+i)?.focus({preventScroll:true});
 }
 function startMentalDrill(){
- const s=readMentalDrill();if(s.end||!s.ids.every(Boolean)||new Set(s.ids).size!==4)return;
- s.end=Date.now()+s.minutes*60000;mentalDrillSave();paintMentalDrill();$('mentalDrillTitle')?.focus({preventScroll:true});
+ const s=mentalDrillActive;if(!s||s.prepEnd||!s.ids.every(Boolean)||new Set(s.ids).size!==s.ids.length)return;
+ if(s.mode==='solo')s.attempt=globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
+ s.prepEnd=Date.now()+mentalPrepSeconds[s.mode]*1000;mentalDrillSave(s);paintMentalDrill();$('mentalDrillTitle')?.focus({preventScroll:true});
+}
+function cancelMentalPhotoPractice(){
+ const s=mentalDrillActive;if(!s||s.mode!=='solo'||!s.prepEnd)return;
+ if(mentalDrillSync(s,Date.now())){paintMentalDrill();return}
+ if(s.prepFinished||!confirm('¿Cancelar esta práctica sin registrarla?'))return;
+ Object.assign(s,{prepEnd:0,prepFinished:'',prepRemaining:0,attempt:''});
+ mentalDrillSave(s);paintMentalDrill();$('mentalDrillStart')?.focus({preventScroll:true});
+}
+function startMentalOral(){
+ const s=mentalDrillActive;if(!s||s.mode!=='exam'||!s.prepFinished||s.oralEnd)return;
+ s.oralEnd=Date.now()+mentalOralSeconds*1000;mentalDrillSave(s);paintMentalDrill();$('mentalDrillTitle')?.focus({preventScroll:true});
 }
 function changeMentalDrillDone(i,value){
- const s=readMentalDrill();if(!s.end||s.finished)return;if(Date.now()>=s.end){tickMentalDrill();return}
- s.done[i]=!!value;mentalDrillSave();
+ const s=mentalDrillActive;if(!s||!s.prepEnd||s.prepFinished)return;
+ if(Date.now()>=s.prepEnd){tickMentalDrill();return}
+ s.done[i]=!!value;mentalDrillSave(s);
 }
 function changeMentalDrillNote(i,value){
- const s=readMentalDrill();if(!s.end||s.finished)return;if(Date.now()>=s.end){tickMentalDrill();return}
- s.notes[i]=value.slice(0,2000);mentalDrillSave();
+ const s=mentalDrillActive;if(!s||!s.prepEnd||s.prepFinished)return;
+ if(Date.now()>=s.prepEnd){tickMentalDrill();return}
+ s.notes[i]=value.slice(0,2000);mentalDrillSave(s);
 }
-function finishMentalDrill(){
- const s=readMentalDrill();if(!s.end||s.finished)return;
- s.remaining=mentalDrillTime();s.finished=s.remaining?'done':'expired';mentalDrillSave();paintMentalDrill();$('mentalDrillAgain')?.focus({preventScroll:true});
+function finishMentalDrill(oral=false){
+ const s=mentalDrillActive, phase=oral?'oral':'prep';
+ if(!s||s.mode!=='exam'||!s[phase+'End']||s[phase+'Finished'])return;
+ s[phase+'Remaining']=mentalDrillRemaining(s,phase,Date.now());
+ s[phase+'Finished']=s[phase+'Remaining']?'done':'expired';mentalDrillSave(s);paintMentalDrill();
+ ($('mentalOralStart')||$('mentalDrillAgain'))?.focus({preventScroll:true});
 }
 function resetMentalDrill(){
- const s=readMentalDrill();if(!s.finished)return;
- if(s.notes.some(Boolean)&&!confirm('¿Preparar otro ensayo y borrar las palabras clave de este?'))return;
- mentalDrillSession={minutes:s.minutes,ids:s.ids.slice(),end:0,finished:'',done:[false,false,false,false],notes:['','','','']};
- mentalDrillSave();paintMentalDrill();$('mentalDrillMode')?.focus({preventScroll:true});
+ const s=mentalDrillActive;if(!s||!s.prepFinished||s.oralEnd&&!s.oralFinished)return;
+ if(s.notes.some(Boolean)&&!confirm('¿Empezar de nuevo y borrar las palabras clave de esta práctica?'))return;
+ Object.assign(s,{attempt:'',prepEnd:0,prepFinished:'',prepRemaining:0,oralEnd:0,oralFinished:'',oralRemaining:0,done:s.ids.map(()=>false),notes:s.ids.map(()=>'')});
+ mentalDrillSave(s);paintMentalDrill();($('mentalDrillStart')||$('mentalDrillTopic0'))?.focus({preventScroll:true});
 }
 
 function mentalKeyTerms(text){
