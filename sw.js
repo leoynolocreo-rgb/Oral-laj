@@ -1,7 +1,7 @@
-const CACHE='oral-laj-v22';
+const CACHE='oral-laj-v23';
 const appRoot=new URL('./',self.registration.scope);
 const shell=new URL('index.html',appRoot);
-const output=new URL(shell);output.searchParams.set('release','2.9');
+const output=new URL(shell);output.searchParams.set('release','2.9.1');
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  const entry=await fetch(output.href,{cache:'no-store',credentials:'same-origin'});

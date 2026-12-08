@@ -423,7 +423,7 @@ html[data-theme=eink] .cante-icon{width:49px}
 html[data-theme=eink] .cante-title{font-size:clamp(.95rem,2.25vw,1.22rem)}
 html[data-theme=eink] .cante-inline :is(button,input,select){min-height:46px}
 @media(max-width:390px){.cante-line{gap:4px}.cante-icon{width:38px}.cante-tree ul{margin-inline-start:.3rem;padding-inline-start:.28rem}.cante-inline #practiceCard{padding:7px}}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.9</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.9.1</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
 const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db));syncSchedule();return true}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.');return false}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return iso(new Date())}
 function offset(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
@@ -513,21 +513,29 @@ function visualPlanning(plan){
   </section>
  </div>`;
 }
+function slotFor(row){
+ const a=clockMins(row?.slot?.[0]),b=clockMins(row?.slot?.[1]);return a!==null&&b!==null&&a<b?[a,b]:null;
+}
+function slotLabel(row){const s=slotFor(row);return s?clockLabel(s[0])+'–'+clockLabel(s[1]):''}
+function planNotes(date){return (db.fixed?.[week()]?.notes||[]).filter(n=>n&&n.date===date&&slotFor(n)&&typeof n.label==='string')}
 function visualPlanningDay(d,current,activeDay){
  const n=d.items.length, completed=d.items.filter(x=>x.done).length;
  const todayBadge=d.date===current;
  const plannedHours=d.items.reduce((h,x)=>h+cost(topics.find(t=>t.id===x.id)),0);
- const isOpen=visualDaysOpen.has(d.date)?visualDaysOpen.get(d.date):d.date===activeDay;
+ const timed=d.items.filter(slotFor), notes=planNotes(d.date);
+ const windows=[...new Set(timed.map(slotLabel).concat(notes.map(slotLabel)))];
+ const hours=windows.length?'Horario: '+windows[0].split('–')[0]+'–'+windows.at(-1).split('–')[1]:'';
+ const isOpen=visualDaysOpen.has(d.date)?visualDaysOpen.get(d.date):d.date===activeDay||d.date>=current&&timed.length>0;
  return `<details id="plDay-${d.date}" class="pl-day" ${todayBadge?'data-today="true"':''} ${isOpen?'open':''} ontoggle="rememberVisualDay('${d.date}',this.open)">
-  <summary id="plSummary-${d.date}"><span class="pl-daytitle"><strong>${esc(d.label)}</strong>${todayBadge?'<span class="pl-today-chip">HOY</span>':''}<small>${n?'Estimación: '+plannedHours.toLocaleString('es-ES')+' h':'Sin temas asignados'}</small></span><span class="pl-daycount" aria-label="${completed} de ${n} temas hechos">${n?completed+' / '+n:'—'}</span></summary>
-  <div class="pl-daybody">${d.items.length?d.items.map(x=>visualPlanningTopic(x,d.date)).join(''):'<p class="pl-empty">No hay temas previstos.</p>'}</div>
+  <summary id="plSummary-${d.date}"><span class="pl-daytitle"><strong>${esc(d.label)}</strong>${todayBadge?'<span class="pl-today-chip">HOY</span>':''}<small>${hours||(n?'Estimación: '+plannedHours.toLocaleString('es-ES')+' h':'Sin temas asignados')}</small></span><span class="pl-daycount" aria-label="${completed} de ${n} temas hechos">${n?completed+' / '+n:'—'}</span></summary>
+  <div class="pl-daybody">${!d.items.length&&!notes.length?'<p class="pl-empty">No hay temas previstos.</p>':[...d.items,...notes].sort((a,b)=>(slotFor(a)?.[0]??-1)-(slotFor(b)?.[0]??-1)).map(x=>x.id?visualPlanningTopic(x,d.date):`<article class="pl-topic"><div class="pl-topic-info"><div class="pl-topic-name"><b>${esc(x.label)}</b></div><div class="pl-topic-meta"><small>${slotLabel(x)}</small></div></div></article>`).join('')}</div>
  </details>`;
 }
 function visualPlanningTopic(x,date){
  const t=topics.find(t=>t.id===x.id);
  return `<article class="pl-topic" data-subject="${t.i}" ${x.done?'data-complete="true"':''}><div class="pl-topic-info">
   <div class="pl-topic-name"><b>Tema ${t.n}</b> ${subjectPill(t.i)}</div>
-  <div class="pl-topic-meta">${difficultyPill(t)} <small>${cost(t).toLocaleString('es-ES')} h estimadas</small></div>
+  <div class="pl-topic-meta">${difficultyPill(t)} <small>${slotLabel(x)||cost(t).toLocaleString('es-ES')+' h estimadas'}</small></div>
  </div>${x.done?'<span class="pl-done"><span aria-hidden="true">✓</span> Hecho</span>':`<button onclick="completeVisualTopic('${x.id}','${date}')" aria-label="Completar tema ${t.n} de ${esc(t.m)}">Completar</button>`}</article>`;
 }
 function rememberVisualDay(date,open){visualDaysOpen.set(date,!!open)}
@@ -696,10 +704,17 @@ function actualWeekKey(date){
 }
 function pacingPlan(date,p=readPace()){
  const key=actualWeekKey(date),day=wholeDays(key,date);
- const a=clockMins(p.start),b=clockMins(p.end),x=clockMins(p.breakStart),y=clockMins(p.breakEnd);
- if(day<0||day>6||a===null||b===null||b<=a)return null;
- const spans=p.pause&&x!==null&&y!==null&&x>a&&y>x&&y<b?[[a,x],[y,b]]:[[a,b]];
+ if(day<0||day>6)return null;
  const rows=(db.plans[key]||[]).filter(r=>r.day===day).map(r=>({r,t:topics.find(t=>t.id===r.id)})).filter(e=>e.t);
+ const timed=rows.filter(({r})=>slotFor(r));
+ if(timed.length){
+  const spans=[...new Map(timed.map(({r})=>[slotLabel(r),slotFor(r)])).values()].sort((a,b)=>a[0]-b[0]);
+  const schedule=timed.map(({r,t})=>({id:t.id,t,until:slotFor(r)[1],done:r.done===true})).sort((a,b)=>a.until-b.until);
+  return {key,day,spans,a:spans[0][0],b:spans.at(-1)[1],schedule};
+ }
+ const a=clockMins(p.start),b=clockMins(p.end),x=clockMins(p.breakStart),y=clockMins(p.breakEnd);
+ if(a===null||b===null||b<=a)return null;
+ const spans=p.pause&&x!==null&&y!==null&&x>a&&y>x&&y<b?[[a,x],[y,b]]:[[a,b]];
  const budget=spans.reduce((sum,[start,end])=>sum+end-start,0), weight=rows.reduce((sum,x)=>sum+(cost(x.t)||1),0);
  function at(work){let left=work;for(const [start,end] of spans){if(left<=end-start)return start+left;left-=end-start}return b}
  let running=0;
@@ -760,8 +775,53 @@ setInterval(tickPace,15000);
 
 function picker(){const chosen=week();const ids=[...new Set([chosen,...Object.keys(db.fixed),...Object.keys(db.plans)])].sort();return ids.length>1?`<label>Semana <select onchange="selection=this.value;render()">${ids.map(k=>`<option value="${k}" ${k===chosen?'selected':''}>${nice(k)} – ${nice(db.fixed[k]?.end||offset(k,6))}</option>`).join('')}</select> <button onclick="selection=null;render()">Semana actual</button></label>`:''}
 function spread(items,days,start=0){const loads=Array(days).fill(0);for(const x of items.filter(x=>x.done)){x.day=Math.min(days-1,x.day||0);loads[x.day]+=cost(topics.find(t=>t.id===x.id))}for(const x of items.filter(x=>!x.done).sort((a,b)=>priority(topics.find(t=>t.id===b.id))-priority(topics.find(t=>t.id===a.id)))){const d=loads.indexOf(Math.min(...loads.slice(start)),start);x.day=d;loads[d]+=cost(topics.find(t=>t.id===x.id))}}
-async function importPlan(file){if(!file)return;try{const x=JSON.parse(await file.text());if(x.kind!=='oral-laj-plan-v1'||!Array.isArray(x.weeks)||!x.weeks.length||x.weeks.length>52)throw Error();const seen=new Set();for(const w of x.weeks){if(!/^\d{4}-\d{2}-\d{2}$/.test(w.start)||!/^\d{4}-\d{2}-\d{2}$/.test(w.end)||!Number.isFinite(Date.parse(w.start))||!Number.isFinite(Date.parse(w.end))||w.end<w.start||w.end>offset(w.start,6)||!Array.isArray(w.ids)||!w.ids.length||new Set(w.ids).size!==w.ids.length||w.ids.some(id=>!topics.some(t=>t.id===id))||seen.has(w.start))throw Error();seen.add(w.start)}
-for(const w of x.weeks){const old=db.plans[w.start]||[],byId=new Map(old.map(t=>[t.id,t]));const items=w.ids.map(id=>({...byId.get(id),id,done:!!byId.get(id)?.done,day:byId.get(id)?.day||0}));items.push(...old.filter(t=>t.done&&!w.ids.includes(t.id)));db.fixed[w.start]={end:w.end,ids:w.ids};const days=1+Math.round((new Date(w.end+'T12:00:00')-new Date(w.start+'T12:00:00'))/86400000);spread(items,days);db.plans[w.start]=items}for(const [id,r] of Object.entries(x.ratings||{})){if(topics.some(t=>t.id===id)&&[1,2,3].includes(r?.seen)&&[1,2,3,4].includes(r?.diff))db.r[id]??={seen:r.seen,diff:r.diff}}save();selection=null;page='Planning';render()}catch{alert('No se pudo importar el planning. Elige el archivo JSON del plan.')}}
+function decodeStudyBlocks(w){
+ if(w.blocks===undefined)return null;
+ if(!Array.isArray(w.blocks)||!w.blocks.length||w.blocks.length>200)throw Error();
+ const dates=new Map(), slots=new Map(), notes=[];
+ for(const n of w.blocks){
+  if(!n||!Number.isInteger(n.day)||n.day<0||n.day>wholeDays(w.start,w.end)||!Array.isArray(n.ids))throw Error();
+  const date=offset(w.start,n.day), slot=[n.start,n.end], parsed=slotFor({slot});
+  const [a,b]=parsed||[];
+  if(!parsed||(dates.get(n.day)??0)>a)throw Error();
+  dates.set(n.day,b);
+  for(const id of n.ids){if(!w.ids.includes(id)||slots.has(id))throw Error();slots.set(id,{day:n.day,slot});}
+  if(!n.ids.length){
+   if(typeof n.label!=='string'||!n.label.trim()||n.label.length>120)throw Error();
+   notes.push({date,slot,label:n.label.trim()});
+  }
+ }
+ if(slots.size!==w.ids.length)throw Error();
+ return {slots,notes};
+}
+async function importPlan(file){
+ if(!file)return;
+ try{
+  const x=JSON.parse(await file.text());
+  if(!['oral-laj-plan-v1','oral-laj-plan-v2'].includes(x.kind)||!Array.isArray(x.weeks)||!x.weeks.length||x.weeks.length>52)throw Error();
+  const seen=new Set(), ready=[];
+  for(const w of x.weeks){
+   if(!w||!validDate(w.start)||!validDate(w.end)||w.end<w.start||w.end>offset(w.start,6)||!Array.isArray(w.ids)||!w.ids.length||new Set(w.ids).size!==w.ids.length||w.ids.some(id=>!topics.some(t=>t.id===id))||seen.has(w.start))throw Error();
+   const blocks=decodeStudyBlocks(w);if(x.kind==='oral-laj-plan-v2'&&!blocks)throw Error();
+   seen.add(w.start);ready.push({w,blocks});
+  }
+  const oldPlans=db.plans,oldFixed=db.fixed,oldRatings=db.r;
+  db.plans={...oldPlans};db.fixed={...oldFixed};db.r={...oldRatings};
+  for(const {w,blocks} of ready){
+   const old=oldPlans[w.start]||[],byId=new Map(old.map(t=>[t.id,t]));
+   const items=w.ids.map(id=>({...byId.get(id),id,done:!!byId.get(id)?.done,day:byId.get(id)?.day||0}));
+   items.push(...old.filter(t=>t.done&&!w.ids.includes(t.id)).map(t=>({...t})));
+   db.fixed[w.start]={end:w.end,ids:w.ids,...(blocks?{notes:blocks.notes}:{})};
+   const days=1+wholeDays(w.start,w.end);
+   for(const item of items){delete item.slot;if(blocks?.slots.has(item.id))Object.assign(item,blocks.slots.get(item.id));else item.day=Math.min(days-1,item.day);}
+   if(!blocks)spread(items,days);
+   db.plans[w.start]=items;
+  }
+  for(const [id,r] of Object.entries(x.ratings||{})){if(topics.some(t=>t.id===id)&&[1,2,3].includes(r?.seen)&&[1,2,3,4].includes(r?.diff))db.r[id]??={seen:r.seen,diff:r.diff}}
+  if(!save()){db.plans=oldPlans;db.fixed=oldFixed;db.r=oldRatings;throw Error();}
+  selection=ready.length===1?ready[0].w.start:null;page='Planning';render()
+ }catch{alert('No se pudo importar el planning. Elige el archivo JSON del plan.')}
+}
 function subjectPill(i){return `<span class="subject-pill" data-subject="${i}">${subjects[i]}</span>`}
 function difficultyPill(t){const d=Number(rec(t.id).diff)||0;return `<span class="difficulty-pill" data-diff="${d}">${['Sin valorar','Muy fácil','Fácil','Difícil','Muy difícil'][d]||'Sin valorar'}</span>`}
 let temarioSearch='';
@@ -851,7 +911,7 @@ function practiceFromTemario(id){
 
 function colorLegend(){return `<div class="legend"><p><small>${inkOn()?'Cada tema muestra el nombre de la materia y su dificultad.':'La materia va en la etiqueta de color; la dificultad, al lado.'}</small></p><div class="row">${subjects.map((_,i)=>subjectPill(i)).join('')}</div></div>`}
 
-function rec(id){return db.r[id]||{}}function change(id,k,v){db.r[id]??={};db.r[id][k]=Number(v);save()}function opt(values,v){return '<option value="0">Sin valorar</option>'+values.map(([k,t])=>`<option value="${k}" ${+v===k?'selected':''}>${t}</option>`).join('')}function priority(t){let r=rec(t.id),age=r.last?Math.max(0,(Date.now()-new Date(r.last+'T00:00:00').getTime())/86400000):30;let interval=[7,14,7,3,2][r.diff||0];return (r.seen===1?6:r.seen===2?3:r.seen===3?0:2)+(r.diff||2)+Math.min(10,age/interval*3)}function cost(t){return [1,0.75,1,1.5,2][rec(t.id).diff||0]}function generate(){let old=db.plans[week()]||[];let days=daysCount();const first=Array.from({length:days},(_,n)=>dayDate(n)).findIndex(d=>d>=today());if(db.fixed[week()]){spread(old,days,Math.max(0,first));save();render();return}let done=old.filter(x=>x.done);let chosen=[...done],budget=db.settings.hours*db.settings.days;let used=done.reduce((s,x)=>s+cost(topics.find(t=>t.id===x.id)),0);let queues=subjects.map((_,i)=>topics.filter(t=>t.i===i&&!done.some(x=>x.id===t.id)).sort((a,b)=>priority(b)-priority(a)));let pattern=[1,0,2,1,0,2,1];let attempts=0;while(chosen.length<activeScenario().count&&attempts<450){let q=queues[pattern[attempts++%pattern.length]],t=q.shift();if(!t)continue;if(used+cost(t)>budget)continue;chosen.push({id:t.id,done:false,day:0});used+=cost(t)}spread(chosen,days,Math.max(0,first));db.plans[week()]=chosen;save();render()}function complete(id){let x=(db.plans[week()]||[]).find(x=>x.id===id);if(!x||x.done)return;x.done=true;db.r[id]??={};let r=db.r[id];r.last=today();r.rounds=(r.rounds||0)+1;r.seen=r.rounds>=2||r.seen===3?3:2;db.logs.push({id,date:today()});save();render()}function nextOralTheme(t){return t==='dark'?'light':t==='light'?'eink':'dark'}
+function rec(id){return db.r[id]||{}}function change(id,k,v){db.r[id]??={};db.r[id][k]=Number(v);save()}function opt(values,v){return '<option value="0">Sin valorar</option>'+values.map(([k,t])=>`<option value="${k}" ${+v===k?'selected':''}>${t}</option>`).join('')}function priority(t){let r=rec(t.id),age=r.last?Math.max(0,(Date.now()-new Date(r.last+'T00:00:00').getTime())/86400000):30;let interval=[7,14,7,3,2][r.diff||0];return (r.seen===1?6:r.seen===2?3:r.seen===3?0:2)+(r.diff||2)+Math.min(10,age/interval*3)}function cost(t){return [1,0.75,1,1.5,2][rec(t.id).diff||0]}function generate(){let old=db.plans[week()]||[];let days=daysCount();const first=Array.from({length:days},(_,n)=>dayDate(n)).findIndex(d=>d>=today());if(db.fixed[week()]){if(old.some(slotFor)){if(!confirm('¿Quitar las horas fijadas de esta tanda y repartir por días?'))return;for(const row of old)delete row.slot;delete db.fixed[week()].notes;}spread(old,days,Math.max(0,first));save();render();return}let done=old.filter(x=>x.done);let chosen=[...done],budget=db.settings.hours*db.settings.days;let used=done.reduce((s,x)=>s+cost(topics.find(t=>t.id===x.id)),0);let queues=subjects.map((_,i)=>topics.filter(t=>t.i===i&&!done.some(x=>x.id===t.id)).sort((a,b)=>priority(b)-priority(a)));let pattern=[1,0,2,1,0,2,1];let attempts=0;while(chosen.length<activeScenario().count&&attempts<450){let q=queues[pattern[attempts++%pattern.length]],t=q.shift();if(!t)continue;if(used+cost(t)>budget)continue;chosen.push({id:t.id,done:false,day:0});used+=cost(t)}spread(chosen,days,Math.max(0,first));db.plans[week()]=chosen;save();render()}function complete(id){let x=(db.plans[week()]||[]).find(x=>x.id===id);if(!x||x.done)return;x.done=true;db.r[id]??={};let r=db.r[id];r.last=today();r.rounds=(r.rounds||0)+1;r.seen=r.rounds>=2||r.seen===3?3:2;db.logs.push({id,date:today()});save();render()}function nextOralTheme(t){return t==='dark'?'light':t==='light'?'eink':'dark'}
 function syncOralTheme(){
  const t=document.documentElement?.dataset?.theme||'dark',b=$('themeToggle');
  const names={dark:'Modo oscuro',light:'Modo claro',eink:'Tinta electrónica'};
