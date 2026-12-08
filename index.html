@@ -721,7 +721,7 @@ html[data-theme=eink] .doc-editor :is(button,textarea,.doc-edit-source){backgrou
 #subnav button{font-size:clamp(.73rem,3.1vw,.86rem)}
 #subnav button:not(.active){border-style:dashed}
 #subnav[hidden],body.guided-immersive :is(#nav,#subnav),body.mental-immersive :is(#nav,#subnav){display:none!important}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.35</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.36</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -1621,7 +1621,7 @@ function paintMainNavigation(){
  const sub=$('subnav');sub.hidden=!selected||selected.pages.length<2;sub.dataset.group=selected?.id||'';
  sub.innerHTML=sub.hidden?'':selected.pages.map(([p,label])=>`<button type="button" class="${page===p?'active':''}" ${page===p?'aria-current="page"':''} onclick="navigateOralPage('${p}')">${label}</button>`).join('');
 }
-function render(){if(page!=='Cantes'&&guideClock)guideClockPause();if(page!=='Cantes')document.body?.classList?.remove('guided-immersive','mental-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); paintMainNavigation();let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${localPackSettings()}${paceConfig()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Escaneos del temario</h2><p id="scanCount">Consultando los escaneos guardados…</p><label>Importar los ZIP de apuntes y el índice de páginas <input id="scanZipFiles" type="file" accept=".zip,.json,.gz,application/zip" multiple onchange="importUserScans(this)"></label><p id="scanImportStatus" role="status" aria-live="polite"></p><small>Selecciona los ZIP originales A5 y, si lo tienes, el índice de páginas. No hace falta descomprimirlos. Se guardan en este dispositivo y no se suben a internet.</small></section><section><h2>Cotejo de los apuntes</h2><p id="cotejoStatus" role="status">${cotejoStatusText()}</p><label>Importar el archivo de cotejo<input type="file" accept=".json,application/json" onchange="importarCotejo(this)"></label><small>Aplica las correcciones y reconoce la letra pequeña sin sustituir el OCR, tus apuntes editados ni tus cantes. El archivo se guarda solo en este dispositivo.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount();refreshScanCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}if(page==='Radiografía'){v.innerHTML='<div id="oralInsights"></div>';window.OralInsights.render($('oralInsights'),{topics})}}let ocrDb;
+function render(){if(page!=='Cantes'&&guideClock)guideClockPause();if(page!=='Cantes')document.body?.classList?.remove('guided-immersive','mental-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); paintMainNavigation();let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${localPackSettings()}${paceConfig()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Escaneos del temario</h2><p id="scanCount">Consultando los escaneos guardados…</p><label>Importar los ZIP de apuntes y el índice de páginas <input id="scanZipFiles" type="file" accept=".zip,.json,.gz,application/zip" multiple onchange="importUserScans(this)"></label><p id="scanImportStatus" role="status" aria-live="polite"></p><small>Selecciona los ZIP originales A5 y, si lo tienes, el índice de páginas. No hace falta descomprimirlos. Se guardan en este dispositivo y no se suben a internet.</small></section><section><h2>Cotejo de los apuntes</h2><p id="cotejoStatus" role="status">${cotejoStatusText()}</p><label>Importar el archivo de cotejo<input type="file" accept=".json,application/json" onchange="importarCotejo(this)"></label><small>Corrige erratas confirmadas también en párrafos editados cuando el fragmento aún coincide. Conserva el OCR original, tus marcas y tus cantes. El archivo se guarda solo en este dispositivo.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount();refreshScanCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}if(page==='Radiografía'){v.innerHTML='<div id="oralInsights"></div>';window.OralInsights.render($('oralInsights'),{topics})}}let ocrDb;
 function openOcrDb(){
  if(ocrDb)return ocrDb;
  if(!('indexedDB' in window))return Promise.reject(Error('Almacenamiento no disponible'));
@@ -1843,15 +1843,39 @@ function scanHasSectionWork(topic,row,headingOffset){
  return !!(db.ocrParagraphChoices?.[topic]?.[id]?.pinned||db.ocrParagraphChoices?.[topic]?.['intro:'+id]?.pinned);
 }
 function expandedOcrSpans(item){
- const base=rawExpandedOcrSpans(item);
+ let base=rawExpandedOcrSpans(item);
  const topic=item?.topic,pack=topic?activeCotejo(topic):null,raw=item?.original;
- if(!raw||!pack?.splitHeads?.length||!base.length)return base;
+ if(!raw||!pack||!base.length)return base;
+ // Exact, scan-confirmed hierarchies. Existing child IDs retain their history.
+ const idFor=offset=>'scan-'+offset.toString(36);
+ const proof=(pack.structure||[]).filter(([a,b,body,stop,host,label,reuse])=>{
+  const owner=base.find(r=>r[0]===host), reused=reuse&&base.find(r=>r[0]===reuse);
+  if(!owner||a<owner[2]||a>=stop||b>body||stop>raw.length||reuse&&!reused)return false;
+  if((db.outlineTouch?.[topic]?.groups&&Object.values(db.outlineTouch[topic].groups).some(g=>g?.promoted&&g.sourceKey==='p'+a)))return false;
+  if(scanHasSectionWork(topic,owner,a))return false;
+  if(reused&&(db.autoSectionEdits?.[topic]?.[reuse]!==undefined||db.guideOwnNotes?.[topic]?.[reuse]!==undefined))return false;
+  return true;
+ });
+ // An explicit group is applied as a unit, never with only half its children.
+ if(proof.length&&(pack.structure||[]).every(row=>proof.includes(row))){
+  const byReuse=new Map(proof.filter(x=>x[6]).map(x=>[x[6],x]));
+  const adopted=new Map((pack.adopt||[]).filter(([host,offset,id])=>proof.some(x=>x[0]===offset&&x[4]===host)&&base.some(r=>r[0]===id&&r[4]===host)).map(([,offset,id])=>[id,idFor(offset)]));
+  base=[...base.map(row=>{
+   const [id,label,start,end,parent]=row, explicit=byReuse.get(id);
+   return explicit?[id,explicit[5],explicit[2],explicit[3],explicit[4]]:
+     adopted.has(id)?[id,label,start,end,adopted.get(id)]:row;
+  }),...proof.filter(x=>!x[6]).map(([a,b,body,stop,host,label])=>[idFor(a),label,body,stop,host])]
+    .sort((a,b)=>a[2]-b[2]||Number(!!a[4])-Number(!!b[4]));
+ }
  const seeds=[];
- for(const point of pack.splitHeads){
-  const [offset,end]=point, literal=raw.slice(offset,end);
-  if(!literal||literal.length>100||!/^[A-Za-z0-9IVXL]\S{0,6}\s+\p{L}/u.test(literal))continue;
-  const label=literal.trim();
-  const start=end+(raw.slice(end).match(/^\s*/)?.[0].length||0);
+ const verified=new Map((pack.verifiedLabels||[]).map(x=>[x[0],x]));
+ const points=[...pack.splitHeads,...(pack.verifiedLabels||[]).map(([a,b,start,page])=>[a,b,'subhead',page])];
+ for(const point of points.sort((a,b)=>a[0]-b[0])){
+  const [offset,end]=point, literal=raw.slice(offset,end), exact=verified.get(offset);
+  if(proof.some(x=>x[0]===offset))continue;
+  if(!literal||literal.length>100||!exact&&!/^[A-Za-z0-9IVXL]\S{0,6}\s+\p{L}/u.test(literal))continue;
+  const label=exact?.[4]||literal.trim();
+  const start=exact?.[2]??(end+(raw.slice(end).match(/^\s*/)?.[0].length||0));
   if(base.some(r=>r[2]>=offset-3&&r[2]<=start+3&&titleCotejoKey(r[1])===titleCotejoKey(label)))continue;
   const owner=base.filter(r=>r[2]<offset&&r[3]>start+10).sort((a,b)=>(a[3]-a[2])-(b[3]-b[2]))[0];
   if(!owner||scanHasSectionWork(topic,owner,offset))continue;
@@ -1871,13 +1895,13 @@ function expandedOcrSpans(item){
 /* Join two OCR cards without erasing the original page break or user-authored flags. */
 function scanStructuralParagraphs(text,topic,scope,preferredOffset=-1){
  const parsed=oralParagraphs(text), pack=activeCotejo(topic),raw=originalOcrForScan(topic);
- if(parsed.length<2||!pack?.joins?.length)return parsed;
+ if(parsed.length<2||!pack||!pack.joins.length&&!pack.joinsPlain?.length)return parsed;
  const start=preferredOffset>=0&&raw.slice(preferredOffset,preferredOffset+text.length)===text?preferredOffset:scanOffsetOf(text,raw);
  if(start<0)return parsed;
  const rows=parsed.map(x=>x.text),d={topic,scopeOverride:scope,sourceText:text,rows,sourceOffsets:parsed.map(x=>x.off),paraKeys:docParaKeys(rows)};
  const hasWork=(i)=>{
   const a=docSourcePatchInfo(d,i), marks=db.docScanMarks?.[topic]?.[scope]||{}, flags=docParaScope(topic,scope),key=d.paraKeys[i];
-  return a?.rec||flags.pinned===key||Object.hasOwn(flags.omitted||{},key)||Object.hasOwn(marks,key)||
+  return a?.rec&&(!!a.rec.role||a.rec.omit!==undefined||a.rec.literal!==undefined)||flags.pinned===key||Object.hasOwn(flags.omitted||{},key)||Object.hasOwn(marks,key)||
     Object.entries(touchLayout(topic).rows||{}).some(([k,r])=>a&&k.endsWith('|'+a.key)&&r?.before===a.before);
  };
  const out=[];
@@ -1887,7 +1911,8 @@ function scanStructuralParagraphs(text,topic,scope,preferredOffset=-1){
   while(i+1<parsed.length&&!hasWork(i)&&!hasWork(i+1)){
    const n=parsed[i+1];
    const cut=pack.joins.find(([a,b,r])=>start+p.off<=a&&start+end>a&&r===start+n.off&&b<=start+n.off+n.text.length);
-   if(!cut)break;
+   const plain=(pack.joinsPlain||[]).some(([a,b])=>a===start+end&&b===start+n.off);
+   if(!cut&&!plain)break;
    end=n.off+n.text.length;
    p={off:p.off,text:text.slice(p.off,end)};
    i++;
@@ -3206,7 +3231,15 @@ async function importarCotejo(input){
    const joins=v.joins??[],splitHeads=v.splitHeads??[];
    if(!Array.isArray(joins)||joins.length>250||!joins.every(x=>Array.isArray(x)&&x.length===4&&pos(x[0])&&pos(x[1])&&pos(x[2])&&x[0]<x[2]&&x[2]<x[1]&&pg(x[3]))||
       !Array.isArray(splitHeads)||splitHeads.length>250||!splitHeads.every(x=>Array.isArray(x)&&x.length===4&&pos(x[0])&&pos(x[1])&&x[0]<x[1]&&x[2]==='subhead'&&pg(x[3])))throw Error('El cotejo ampliado tiene un dato no válido.');
-   batch[id]={hash:v.hash,fix:v.fix,small:v.small,flag:v.flag,heads:v.heads,joins,splitHeads};
+   const idOk=x=>typeof x==='string'&&/^[a-z0-9-]{2,64}$/.test(x);
+   const labelOk=x=>typeof x==='string'&&x.trim()&&x.length<=100&&!/[<>\r\n]/.test(x);
+   const joinsPlain=v.joinsPlain??[],structure=v.structure??[],verifiedLabels=v.verifiedLabels??[],adopt=v.adopt??[],candidateHeads=v.candidateHeads??[];
+   if(!Array.isArray(candidateHeads)||candidateHeads.length>250||!candidateHeads.every(x=>Array.isArray(x)&&x.length===4&&pos(x[0])&&pos(x[1])&&x[0]<x[1]&&x[2]==='subhead'&&pg(x[3]))||
+      !Array.isArray(joinsPlain)||joinsPlain.length>250||!joinsPlain.every(x=>Array.isArray(x)&&x.length===3&&pos(x[0])&&pos(x[1])&&x[0]<x[1]&&pg(x[2]))||
+      !Array.isArray(structure)||structure.length>80||!structure.every(x=>Array.isArray(x)&&x.length===7&&x.slice(0,4).every(pos)&&x[0]<x[1]&&x[1]<=x[2]&&x[2]<x[3]&&idOk(x[4])&&labelOk(x[5])&&(x[6]===''||idOk(x[6])))||
+      !Array.isArray(verifiedLabels)||verifiedLabels.length>250||!verifiedLabels.every(x=>Array.isArray(x)&&x.length===5&&x.slice(0,3).every(pos)&&x[0]<x[1]&&x[1]<x[2]&&pg(x[3])&&labelOk(x[4]))||
+      !Array.isArray(adopt)||adopt.length>80||!adopt.every(x=>Array.isArray(x)&&x.length===3&&idOk(x[0])&&pos(x[1])&&idOk(x[2])&&x[0]!==x[2]))throw Error('El cotejo integral tiene un dato no válido.');
+   batch[id]={hash:v.hash,fix:v.fix,small:v.small,flag:v.flag,heads:v.heads,joins,splitHeads,joinsPlain,structure,verifiedLabels,adopt,candidateHeads};
   }
   const next={...cotejoTopics,...batch};localStorage.setItem(cotejoKey,JSON.stringify(next));cotejoTopics=next;
   msg.textContent='Cotejo importado: '+entries.length+' temas. Tus correcciones se conservan.';
@@ -3236,17 +3269,30 @@ function cotejoParagraphInfo(topic,hash,base,offset){
  }
  const head=e.heads.find(([lo,hi])=>lo>=offset-2&&hi<=end+2&&(hi-lo)>=base.trim().length*.85);
  const flags=e.flag.filter(([at,src])=>at>=offset&&at+src.length<=end&&base.slice(at-offset,at-offset+src.length)===src);
- return {fixes,small,smallPage,head,flags,continues:(e.joins||[]).some(([start,stop])=>start>=offset&&stop<=end)};
+ return {fixes,small,smallPage,head,flags,continues:[...e.joins,...(e.joinsPlain||[])].some(([start,stop])=>start>=offset&&stop<=end)};
+}
+function applyDocProof(before,edited,offset,fixes){
+ let out=edited;
+ for(const [at,src,dst] of [...fixes].sort((a,b)=>b[0]-a[0])){
+  const pos=at-offset;
+  if(pos<0||before.slice(pos,pos+src.length)!==src)continue;
+  if(edited===before){if(out.slice(pos,pos+src.length)===src)out=out.slice(0,pos)+dst+out.slice(pos+src.length);continue}
+  // A verified erratum may also be corrected inside an edited paragraph, but
+  // only when the exact old fragment and enough unchanged context still agree.
+  let found=-1;
+  for(let n=24;n>=8&&found<0;n-=4){
+   const lo=Math.max(0,pos-n), hi=Math.min(before.length,pos+src.length+n);
+   if(hi-lo-src.length<8)continue;
+   const anchor=before.slice(lo,hi), hit=out.indexOf(anchor);
+   if(hit>=0&&out.indexOf(anchor,hit+1)<0)found=hit+pos-lo;
+  }
+  if(found>=0)out=out.slice(0,found)+dst+out.slice(found+src.length);
+ }
+ return out;
 }
 function shownDocText(info,fallback=''){
  if(!info)return fallback;
- if(info.rec&&info.rec.after!==info.before)return info.rec.after;
- let out=info.before;
- for(const [at,src,dst] of [...(info.proof?.fixes||[])].sort((a,b)=>b[0]-a[0])){
-  const pos=at-info.offset;
-  if(out.slice(pos,pos+src.length)===src)out=out.slice(0,pos)+dst+out.slice(pos+src.length);
- }
- return out;
+ return applyDocProof(info.before,info.rec?.after??info.before,info.offset,info.proof?.fixes||[]);
 }
 function cotejoBadge(info){
  const p=info?.proof;
@@ -3267,8 +3313,24 @@ function docSourcePatchInfo(d,i=d?.page){
  const raw=originalOcrForScan(d.topic), scope=d.scopeOverride||docWorkingSourceScope();
  const offset=docSourceRawOffset(d,i,raw);
  const key=offset>=0?'p'+offset:'s'+scope+':'+(d.paraKeys?.[i]||outlineHash(before));
- const rec=db.workOcrCorrections?.[d.topic]?.[key],hash=raw?outlineHash(raw):'';
- return {topic:d.topic,key,scope,before,offset,local:d.sourceOffsets?.[i],sourceHash:outlineHash(d.sourceText),hash,proof:cotejoParagraphInfo(d.topic,hash,before,offset),rec:rec?.before===before&&(offset<0||rec.hash===hash)?rec:null};
+ const records=db.workOcrCorrections?.[d.topic]||{}, direct=records[key],hash=raw?outlineHash(raw):'';
+ const proof=cotejoParagraphInfo(d.topic,hash,before,offset);
+ let rec=direct?.before===before&&(offset<0||direct.hash===hash)?direct:null;
+ if(!rec&&proof.continues&&offset>=0){
+  // Non-destructive projection of compatible edits spanning a confirmed merge.
+  // Leave saved records untouched; a later edit to the joined card supersedes them.
+  const projected=oralParagraphs(before).flatMap(({off,text})=>{
+   const a=records['p'+(offset+off)];
+   if(!a||a.hash!==hash||a.before!==text||a.role||a.omit!==undefined||a.literal!==undefined)return [];
+   return [[off,text,a.after]];
+  });
+  if(projected.length){
+   let after=before;
+   for(const [off,text,replacement] of projected.sort((a,b)=>b[0]-a[0]))after=after.slice(0,off)+replacement+after.slice(off+text.length);
+   rec={before,after,scope,offset,hash,role:''};
+  }
+ }
+ return {topic:d.topic,key,scope,before,offset,local:d.sourceOffsets?.[i],sourceHash:outlineHash(d.sourceText),hash,proof,rec};
 }
 function docCorrectedBody(base,topic=$('ct')?.value,scope=docWorkingSourceScope()){
  if(!base)return '';
@@ -3279,7 +3341,7 @@ function docCorrectedBody(base,topic=$('ct')?.value,scope=docWorkingSourceScope(
   let index=-1;
   if(a.offset>=0&&a.hash===hash&&start>=0)index=a.offset-start;
   else if(a.scope===scope&&(a.offset<0||a.hash===hash))index=a.sourceHash===outlineHash(base)&&Number.isInteger(a.local)?a.local:scanOffsetOf(a.before,base);
-  if(index>=0&&base.slice(index,index+a.before.length)===a.before)patches.push([index,a.before.length,a.after]);
+  if(index>=0&&base.slice(index,index+a.before.length)===a.before)patches.push([index,a.before.length,applyDocProof(a.before,a.after,a.offset,cotejoParagraphInfo(topic,hash,a.before,a.offset).fixes||[])]);
  }
  const verified=start<0?null:activeCotejo(topic,hash);
  if(verified)for(const [off,before,after] of verified.fix){
@@ -4203,7 +4265,7 @@ function extraCotejoHeadings(topic,all){
  const pack=activeCotejo(topic);
  if(!pack||!all.length)return '';
  const known=new Set(all.flatMap(n=>[n.label,n.originalLabel]).filter(Boolean).map(titleCotejoKey)),raw=originalOcrForScan(topic);
- const notes=pack.heads.flatMap(([a,b,kind,page])=>{
+ const notes=[...pack.heads,...(pack.candidateHeads||[])].flatMap(([a,b,kind,page])=>{
   const line=raw.slice(a,b).trim(),key=titleCotejoKey(line);
   if(!key||known.has(key)||line.length>155||all.some(n=>n.auto&&Math.abs(n.ocrStart-b)<12&&titleCotejoKey(n.label).includes(key)))return [];
   known.add(key);return [{line,kind,page}];
@@ -4558,6 +4620,9 @@ function guidedOwnText(topic,node){
  const item=outlinesInMemory.get(topic),rows=expandedOcrSpans(item),root=rows.find(r=>r[0]===node.id);
  const first=rows.filter(r=>r[4]===node.id).sort((a,b)=>a[2]-b[2])[0];
  if(!root||!first)return node.text||'';
+ const options=activeCotejo(topic), candidates=[...(options?.structure||[]).map(x=>[x[0],x[2]]),...(options?.verifiedLabels||[]).map(x=>[x[0],x[2]])];
+ const exact=candidates.find(([a,body])=>a>=root[2]&&body===first[2]);
+ if(exact)return item.original.slice(root[2],exact[0]).trim();
  const prefix=item.original.slice(root[2],first[2]).trim(), lines=prefix.split('\n');
  const heading=speechNorm(lines.at(-1)||'').trim();
  if(heading&&heading.endsWith(speechNorm(first[1]).trim()))lines.pop();
