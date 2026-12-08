@@ -721,7 +721,7 @@ html[data-theme=eink] .doc-editor :is(button,textarea,.doc-edit-source){backgrou
 #subnav button{font-size:clamp(.73rem,3.1vw,.86rem)}
 #subnav button:not(.active){border-style:dashed}
 #subnav[hidden],body.guided-immersive :is(#nav,#subnav),body.mental-immersive :is(#nav,#subnav){display:none!important}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.34</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.35</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -1791,7 +1791,7 @@ function sectionOptionGroups(topic){
  }).join('');
 }
 const cachedOutlineSpans=new WeakMap();
-function expandedOcrSpans(item){
+function rawExpandedOcrSpans(item){
  if(!item?.outline)return [];
  const saved=cachedOutlineSpans.get(item);if(saved)return saved;
  const base=item.outline[2],raw=item.original;
@@ -1826,6 +1826,77 @@ function expandedOcrSpans(item){
  out.sort((a,b)=>a[2]-b[2]||Number(!!a[4])-Number(!!b[4]));
  cachedOutlineSpans.set(item,out);return out;
 }
+/* Private proof from the scan can separate a run-in OCR heading, retaining raw offsets. */
+function scanHasSectionWork(topic,row,headingOffset){
+ const [id,,start,end]=row;
+ if(['autoSectionEdits','guideOwnNotes','outlineHidden'].some(k=>Object.hasOwn(db[k]?.[topic]||{},id)))return true;
+ if(Object.values(db.workOcrCorrections?.[topic]||{}).some(p=>{
+  if(!p||/^(?:intro:)?scan-/.test(p.scope||''))return false;
+  return p.offset>=0?p.offset>=headingOffset&&p.offset<end:(p.scope===id||p.scope==='intro:'+id);
+ }))return true;
+ if(Object.entries(db.outlineTouch?.[topic]?.rows||{}).some(([k,p])=>{
+  if(p?.from!==id)return false;
+  const offset=k.match(/\|p(\d+)$/);
+  return !offset||+offset[1]>=headingOffset;
+ }))return true;
+ if(Object.keys(db.ocrParagraphChoices?.[topic]?.[id]?.omitted||{}).length||Object.keys(db.ocrParagraphChoices?.[topic]?.['intro:'+id]?.omitted||{}).length)return true;
+ return !!(db.ocrParagraphChoices?.[topic]?.[id]?.pinned||db.ocrParagraphChoices?.[topic]?.['intro:'+id]?.pinned);
+}
+function expandedOcrSpans(item){
+ const base=rawExpandedOcrSpans(item);
+ const topic=item?.topic,pack=topic?activeCotejo(topic):null,raw=item?.original;
+ if(!raw||!pack?.splitHeads?.length||!base.length)return base;
+ const seeds=[];
+ for(const point of pack.splitHeads){
+  const [offset,end]=point, literal=raw.slice(offset,end);
+  if(!literal||literal.length>100||!/^[A-Za-z0-9IVXL]\S{0,6}\s+\p{L}/u.test(literal))continue;
+  const label=literal.trim();
+  const start=end+(raw.slice(end).match(/^\s*/)?.[0].length||0);
+  if(base.some(r=>r[2]>=offset-3&&r[2]<=start+3&&titleCotejoKey(r[1])===titleCotejoKey(label)))continue;
+  const owner=base.filter(r=>r[2]<offset&&r[3]>start+10).sort((a,b)=>(a[3]-a[2])-(b[3]-b[2]))[0];
+  if(!owner||scanHasSectionWork(topic,owner,offset))continue;
+  // Do not guess whether an already outlined child belongs to a newly inferred parent.
+  if(base.some(r=>r[4]===owner[0]&&r[2]>offset&&r[2]<owner[3]))continue;
+  if(seeds.some(s=>Math.abs(s.offset-offset)<5))continue;
+  seeds.push({offset,start,label,parent:owner[0],end:owner[3]});
+ }
+ if(!seeds.length)return base;
+ seeds.sort((a,b)=>a.offset-b.offset);
+ const extra=seeds.map((s,i)=>{
+  const next=seeds.slice(i+1).find(x=>x.parent===s.parent);
+  return ['scan-'+s.offset.toString(36),s.label,s.start,next?.offset??s.end,s.parent];
+ });
+ return [...base,...extra].sort((a,b)=>a[2]-b[2]||Number(!!a[4])-Number(!!b[4]));
+}
+/* Join two OCR cards without erasing the original page break or user-authored flags. */
+function scanStructuralParagraphs(text,topic,scope,preferredOffset=-1){
+ const parsed=oralParagraphs(text), pack=activeCotejo(topic),raw=originalOcrForScan(topic);
+ if(parsed.length<2||!pack?.joins?.length)return parsed;
+ const start=preferredOffset>=0&&raw.slice(preferredOffset,preferredOffset+text.length)===text?preferredOffset:scanOffsetOf(text,raw);
+ if(start<0)return parsed;
+ const rows=parsed.map(x=>x.text),d={topic,scopeOverride:scope,sourceText:text,rows,sourceOffsets:parsed.map(x=>x.off),paraKeys:docParaKeys(rows)};
+ const hasWork=(i)=>{
+  const a=docSourcePatchInfo(d,i), marks=db.docScanMarks?.[topic]?.[scope]||{}, flags=docParaScope(topic,scope),key=d.paraKeys[i];
+  return a?.rec||flags.pinned===key||Object.hasOwn(flags.omitted||{},key)||Object.hasOwn(marks,key)||
+    Object.entries(touchLayout(topic).rows||{}).some(([k,r])=>a&&k.endsWith('|'+a.key)&&r?.before===a.before);
+ };
+ const out=[];
+ for(let i=0;i<parsed.length;i++){
+  const first=i;
+  let p=parsed[i], end=p.off+p.text.length;
+  while(i+1<parsed.length&&!hasWork(i)&&!hasWork(i+1)){
+   const n=parsed[i+1];
+   const cut=pack.joins.find(([a,b,r])=>start+p.off<=a&&start+end>a&&r===start+n.off&&b<=start+n.off+n.text.length);
+   if(!cut)break;
+   end=n.off+n.text.length;
+   p={off:p.off,text:text.slice(p.off,end)};
+   i++;
+  }
+  out.push(i>first?{...p,continued:true}:p);
+ }
+ return out;
+}
+
 function automaticSections(topic){
  const item=outlinesInMemory.get(topic);
  if(!item?.outline)return [];
@@ -1842,7 +1913,7 @@ async function fetchAutomaticSections(id){
    const [outline,raw]=await Promise.all([outlineValue('get',id),ocrValue('get',id).catch(()=>null)]);
    if(epoch!==outlineImportEpoch)return;
    const good=outline&&typeof raw==='string'&&raw.length===outline[0]&&outlineHash(raw)===outline[1];
-   outlinesInMemory.set(id,{outline:verifyOutline(outline)?outline:null,original:good?raw:'',rawOCR:typeof raw==='string'?raw:'',mismatch:!!outline&&!good});
+   outlinesInMemory.set(id,{topic:id,outline:verifyOutline(outline)?outline:null,original:good?raw:'',rawOCR:typeof raw==='string'?raw:'',mismatch:!!outline&&!good});
   }catch{outlinesInMemory.set(id,{outline:null,original:'',mismatch:false})}
  }
  const current=$('ct'), scope=$('practiceScope'), state=$('autoSectionStatus');
@@ -3041,7 +3112,7 @@ function sourceRowsForPreview(){
  const id=$('ct')?.value,part=currentSection();
  if(part&&touchedSectionBody(id,part.id)){const d=outlineBodyDoc(id,part.id);if(d)return d;}
  const source=ocrForActiveScope().text||part?.text||(!part?db.texts?.[id]:'')||'';
- const parsed=oralParagraphs(source),rows=parsed.length?parsed.map(x=>x.text):source?[source]:[];
+ const parsed=scanStructuralParagraphs(source,id,activeReadingPart(),part?.ocrStart),rows=parsed.length?parsed.map(x=>x.text):source?[source]:[];
  return {topic:id,sourceText:source,rows,sourceOffsets:parsed.length?parsed.map(x=>x.off):source?[0]:[],paraKeys:docParaKeys(rows)};
 }
 function shouldShowGuidedRead(){return !!(guidedActive&&readingMode&&!mentalMode&&guidedState()?.step==='reading')}
@@ -3132,7 +3203,10 @@ async function importarCotejo(input){
       !v.flag.every(x=>Array.isArray(x)&&x.length===3&&pos(x[0])&&str(x[1])&&pg(x[2]))||
       !v.small.every(x=>Array.isArray(x)&&x.length===3&&pos(x[0])&&pos(x[1])&&x[1]>x[0]&&pg(x[2]))||
       !v.heads.every(x=>Array.isArray(x)&&x.length===4&&pos(x[0])&&pos(x[1])&&x[1]>x[0]&&['epigraph','subhead'].includes(x[2])&&pg(x[3])))throw Error('El cotejo contiene una anotación no válida.');
-   batch[id]={hash:v.hash,fix:v.fix,small:v.small,flag:v.flag,heads:v.heads};
+   const joins=v.joins??[],splitHeads=v.splitHeads??[];
+   if(!Array.isArray(joins)||joins.length>250||!joins.every(x=>Array.isArray(x)&&x.length===4&&pos(x[0])&&pos(x[1])&&pos(x[2])&&x[0]<x[2]&&x[2]<x[1]&&pg(x[3]))||
+      !Array.isArray(splitHeads)||splitHeads.length>250||!splitHeads.every(x=>Array.isArray(x)&&x.length===4&&pos(x[0])&&pos(x[1])&&x[0]<x[1]&&x[2]==='subhead'&&pg(x[3])))throw Error('El cotejo ampliado tiene un dato no válido.');
+   batch[id]={hash:v.hash,fix:v.fix,small:v.small,flag:v.flag,heads:v.heads,joins,splitHeads};
   }
   const next={...cotejoTopics,...batch};localStorage.setItem(cotejoKey,JSON.stringify(next));cotejoTopics=next;
   msg.textContent='Cotejo importado: '+entries.length+' temas. Tus correcciones se conservan.';
@@ -3162,7 +3236,7 @@ function cotejoParagraphInfo(topic,hash,base,offset){
  }
  const head=e.heads.find(([lo,hi])=>lo>=offset-2&&hi<=end+2&&(hi-lo)>=base.trim().length*.85);
  const flags=e.flag.filter(([at,src])=>at>=offset&&at+src.length<=end&&base.slice(at-offset,at-offset+src.length)===src);
- return {fixes,small,smallPage,head,flags};
+ return {fixes,small,smallPage,head,flags,continues:(e.joins||[]).some(([start,stop])=>start>=offset&&stop<=end)};
 }
 function shownDocText(info,fallback=''){
  if(!info)return fallback;
@@ -3176,7 +3250,7 @@ function shownDocText(info,fallback=''){
 }
 function cotejoBadge(info){
  const p=info?.proof;
- return p?.small?' · Letra pequeña':p?.flags?.length?' · Cifra por comprobar':p?.head?' · Cotejado con el escaneo':'';
+ return p?.small?' · Letra pequeña':p?.flags?.length?' · Cifra por comprobar':p?.head?' · Cotejado con el escaneo':p?.continues?' · Continuación unida':'';
 }
 const docRoleLabels={normal:'Contenido',heading:'Título',epigraph:'Epígrafe',subhead:'Subepígrafe',list:'Enumeración',article:'Artículo (literal)'};
 function docWorkingSourceScope(){return activeReadingPart()||readingWhole}
@@ -4158,7 +4232,7 @@ function outlineGroupBody(topic,node,all){
  return {scope:scoped?guidedIntroKey(node.id):node.id,text:children.length?guidedOwnText(topic,node):node.text||''};
 }
 function baseOutlineBodyDoc(topic,node,all){
- const b=outlineGroupBody(topic,node,all),parsed=oralParagraphs(b.text),rows=parsed.length?parsed.map(x=>x.text):b.text?[b.text]:[];
+ const b=outlineGroupBody(topic,node,all),parsed=scanStructuralParagraphs(b.text,topic,b.scope,node.ocrStart),rows=parsed.length?parsed.map(x=>x.text):b.text?[b.text]:[];
  return {topic,scopeOverride:b.scope,sourceText:b.text,rows,sourceOffsets:parsed.length?parsed.map(x=>x.off):b.text?[0]:[],paraKeys:docParaKeys(rows),page:0};
 }
 function outlineBodyDoc(topic,nodeId){
@@ -5597,7 +5671,7 @@ function guidedMarkedParagraphs(){
  }
  const raw=(isGuidedIntro()?guidedOwnText(topic,node):node.text||ocrForActiveScope().text).trim();
  if(!raw)return [];
- const parsed=oralParagraphs(raw), rows=parsed.map(x=>x.text);
+ const parsed=scanStructuralParagraphs(raw,topic,scope,node.ocrStart), rows=parsed.map(x=>x.text);
  const d={topic,scopeOverride:scope,sourceText:raw,rows,sourceOffsets:parsed.map(x=>x.off),paraKeys:docParaKeys(rows)};
  return rows.flatMap((_,i)=>{
   const info=docSourcePatchInfo(d,i), omitted=docRowOmitted(d,i,info),article=docIsLiteral(info);
@@ -5626,7 +5700,7 @@ function guidedFilteredSource(ref,marks){
    if(d)return d.rows.flatMap((v,i)=>cut.has(d.sourceOffsets[i])?[]:[shownDocText(docSourcePatchInfo(d,i),v)]).join('\n\n');
   }
   const raw=(isGuidedIntro()?guidedOwnText(topic,node):node?.text||ocrForActiveScope().text).trim();
-  const omittedOffsets=new Set(skip.map(x=>x.offset)),spans=oralParagraphs(raw);
+  const omittedOffsets=new Set(skip.map(x=>x.offset)),spans=scanStructuralParagraphs(raw,topic,activeReadingPart(),node?.ocrStart);
   if(!spans.length)return ref;
   const rows=spans.map(x=>x.text),d={topic,scopeOverride:activeReadingPart(),sourceText:raw,rows,sourceOffsets:spans.map(x=>x.off),paraKeys:docParaKeys(rows)};
   // All edits use the unchanged source offsets, applied from the end back.
