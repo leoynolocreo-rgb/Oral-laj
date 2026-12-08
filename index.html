@@ -470,6 +470,14 @@ html:not([data-theme=eink]) .cante-capture{position:fixed;z-index:90;top:calc(.3
 .guide-outline-list{padding-inline-start:1.15rem}.guide-outline-list ul{padding-inline-start:1.1rem}
 .guide-outline-list li{margin:.25rem 0;overflow-wrap:anywhere}
 .guide-outline-list button{min-height:44px;text-align:left;width:100%}
+.guide-phase{margin:0;font-size:clamp(1.05rem,4.5vw,1.35rem)}
+.guide-arrows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;margin:.5rem 0}
+.guide-arrows button{overflow-wrap:anywhere;line-height:1.2;padding:.34rem .45rem;text-align:left;background:transparent;color:inherit}
+.guide-arrows button:last-child{text-align:right}
+.guide-arrows button small{display:block;color:inherit;font-weight:400;margin:.15rem 0 0}
+.guide-compact summary{min-height:44px;display:flex;align-items:center;font-size:.81rem;cursor:pointer}
+.guide-compact summary::before{content:'⋯';font-weight:800;margin-right:.35rem}
+#practiceCard[data-guided=attempt] #voiceAnother{display:none!important}
 .guide-outline-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:.25rem}
 .guide-outline-row button{overflow-wrap:anywhere}
 .guide-outline-row small{display:block;color:inherit;margin-top:.18rem}
@@ -535,11 +543,12 @@ html:not([data-theme=eink]) .owl-perch .owl-figure{animation:owl-arrives .28s ea
 .coach-quote{margin:.5rem 0;border-inline-start:3px solid currentColor;padding:.35rem .55rem}
 .coach-quote figcaption,.coach-foot{font-size:.81rem}
 .coach-quote blockquote{margin:.2rem 0 0;white-space:pre-wrap}
+.coach-transcript{max-height:12rem;overflow:auto;white-space:pre-wrap}.coach-choices{margin:.65rem 0}.coach-choices .row{margin-top:.35rem}
 .guide-coach textarea{display:block;width:100%;margin:.3rem 0;min-height:5rem;font:inherit}
 .guide-coach .coach-link{color:inherit;text-decoration:underline;background:transparent;border:0;padding:0 .2rem;text-align:left}
-#coachSpeechStatus:not(:empty){margin-top:.35rem}
+#coachExampleStatus:not(:empty),#coachSpeechStatus:not(:empty){margin-top:.35rem}
 html[data-theme=eink] .coach-bubble{border-radius:0;background:#fff;color:#111}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.17</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.18</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -1176,6 +1185,11 @@ function completePace(id){
  if(!plan?.schedule.some(r=>r.id===id&&!r.done))return;
  selection=plan.key;complete(id);
 }
+function uncompletePace(id){
+ const plan=pacingPlan(today());
+ if(!plan?.schedule.some(r=>r.id===id&&r.done))return;
+ if(uncompleteTopic(id,plan.key))$('paceItems')?.querySelector(`[data-pace-open="${id}"]`)?.focus({preventScroll:true});
+}
 function tickPace(){
  const hint=$('paceLive'),list=$('paceItems');if(!hint||!list)return;
  const p=readPace(),now=new Date(),date=iso(now),minute=now.getHours()*60+now.getMinutes(), plan=pacingPlan(date,p);
@@ -1199,7 +1213,7 @@ function tickPace(){
     'El siguiente objetivo es '+next.t.m+' '+next.t.n+' para las '+clockLabel(next.until)+'.';
   body=`<div class="pace-list">${plan.schedule.map(t=>{
    const warning=!t.done&&minute>=t.until;
-   return `<div class="topic row" data-subject="${t.t.i}"><span class="topic-title" style="flex:1">${subjectPill(t.t.i)} <b>Tema ${t.t.n}</b> <span class="pace-time${warning?' late':''}">${t.done?'Hecho':clockLabel(t.until)+(warning?' · pendiente':'')}</span></span>${t.done?'':`<button onclick="completePace('${t.id}')">Marcar hecho</button>`}</div>`;
+   return `<div class="topic row" data-subject="${t.t.i}"><span class="topic-title" style="flex:1">${subjectPill(t.t.i)} <b>Tema ${t.t.n}</b> <span class="pace-time${warning?' late':''}">${t.done?'Hecho':clockLabel(t.until)+(warning?' · pendiente':'')}</span></span>${t.done?`<button type="button" aria-label="Desmarcar como hecho: tema ${t.t.n} de ${esc(t.t.m)}" onclick="uncompletePace('${t.id}')">Desmarcar como hecho</button>`:`<button type="button" data-pace-open="${t.id}" onclick="completePace('${t.id}')">Marcar hecho</button>`}</div>`;
   }).join('')}</div><p><small>Las horas siguen el orden de los temas de hoy. <button onclick="goPaceSettings()">Cambiar horario</button></small></p>`;
  }
  if(hint.textContent!==text)hint.textContent=text;
@@ -1346,7 +1360,50 @@ function practiceFromTemario(id){
 
 function colorLegend(){return `<div class="legend"><p><small>${inkOn()?'Cada tema muestra el nombre de la materia y su dificultad.':'La materia va en la etiqueta de color; la dificultad, al lado.'}</small></p><div class="row">${subjects.map((_,i)=>subjectPill(i)).join('')}</div></div>`}
 
-function rec(id){return db.r[id]||{}}function change(id,k,v){db.r[id]??={};db.r[id][k]=Number(v);save()}function opt(values,v){return '<option value="0">Sin valorar</option>'+values.map(([k,t])=>`<option value="${k}" ${+v===k?'selected':''}>${t}</option>`).join('')}function priority(t){let r=rec(t.id),age=r.last?Math.max(0,(Date.now()-new Date(r.last+'T00:00:00').getTime())/86400000):30;let interval=[7,14,7,3,2][r.diff||0];return (r.seen===1?6:r.seen===2?3:r.seen===3?0:2)+(r.diff||2)+Math.min(10,age/interval*3)}function cost(t){return [1,0.75,1,1.5,2][rec(t.id).diff||0]}function generate(){let old=db.plans[week()]||[];let days=daysCount();const first=Array.from({length:days},(_,n)=>dayDate(n)).findIndex(d=>d>=today());if(db.fixed[week()]){if(old.some(slotFor)){if(!confirm('¿Quitar las horas fijadas de esta tanda y repartir por días?'))return;for(const row of old)delete row.slot;delete db.fixed[week()].notes;}spread(old,days,Math.max(0,first));save();render();return}let done=old.filter(x=>x.done);let chosen=[...done],budget=db.settings.hours*db.settings.days;let used=done.reduce((s,x)=>s+cost(topics.find(t=>t.id===x.id)),0);let queues=subjects.map((_,i)=>topics.filter(t=>t.i===i&&!done.some(x=>x.id===t.id)).sort((a,b)=>priority(b)-priority(a)));let pattern=[1,0,2,1,0,2,1];let attempts=0;while(chosen.length<activeScenario().count&&attempts<450){let q=queues[pattern[attempts++%pattern.length]],t=q.shift();if(!t)continue;if(used+cost(t)>budget)continue;chosen.push({id:t.id,done:false,day:0});used+=cost(t)}spread(chosen,days,Math.max(0,first));db.plans[week()]=chosen;save();render()}function complete(id){let x=(db.plans[week()]||[]).find(x=>x.id===id);if(!x||x.done)return;x.done=true;db.r[id]??={};let r=db.r[id];r.last=today();r.rounds=(r.rounds||0)+1;r.seen=r.rounds>=2||r.seen===3?3:2;db.logs.push({id,date:today()});save();render()}function nextOralTheme(t){return t==='dark'?'light':t==='light'?'eink':'dark'}
+function rec(id){return db.r[id]||{}}function change(id,k,v){db.r[id]??={};db.r[id][k]=Number(v);save()}function opt(values,v){return '<option value="0">Sin valorar</option>'+values.map(([k,t])=>`<option value="${k}" ${+v===k?'selected':''}>${t}</option>`).join('')}function priority(t){let r=rec(t.id),age=r.last?Math.max(0,(Date.now()-new Date(r.last+'T00:00:00').getTime())/86400000):30;let interval=[7,14,7,3,2][r.diff||0];return (r.seen===1?6:r.seen===2?3:r.seen===3?0:2)+(r.diff||2)+Math.min(10,age/interval*3)}function cost(t){return [1,0.75,1,1.5,2][rec(t.id).diff||0]}function generate(){let old=db.plans[week()]||[];let days=daysCount();const first=Array.from({length:days},(_,n)=>dayDate(n)).findIndex(d=>d>=today());if(db.fixed[week()]){if(old.some(slotFor)){if(!confirm('¿Quitar las horas fijadas de esta tanda y repartir por días?'))return;for(const row of old)delete row.slot;delete db.fixed[week()].notes;}spread(old,days,Math.max(0,first));save();render();return}let done=old.filter(x=>x.done);let chosen=[...done],budget=db.settings.hours*db.settings.days;let used=done.reduce((s,x)=>s+cost(topics.find(t=>t.id===x.id)),0);let queues=subjects.map((_,i)=>topics.filter(t=>t.i===i&&!done.some(x=>x.id===t.id)).sort((a,b)=>priority(b)-priority(a)));let pattern=[1,0,2,1,0,2,1];let attempts=0;while(chosen.length<activeScenario().count&&attempts<450){let q=queues[pattern[attempts++%pattern.length]],t=q.shift();if(!t)continue;if(used+cost(t)>budget)continue;chosen.push({id:t.id,done:false,day:0});used+=cost(t)}spread(chosen,days,Math.max(0,first));db.plans[week()]=chosen;save();render()}function complete(id){
+ const actualWeek=week(), x=(db.plans[actualWeek]||[]).find(row=>row.id===id);
+ if(!x||x.done)return;
+ const old=db.r[id],logs=db.logs,date=today();
+ const rounds=(Number(old?.rounds)||0)+1, seen=rounds>=2||old?.seen===3?3:2;
+ x.done=true;
+ db.r[id]={...old,last:date,rounds,seen};
+ db.logs=[...logs,{id,date,planWeek:actualWeek,before:{seen:old?.seen??null,last:old?.last??null},seen}];
+ if(!save()){x.done=false;db.logs=logs;if(old)db.r[id]=old;else delete db.r[id];return}
+ render();
+}
+function uncompleteTopic(id,actualWeek=week()){
+ const x=(db.plans[actualWeek]||[]).find(row=>row.id===id);
+ if(!x?.done)return false;
+ const logs=db.logs,old=db.r[id];
+ let at=logs.findLastIndex(row=>row?.id===id&&row.planWeek===actualWeek);
+ // Older notes did not contain their planning week. Only undo a legacy log
+ // when it is unambiguous: exactly one matching entry in this date range.
+ if(at<0&&validDate(actualWeek)){
+  const end=db.fixed?.[actualWeek]?.end||offset(actualWeek,6);
+  const candidates=logs.map((row,i)=>({row,i})).filter(({row})=>row?.id===id&&!row.planWeek&&validDate(row.date)&&row.date>=actualWeek&&row.date<=end);
+  if(candidates.length===1)at=candidates[0].i;
+ }
+ const mark=logs[at];
+ x.done=false;
+ if(mark){
+  const remaining=logs.filter((_,i)=>i!==at);
+  db.logs=remaining;
+  if(old){
+   const next={...old};
+   if(Number.isFinite(+old.rounds)&&+old.rounds>0)next.rounds=+old.rounds-1;
+   const other=remaining.filter(row=>row?.id===id&&validDate(row.date)).map(row=>row.date).sort().at(-1);
+   const otherOnSameDay=remaining.some(row=>row?.id===id&&row.date>=mark.date);
+   if(old.last===mark.date){if(other&&(other>(mark.before?.last||'')))next.last=other;else if(mark.before?.last)next.last=mark.before.last;else delete next.last}
+   if(mark.before&&!otherOnSameDay&&old.seen===mark.seen){
+    if(mark.before.seen===null)delete next.seen;else next.seen=mark.before.seen;
+   }
+   db.r[id]=next;
+  }
+ }
+ if(!save()){x.done=true;db.logs=logs;if(old)db.r[id]=old;return false}
+ render();return true;
+}
+function nextOralTheme(t){return t==='dark'?'light':t==='light'?'eink':'dark'}
 function syncOralTheme(){
  const t=document.documentElement?.dataset?.theme||'dark',b=$('themeToggle');
  const names={dark:'Modo oscuro',light:'Modo claro',eink:'Tinta electrónica'};
@@ -1927,7 +1984,7 @@ function voiceButtons(){
  paintInkRecorder(own,canPause);
  start.disabled=audio.disabled=!!s;
  if($('voiceSupport'))$('voiceSupport').hidden=!!VoiceRecognition;
- if($('voicePrivacy'))$('voicePrivacy').textContent=readingMode?'Solo se guarda texto. El dictado puede procesar tu voz en línea.':'El audio se guarda en tu dispositivo. El dictado puede procesar tu voz en línea; «Solo audio» no usa ese servicio.';
+ if($('voicePrivacy'))$('voicePrivacy').textContent=guidedActive?'El dictado puede procesar tu voz en línea.':readingMode?'Solo se guarda texto. El dictado puede procesar tu voz en línea.':'El audio se guarda en tu dispositivo. El dictado puede procesar tu voz en línea; «Solo audio» no usa ese servicio.';
  const compare=$('transcriptOCR');if(compare){if(own&&compare.open)compare.open=false;compare.hidden=!!own;}
  if($('voicePrivacy'))$('voicePrivacy').hidden=!VoiceRecognition||!!own||exists;
  if($('voiceLive'))$('voiceLive').hidden=!own;
@@ -2733,7 +2790,7 @@ function goToGuidedPart(partId){
  const target=ids.includes(partId)?partId:guidedChildren(sectionList(topic),partId).find(x=>ids.includes(x.id))?.id;
  if(!target)return;
  const g=guidedState();
- $('guideOutlineDialog').close();
+ if($('guideOutlineDialog')?.open)$('guideOutlineDialog').close();
  if(guidedActive&&g?.ids[g.index]===target)return;
  startGuidedStudy(false,target);
 }
@@ -2981,7 +3038,7 @@ function guidedHasTake(g){
 function guidedSignature(words=$('transcript')?.value?.trim()||'',ref=savedReading()?.text?.trim()||''){
  return outlineHash(words)+':'+outlineHash(ref);
 }
-function evaluateGuided(automatic=false){
+function evaluateGuided(automatic=false,recheck=false){
  const g=guidedState(), node=currentSection();
  if(!guidedActive||g?.step!=='attempt'||g.ids[g.index]!==node?.id||voiceSession)return;
  const status=$('guidedResult'), words=$('transcript').value.trim(), ref=savedReading()?.text?.trim();
@@ -2990,27 +3047,174 @@ function evaluateGuided(automatic=false){
   if(status)status.textContent=!ref?'Falta la lectura de referencia de este epígrafe.':!words?'No hay transcripción. Puedes corregirla o pegarla antes de evaluar.':'El texto es demasiado largo para la evaluación.';
   return;
  }
- const data=oralEvalData(words,guidedReferenceForScore(ref),node,null,{},true);
+ const data=customizedGuideData(words,ref,node);
  if(!data){if(status)status.textContent='No hay suficiente contenido para dar una nota. Revisa la transcripción.';return}
- const grade=data.grade, sourceRefs=oralFeatures(ref,true).refs, tryRefs=oralFeatures(words,true).refs;
- const citations=[...sourceRefs].filter(x=>!tryRefs.has(x)).slice(0,8).map(x=>(x.startsWith('a:')?'art. ':'sent. ')+x.slice(2));
- const passed=grade>=guidedPassGrade&&!citations.length;
+ const grade=data.grade, citations=data.missingRefs.slice(0,8).map(coachRefLabel);
+ const passed=grade!==null&&grade>=guidedPassGrade&&!citations.length;
  const missing=data.all.filter(p=>p.state!=='covered').slice(0,5).map(p=>p.text.slice(0,145));
- const review={version:2,grade,passed,missing,citations,matched:data.counts.covered+data.counts.partial,covered:data.counts.covered,total:data.all.length,signature:guidedSignature(words,ref)};
+ const review={version:2,grade:grade??0,noCriteria:grade===null,personal:data.personal,excluded:data.excluded,passed,missing,citations,matched:data.counts.covered+data.counts.partial,covered:data.counts.covered,total:data.all.length,signature:guidedSignature(words,ref)};
  const first=!g.reviewSignal||g.reviewSignal!==(g.captureSignal||g.captured);
  if(!saveGuided({...g,review,reviewSignal:g.captureSignal||g.captured}))return;
- if(first)window.OralInsights.attempt($('ct').value,node.id,node.label,passed);
+ if(first&&!recheck&&!review.noCriteria)window.OralInsights.attempt($('ct').value,node.id,node.label,passed);
  paintGuidedPanel();
  if(!automatic)$('guidedResult')?.scrollIntoView?.({block:'nearest'});
 }
 let guidedCoach=null, coachSpeech=null;
+/* Personal examples and exclusions are tied to the exact fragment and the current study scope. */
+function coachRuleNorm(text){return speechNorm(text).replace(/\s+/g,' ').trim()}
+function coachRuleKey(text){const n=coachRuleNorm(text);return 'r'+n.length+'-'+outlineHash(n)}
+function coachRules(topic=$('ct')?.value,part=activeReadingPart()){
+ return db.coachRules?.[topic]?.[part]||{};
+}
+function coachFindRule(text,rules=coachRules()){
+ const item=rules[coachRuleKey(text)];
+ return item&&coachRuleNorm(item.ref)===coachRuleNorm(text)?item:null;
+}
+function coachWriteRule(ref,update){
+ const topic=$('ct')?.value,part=activeReadingPart();
+ if(!topic||!part||!ref)return false;
+ const old=coachRules(topic,part), key=coachRuleKey(ref), chosen=update(coachFindRule(ref,old));
+ const next={...old};
+ if(chosen)next[key]={...chosen,ref};else delete next[key];
+ if(Object.keys(next).length>120)return false;
+ db.coachRules??={};const topicBefore=db.coachRules[topic];
+ db.coachRules[topic]={...topicBefore,[part]:next};
+ if(save())return true;
+ if(topicBefore)db.coachRules[topic]=topicBefore;else delete db.coachRules[topic];
+ return false;
+}
+function coachAliasMatches(alias,words,clauses){
+ const field=oralFeatures(alias,true), phrase=spokenWords(alias).join(' ');
+ if(field.terms.size<2||!phrase)return false;
+ // Exact multiword example or a strong idea match, not a new literal wording requirement.
+ const inSpeech=(' '+spokenWords(words).join(' ')+' ').includes(' '+phrase+' ');
+ if(inSpeech)return true;
+ if(field.terms.size<3)return false;
+ const example={...field,text:alias};
+ oralAlign([{rows:[example]}],clauses,true);
+ return example.state==='covered'&&example.match?.s>=.68;
+}
+function customizedGuideData(words,ref,node,rules=coachRules()){
+ const model=oralGroupParagraphs(guidedReferenceForScore(ref),node,null,{},true);
+ const examples=[];
+ for(const group of model.groups){
+  group.rows=group.rows.filter(row=>{
+   if(coachFindRule(row.text,rules)?.omit){examples.push(row);return false}
+   return true;
+  });
+ }
+ const rows=model.groups.flatMap(g=>g.rows);
+ if(!rows.length&&!examples.length)return null;
+ const clauses=oralClauses(words).slice(0,2600), original=oralFeatures(ref,true).refs, heard=oralFeatures(words,true).refs;
+ const keptRefs=new Set(rows.flatMap(r=>[...r.refs]));
+ const omittedRefs=new Set(examples.flatMap(r=>[...r.refs]).filter(x=>!keptRefs.has(x)));
+ const expected=[...original].filter(x=>!omittedRefs.has(x));
+ const missingRefs=expected.filter(x=>!heard.has(x));
+ const all=oralAlign(model.groups,clauses,true);
+ let personal=0;
+ for(const p of all){
+  if(p.state==='covered'||[...p.refs].some(c=>!heard.has(c)))continue;
+  const list=coachFindRule(p.text,rules)?.variants||[];
+  if(list.some(x=>coachAliasMatches(x,words,clauses))){
+   p.state='covered';personal++;
+  }
+ }
+ const counts={covered:0,partial:0,missed:0,omitted:0};
+ for(const p of all)counts[p.state]++;
+ return {all,clauses,counts,missingRefs,personal,excluded:examples.length,grade:all.length?10*(counts.covered+.5*counts.partial)/all.length:null};
+}
+function syncCoachReview(){
+ const g=guidedState(), field=$('transcript');
+ if(g?.step==='attempt'&&field?.value.trim()&&guidedHasTake(g))evaluateGuided(true,true);
+ else paintGuidedPanel();
+}
+function coachAdjustmentButton(){
+ return Object.keys(coachRules()).length?'<button type="button" class="guide-link" onclick="openCoachRules()">Mis ajustes de referencia</button>':'';
+}
+function openCoachRules(){
+ const d=$('guideCoachDialog');
+ if(voiceSession||!d||d.open)return;
+ guidedCoach={phase:'rules',cards:[],index:0};
+ paintGuidedCoach();d.showModal();$('coachTitle').focus({preventScroll:true});
+}
+function deleteCoachRule(button){
+ const {key,variant}=button.dataset, rule=coachRules()[key];
+ if(!rule)return;
+ if(!coachWriteRule(rule.ref,old=>{
+  const updated={...old};
+  if(variant==='omit')delete updated.omit;
+  else updated.variants=(updated.variants||[]).filter((_,i)=>String(i)!==variant);
+  return updated.omit||updated.variants?.length?updated:null;
+ }))return;
+ syncCoachReview();paintGuidedCoach();
+ $('coachTitle').focus({preventScroll:true});
+}
+function coachRulesHtml(){
+ const entries=Object.entries(coachRules());
+ if(!entries.length)return '<p>No quedan ajustes en este apartado. Tu lectura original sigue intacta.</p>';
+ return '<p>Se guardan en este dispositivo y solo se aplican si ese fragmento sigue en tu referencia. Puedes restaurarlo o quitar una variante aquí.</p>'+
+ entries.map(([key,x])=>'<section class="coach-bubble"><b>En tu lectura</b><blockquote>'+esc(x.ref)+'</blockquote>'+
+  (x.omit?'<p>Fuera de la evaluación.</p><button type="button" data-key="'+esc(key)+'" data-variant="omit" onclick="deleteCoachRule(this)">Volver a evaluar esta idea</button>':'')+
+  (x.variants||[]).map((v,i)=>'<div class="coach-quote"><p>'+esc(v)+'</p><button type="button" data-key="'+esc(key)+'" data-variant="'+i+'" onclick="deleteCoachRule(this)">Quitar esta variante</button></div>').join('')+'</section>').join('');
+}
+function rememberCoachMissing(ref,flag){
+ const g=guidedState(), signal=g?.captureSignal||g?.captured;
+ if(!signal)return;
+ const notes=g.coachMissing?.signal===signal?{...g.coachMissing.notes}:{};
+ const key=coachRuleKey(ref);
+ if(flag)notes[key]=true;else if(!Object.hasOwn(notes,key))return;else delete notes[key];
+ saveGuided({...g,coachMissing:{signal,notes}});
+}
+function coachDecision(kind){
+ const c=guidedCoach;if(!c||!c.cards[c.index])return;
+ if(kind==='alias'){c.phase='alias';paintGuidedCoach();$('coachExample')?.focus();return}
+ if(kind==='missing'){
+  rememberCoachMissing(c.cards[c.index].ref,true);
+  c.decisions[c.index]='No lo dije';c.notice='Queda en tu referencia. Si quieres, ahora puedes repetir solo esa idea.';
+ }else if(kind==='omit'){
+  const card=c.cards[c.index];
+  if(!coachWriteRule(card.ref,old=>({...old,omit:true}))){
+   c.notice='No pude guardar el cambio. Tu referencia no ha cambiado.';paintGuidedCoach();return;
+  }
+  rememberCoachMissing(card.ref,false);
+  c.decisions[c.index]='Omisión a propósito';
+  c.notice='Este fragmento queda fuera de futuras comparaciones. Puedes recuperarlo en Mis ajustes de referencia.';
+  syncCoachReview();
+ }
+ paintGuidedCoach();
+}
+function saveCoachExample(event){
+ event.preventDefault();
+ const c=guidedCoach, box=$('coachExample'),status=$('coachExampleStatus');
+ if(!c||!box||!status)return;
+ const card=c.cards[c.index], text=box.value.trim(), words=spokenWords(text);
+ const f=oralFeatures(text,true), original=oralFeatures(card.ref,true).refs;
+ if(words.length<3||f.terms.size<2){status.textContent='Escribe o pega la frase que usaste para expresar la idea, no solo una palabra.';return}
+ if([...f.refs].some(x=>!original.has(x))&&original.size){
+  status.textContent='Hay una cita distinta en este ejemplo. Corrígela antes de guardar la variante.';return;
+ }
+ if(!coachWriteRule(card.ref,old=>{
+  const others=(old?.variants||[]).filter(v=>coachRuleNorm(v)!==coachRuleNorm(text));
+  return {...old,variants:[...others.slice(-7),text]};
+ })){status.textContent='No pude guardar la variante. Inténtalo otra vez.';return}
+ rememberCoachMissing(card.ref,false);
+ c.decisions[c.index]='Lo dije con otras palabras';
+ c.notice='He guardado tu frase como otra forma válida de expresar esta idea. La lectura original no cambia.';
+ c.phase='look';syncCoachReview();paintGuidedCoach();
+ $('coachDecisionStatus')?.focus({preventScroll:true});
+}
+function coachSettingsFromChat(){
+ if(!guidedCoach)return;
+ guidedCoach.back=guidedCoach.phase;guidedCoach.phase='rules';paintGuidedCoach();
+}
+
 function coachRefLabel(ref){
  return ref.startsWith('a:')?'art. '+ref.slice(2):ref.slice(2);
 }
 function coachCards(words,ref,node){
- const seen=oralFeatures(words,true).refs, needed=[...oralFeatures(ref,true).refs].filter(x=>!seen.has(x));
- const data=oralEvalData(words,guidedReferenceForScore(ref),node,null,{},true);
+ const data=customizedGuideData(words,ref,node);
  if(!data)return [];
+ const needed=data.missingRefs;
  const highlights=data.all.map(p=>{
   const refs=[...p.refs].filter(x=>needed.includes(x));
   const evidence=p.match?data.clauses.slice(p.match.from,p.match.to+1).join(' '):'';
@@ -3033,13 +3237,13 @@ function coachCards(words,ref,node){
  return results;
 }
 function coachCheck(response, card){
- const actual=oralFeatures(response,true), retry=oralEvalData(response,card.ref,null,null,{},true);
+ const actual=oralFeatures(response,true), retry=customizedGuideData(response,card.ref,null);
  if(card.refs.length){
   const missing=card.refs.filter(x=>!actual.refs.has(x));
   return missing.length?{state:'retry',text:'Todavía no detecto '+missing.map(coachRefLabel).join(', ')+'. Revisa el dictado o vuelve a intentar la cita.'}:
    {state:'done',text:'Ahora sí detecto la cita que faltaba. He comparado el número con tu referencia, no su corrección jurídica.'};
  }
- if(retry&&retry.grade>=guidedPassGrade)return {state:'done',text:'Ahora sí detecto la idea principal, aunque la hayas contado de otra manera.'};
+ if(retry&&retry.grade!==null&&retry.grade>=guidedPassGrade)return {state:'done',text:'Ahora sí detecto la idea principal, aunque la hayas contado de otra manera.'};
  if(retry&&retry.grade>0)return {state:'retry',text:'Ahora detecto parte de la idea. ¿Quieres ver la pista y probar otra vez?'};
  return {state:'retry',text:'Aún no detecto esa idea en el texto. Puede ser el dictado o que la hayas expresado de otra manera.'};
 }
@@ -3051,7 +3255,9 @@ function openGuidedCoach(){
   const result=$('guidedResult');if(result)result.insertAdjacentHTML('beforeend','<p>No encontré un fragmento lo bastante claro para proponer un repaso.</p>');
   return;
  }
- guidedCoach={cards,index:0,phase:'look',draft:'',show:false,result:null};
+ const decisions={}, notes=g.coachMissing?.signal===(g.captureSignal||g.captured)?g.coachMissing.notes:{};
+ cards.forEach((card,i)=>{if(notes[coachRuleKey(card.ref)])decisions[i]='No lo dije'});
+ guidedCoach={cards,index:0,phase:'look',draft:'',show:false,result:null,words:field.value,decisions,notice:''};
  paintGuidedCoach();
  dialog.showModal();
  $('coachTitle').focus({preventScroll:true});
@@ -3061,6 +3267,11 @@ function coachBubble(who,content){
 }
 function paintGuidedCoach(){
  const c=guidedCoach, panel=$('coachContent');if(!c||!panel)return;
+ if(c.phase==='rules'){
+  $('coachProgress').textContent='Mis ajustes de referencia';
+  panel.innerHTML=coachRulesHtml()+(c.back?'<button type="button" class="primary" onclick="guidedCoach.phase=guidedCoach.back;paintGuidedCoach()">Volver a comparar</button>':'');
+  return;
+ }
  const step=c.cards[c.index], last=c.index+1===c.cards.length;
  if(c.phase==='done'){
   panel.innerHTML=owlMessage('done','<b>Ya has pasado por el repaso.</b> Tu grabación y tu referencia siguen tal como estaban.')+
@@ -3071,10 +3282,19 @@ function paintGuidedCoach(){
  const first=step.refs.length?'En tu lectura aparece '+esc(step.refs.map(coachRefLabel).join(', '))+'; no encontré esa referencia en tu cante.':
   step.gap==='partial'?'Detecté parte de esta idea. Vamos a practicar solo lo que falta.':'No encontré esta idea con claridad. Vamos a practicarla sola.';
  const quote='<figure class="coach-quote"><figcaption>Tu lectura de referencia</figcaption><blockquote>'+esc(step.ref)+'</blockquote></figure>';
- const listen=coachBubble('owl','<p>'+first+'</p>'+quote+(step.evidence?'<details><summary>Ver el fragmento del cante que encontré</summary><p>'+esc(step.evidence)+'</p></details>':''));
+ const you=c.words?coachBubble('you',`<p><b>Transcripción de mi cante</b></p>${step.evidence?`<p>${esc(step.evidence)}</p>`:'<p>No encontré un trozo para alinear automáticamente.</p>'}<details><summary>Ver la transcripción completa</summary><p class="coach-transcript">${esc(c.words)}</p></details>`):'';
+ const listen=coachBubble('owl','<p>'+first+'</p>'+quote)+you;
  const jump='<button type="button" onclick="advanceGuidedCoach()">'+(last?'Cerrar el repaso':'Pasar al siguiente fragmento')+'</button>';
+ if(c.phase==='alias'){
+  panel.innerHTML=listen+`<form onsubmit="saveCoachExample(event)" class="coach-bubble"><label>La frase que usaste<textarea id="coachExample" maxlength="850" placeholder="Pega o corrige solo la frase que expresa la idea">${esc(step.evidence||'')}</textarea></label><p class="coach-foot">Guárdala como otra forma de decirlo, no para sustituir tu referencia.</p><div class="row"><button class="primary" type="submit">Guardar como variante válida</button><button type="button" onclick="guidedCoach.phase='look';paintGuidedCoach()">Cancelar</button></div><p id="coachExampleStatus" role="status"></p></form>`;
+  return;
+ }
  if(c.phase==='look'){
-  panel.innerHTML=listen+'<div class="row"><button id="coachPrimary" type="button" class="primary" onclick="startCoachReply()">Repetir sin mirar</button>'+jump+'</div><p class="coach-foot">Si crees que fue el dictado, <button type="button" class="coach-link" onclick="coachEditOriginal()">revisa la transcripción del cante</button>.</p>';
+  const decision=c.decisions[c.index];
+  panel.innerHTML=listen+`<div class="coach-choices"><p><b>¿Qué pasó con esta idea?</b></p>
+  ${decision?`<p id="coachDecisionStatus" tabindex="-1" role="status"><b>${esc(decision)}.</b> ${esc(c.notice||(decision==='No lo dije'?'Queda en tu referencia.':''))}</p><button type="button" onclick="delete guidedCoach.decisions[guidedCoach.index];guidedCoach.notice='';paintGuidedCoach()">Ver otras opciones</button>`:`<div class="row"><button type="button" onclick="coachDecision('alias')">Lo dije con otras palabras</button><button type="button" onclick="coachDecision('missing')">No lo dije</button><button type="button" onclick="coachDecision('omit')">Omitir de futuras evaluaciones</button></div>${c.notice?`<p role="status">${esc(c.notice)}</p>`:''}`}</div>`+
+  '<div class="row"><button id="coachPrimary" type="button" class="primary" onclick="startCoachReply()">Repetir solo este fragmento</button>'+jump+'</div><p class="coach-foot">Si crees que fue el dictado, <button type="button" class="coach-link" onclick="coachEditOriginal()">revisa la transcripción del cante</button>.</p>'+
+  (Object.keys(coachRules()).length?'<button type="button" class="coach-link" onclick="coachSettingsFromChat()">Mis ajustes de referencia</button>':'');
   return;
  }
  if(c.phase==='reply'){
@@ -3111,7 +3331,7 @@ function advanceGuidedCoach(){
  const c=guidedCoach;if(!c)return;
  clearCoachSpeech();
  if(c.index+1>=c.cards.length)c.phase='done';
- else{c.index++;c.phase='look';c.draft='';c.result=null}
+ else{c.index++;c.phase='look';c.draft='';c.result=null;c.notice=''}
  paintGuidedCoach();
  ($('coachPrimary')||$('coachContent').querySelector('button'))?.focus({preventScroll:true});
 }
@@ -3167,7 +3387,7 @@ function guidedNext(pending=false,skipIntro=false){
  if(saveGuided(planned))guidedPresent(true);
 }
 function studyOwl(){
- const src=`<svg class="owl-figure" viewBox="0 0 90 76" aria-hidden="true" focusable="false" stroke="var(--owl-ink)" stroke-width="2.17" stroke-linecap="round" stroke-linejoin="round">
+ const src=`<svg class="owl-figure" viewBox="0 0 90 76" aria-hidden="true" focusable="false" stroke="var(--owl-ink)" stroke-width="2.18" stroke-linecap="round" stroke-linejoin="round">
  <path fill="var(--owl-feather)" d="M25 25 21 9l15 8c5-2 12-2 18 0l15-8-4 16c7 7 11 15 11 24 0 15-12 22-31 22S14 64 14 49c0-9 4-17 11-24Z"/>
  <path fill="var(--owl-chest)" stroke="none" d="M20 38c0-12 14-18 25-8 12-10 25-4 25 8 0 9-7 12-12 16-6 5-18 5-24 0-5-4-14-7-14-16Z"/>
  <path fill="none" d="M19 48c7 1 11 5 12 11m40-11c-7 1-11 5-12 11"/>
@@ -3199,13 +3419,17 @@ function paintGuidedPanel(){
  if(!active){delete picker.dataset.guided;delete card.dataset.guided;return}
  picker.dataset.guided=g.step;card.dataset.guided=g.step;
  const all=sectionList($('ct').value),part=currentSection(),parent=all.find(p=>p.id===part?.parent);
- const next=all.find(p=>p.id===g.ids[g.index+1]), nextParent=all.find(p=>p.id===next?.parent);
+ const topic=$('ct').value, order=guidedSequence(topic), at=order.indexOf(part?.id);
+ const previous=at>0?all.find(p=>p.id===order[at-1]):null;
+ const next=all.find(p=>p.id===g.ids[g.index+1]);
+ const labelPart=p=>p?.parent?'Subepígrafe':(guidedChildren(all,p?.id).length?'Introducción':'Epígrafe');
  const kind=parent?'Subepígrafe':g.intro?'Introducción':'Epígrafe';
- const upcoming=next?(nextParent?'Subepígrafe: ':guidedChildren(all,next.id).length?'Introducción: ':'Epígrafe: ')+next.label:'Fin de la sesión';
  const passed=g.ids.filter(id=>Number.isFinite(g.results?.[id])).length;
  card.toggleAttribute('data-guide-take',g.step==='attempt'&&!!(g.captured||voiceDraft()));
- const head=`<div class="guide-top"><div><h3 id="guidedTitle" tabindex="-1">${g.step==='done'?'Sesión terminada':'Estudio acompañado'}</h3>
- ${g.step==='done'?'':`<p>Apartado ${g.index+1} de ${g.ids.length}</p>`}</div><div class="guide-tools"><button id="guideEdit" type="button" onclick="openGuideOutline()">Ver esquema</button><button type="button" onclick="leaveGuided()">${g.step==='done'?'Volver al esquema':'Salir y continuar luego'}</button></div></div>`;
+ const step=['reading','repeat','attempt'].indexOf(g.step);
+ const phases=['Preparar referencia','Repetir sin mirar','Cante de memoria'];
+ const head=`<div class="guide-top"><div><h3 id="guidedTitle" class="guide-phase" tabindex="-1">${g.step==='done'?'Sesión terminada':phases[step]}</h3>
+ ${g.step==='done'?'':`<p>Paso ${step+1}/3 · Apartado ${g.index+1} de ${g.ids.length}</p>`}</div><div class="guide-tools"><button id="guideEdit" type="button" onclick="openGuideOutline()">Ver esquema</button><button type="button" aria-label="${g.step==='done'?'Volver al esquema':'Salir y continuar luego'}" onclick="leaveGuided()">${g.step==='done'?'Volver':'Salir'}</button></div></div>`;
  const progress=$('guidedProgress'), foot=$('guidedFooter');
  if(g.step==='done'){
   const award=guideAwardFor(g), best=db.guideBest?.[$('ct').value];
@@ -3214,38 +3438,43 @@ function paintGuidedPanel(){
    time?`<p>Tiempo de estudio con la sesión abierta: ${esc(time)}.</p>`:'';
   progress.innerHTML=head+`${owlMessage('done','<b>¡Tema recorrido!</b> ¿Cerramos con tu esquema mental?', 'finish')}${celebration}<p>Has recorrido ${g.ids.length} apartados. ${passed} con cobertura suficiente${passed<g.ids.length?' y '+(g.ids.length-passed)+' sin confirmar':''}.</p><button class="primary" type="button" onclick="openMentalRoute('auto',true)">Mi esquema mental</button> <details><summary>Más opciones</summary><button type="button" onclick="startGuidedStudy(true)">Empezar otra sesión</button>${best&&best.ms!==award?.ms?`<p>Tu mejor insignia en este tema: <b>${esc(best.label)}</b> · ${esc(oralDuration(Math.ceil(best.ms/1000)))}</p>`:''}${observedDifficultyHtml($('ct').value)}</details>`;foot.innerHTML='';return;
  }
- const step=['reading','repeat','attempt'].indexOf(g.step);
- const captions=['Lee y ajusta la referencia','Repite sin mirar','Graba de memoria'];
- progress.innerHTML=head+`<div class="guide-meter"><progress value="${g.index}" max="${g.ids.length}" aria-label="Apartados recorridos"></progress><span>Paso ${step+1}/3 · ${captions[step]}</span></div>
- <div class="guide-path">${parent?`<small>Dentro de: ${esc(parent.label)}</small>`:''}${g.step==='attempt'?'':`<strong id="guideCurrent">${kind}: ${esc(part?.label||'')}</strong>
- <small id="guideNext">Después: ${esc(upcoming)}</small>${g.intro?'<small>Solo lo que va antes de los subepígrafes.</small>':''}`}</div>`;
+ const r=g.step==='attempt'&&g.review?.version===2&&guidedHasTake(g)&&g.review?.signature===guidedSignature()?g.review:null;
+ const captured=g.step==='attempt'&&!!(g.captured||voiceDraft());
+ const arrow=(p,prev)=>p?`<button ${prev?'id="guidePrev"':'id="guideNext"'} type="button" aria-label="${prev?'Anterior: ':'Ir a: '}${esc(p.label)}" data-part="${esc(p.id)}" onclick="${!prev&&captured?'guidedNext('+(!r?.passed)+')':'goToGuidedPart(this.dataset.part)'}" ${voiceSession?'disabled':''}>${prev?'← Anterior':'Siguiente →'}<small>${esc(labelPart(p)+': '+p.label)}</small></button>`:
+  !prev&&captured?`<button id="guideNext" type="button" onclick="guidedNext(${!r?.passed})">Terminar sesión →</button>`:'<span></span>';
+ progress.innerHTML=head+`<div class="guide-path">${parent?`<small>Dentro de: ${esc(parent.label)}</small>`:''}${g.step==='attempt'?'':`<strong id="guideCurrent">${kind}: ${esc(part?.label||'')}</strong>`}</div>
+ <div class="guide-arrows" role="group" aria-label="Moverse por el esquema">${arrow(previous,true)}${arrow(next,false)}</div>`;
  if(g.step==='reading'){
   progress.innerHTML+=owlMessage('read','<b>Venga, lee lo que quieras contar.</b> Dicta o pega tu texto, ajústalo y guárdalo para pasar a repetir sin mirar.','live');
-  foot.innerHTML=g.intro||guidedChildren(all,part?.id).length?`<button class="guide-link" type="button" onclick="guidedNext(true,true)">No hay introducción que cantar · Ir a ${esc(next?.label||'la siguiente ficha')}</button>`:'';
+  foot.innerHTML=(Object.keys(coachRules()).length?'<details class="guide-compact"><summary>Más</summary>'+coachAdjustmentButton()+'</details>':'')+(g.intro||guidedChildren(all,part?.id).length?'<button class="guide-link" type="button" onclick="guidedNext(true,true)">Saltar introducción</button>':'');
   return;
  }
  if(g.step==='repeat'){
   const reps=g.reps||0;
   foot.innerHTML=`${owlMessage('repeat',reps?'<b>Una vuelta más.</b> Puedes repetir las veces que necesites.':'<b>Ahora, sin mirar.</b> Dilo en voz alta. Marca la vuelta al acabar.','round')}<p><b>${reps}</b> ${reps===1?'vuelta':'vueltas'} sin mirar.</p>
    <div class="guide-checks guide-open-reps"><button id="guideRep" type="button" onclick="guidedMark()">✓ He repetido una vez más</button><button type="button" class="primary" onclick="guidedReady()">Ya estoy lista para grabar</button></div>
-   ${g.laps?.length?`<details><summary>Tiempo de cada vuelta</summary><ol start="${Math.max(1,g.reps-g.laps.length+1)}">${g.laps.map(t=>`<li>${guidedTimeLabel(t)}</li>`).join('')}</ol>${observedDifficultyHtml($('ct').value)}</details>`:''}`;tickGuidedRep();return;
+   ${g.laps?.length?`<details class="guide-compact"><summary>Tiempo de cada vuelta</summary><ol start="${Math.max(1,g.reps-g.laps.length+1)}">${g.laps.map(t=>`<li>${guidedTimeLabel(t)}</li>`).join('')}</ol>${observedDifficultyHtml($('ct').value)}</details>`:''}`;tickGuidedRep();return;
  }
  const prompt=parent?'Ahora canta el subepígrafe':g.intro?'Ahora canta solo la introducción del epígrafe':'Ahora canta el epígrafe';
- progress.innerHTML+=owlMessage('listen',`<strong id="guideCurrent">${prompt}: ${esc(part?.label||'')}</strong>`,'live')+`<div class="guide-path"><small id="guideNext">Después: ${esc(upcoming)}</small></div>`;
- const r=g.review?.version===2&&guidedHasTake(g)&&g.review?.signature===guidedSignature()?g.review:null;
- const captured=!!(g.captured||voiceDraft());
- const result=r?`${owlMessage(r.passed?'done':'retry',r.passed?'<b>Coincide en lo esencial.</b>':(r.citations?.length&&r.grade>=guidedPassGrade?'<b>Coincide en las ideas; revisa alguna cita.</b>':r.matched?'<b>Coincide en parte.</b> Puedes repetir o seguir.':'<b>No he detectado las ideas principales.</b> Puedes repetir o seguir.'),r.passed?'finish':'')}`:
-  captured?'<p>Si el dictado falló, corrige la transcripción antes de comparar.</p>':'';
+ const result=r?.noCriteria?'No quedan ideas evaluables en esta referencia.':
+  r?(r.passed?'Coincide en lo esencial.':r.citations?.length&&r.grade>=guidedPassGrade?'Coincide en las ideas; revisa alguna cita.':r.matched?'Coincide en parte.':'No he detectado las ideas principales.'):'';
+ const label=`<strong id="guideCurrent">${prompt}: ${esc(part?.label||'')}</strong>`;
+ progress.innerHTML+=owlMessage(r?(r.passed?'done':'retry'):'listen',label+(result?`<br><span id="guideSummary" role="status">${esc(result)}</span>`:''),r?.passed?'finish':r?'':'live');
  const details=r?`<p><b>${r.grade.toLocaleString('es-ES',{maximumFractionDigits:2})}/10</b> · ${r.covered}/${r.total} ideas detectadas.</p>
+  ${r.personal?`<p>${r.personal} con tus variantes guardadas.</p>`:''}${r.excluded?`<p>${r.excluded} fuera por decisión tuya.</p>`:''}
   ${r.missing?.length?`<p>Ideas parciales o no detectadas:</p><ul>${r.missing.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
   ${r.citations?.length?`<p>Citas de tu lectura no detectadas: ${esc(r.citations.join(', '))}. Comprueba el dictado.</p>`:''}
   <small>Comparación orientativa, no palabra por palabra. Puede pasar por alto paráfrasis y no comprueba el contenido jurídico.</small>${referenceContextDetails('guided')}`:'';
- const nextLabel=next?'Ir a: '+next.label:'Terminar sesión';
- foot.innerHTML=`<div id="guidedResult" class="guide-status" aria-live="polite">${result}</div>
-  ${captured?`<div class="row">${r&&!r.passed?'<button class="primary" type="button" onclick="openGuidedCoach()">Repasar con la lechuza</button>':''}<button id="guideAdvance" type="button" class="${r?.passed?'primary':''}" onclick="guidedNext(${r?.passed?'false':'true'})" ${voiceSession?'disabled':''}>${esc(nextLabel)}</button>${!r?'<button type="button" class="primary" onclick="evaluateGuided()">Comparar con mi lectura</button>':''}</div>`:''}
-  <details class="guide-secondary"><summary>${r?'Ver comparación y opciones':'Más opciones'}</summary>${details}
-  <div class="row"><button type="button" onclick="guidedRepeatAgain()">Volver a repetir sin mirar</button>${!captured?`<button type="button" onclick="guidedNext(true)">Dejar pendiente · ${esc(nextLabel)}</button>`:''}
-  ${!captured&&VoiceRecognition&&navigator.mediaDevices?.getUserMedia&&globalThis.MediaRecorder?'<button type="button" onclick="startVoice(false)">Solo audio</button>':''}</div></details>`;
+ const canRetake=captured&&!!voiceDraft();
+ const commands=(r&&!r.passed&&!r.noCriteria?'<button id="coachLaunch" class="primary" type="button" onclick="openGuidedCoach()">Repasar con la lechuza</button>':'')+
+  (captured&&!r?'<button type="button" class="primary" onclick="evaluateGuided()">Comparar con mi lectura</button>':'')+
+  (canRetake?'<button type="button" onclick="prepareVoiceRetake()">Regrabar cante</button>':'');
+ const extras=(r?.noCriteria?'':details)+coachAdjustmentButton()+
+  '<button type="button" onclick="guidedRepeatAgain()">Repetir sin grabar</button>'+
+  (!captured&&VoiceRecognition&&navigator.mediaDevices?.getUserMedia&&globalThis.MediaRecorder?'<button type="button" onclick="startVoice(false)">Solo audio</button>':'')+
+  (!captured&&!next?'<button type="button" onclick="guidedNext(true)">Terminar sin grabar</button>':'');
+ foot.innerHTML=`<div id="guidedResult" class="guide-status" aria-live="polite"></div>${commands?'<div class="row">'+commands+'</div>':''}${extras?`<details class="guide-compact"><summary>${r&&!r.noCriteria?'Ver comparación':'Más'}</summary>${extras}</details>`:''}`;
+
 }
 
 function mentalMap(){return db.mentalRoutes?.[$('ct')?.value]||null;}
