@@ -523,7 +523,23 @@ html[data-theme=eink] .owl-clock{background:white;color:#111}
 html:not([data-theme=eink]) .owl-perch .owl-figure{animation:owl-arrives .28s ease-out both}
 @keyframes owl-arrives{from{transform:translateY(3px) rotate(-4deg);opacity:.8}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.owl-perch .owl-figure{animation:none!important}}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.16.1</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+/* Guided one-idea repair dialog; no permanent change to the original attempt. */
+.guide-coach{width:min(590px,calc(100% - 1.25rem));max-height:calc(100% - 1.5rem);padding:clamp(.65rem,3vw,1.1rem);overflow:auto}
+.guide-coach .coach-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.45rem}
+.guide-coach h2,.guide-coach p{margin:0}.guide-coach .coach-progress{font-size:.84rem;margin:.2rem 0 .65rem}
+.guide-coach button,.guide-coach summary{min-height:44px}
+.coach-bubble{border:1px solid currentColor;border-radius:.8rem;margin:.45rem .9rem .65rem .02rem;padding:.65rem;overflow-wrap:anywhere;line-height:1.45}
+.coach-bubble[data-speaker=you]{margin-inline:.9rem .02rem;background:var(--dark-panel,#fff)}
+.coach-bubble>b{display:block;font-size:.81rem;margin-bottom:.3rem}
+.coach-bubble details{margin-top:.35rem}
+.coach-quote{margin:.5rem 0;border-inline-start:3px solid currentColor;padding:.35rem .55rem}
+.coach-quote figcaption,.coach-foot{font-size:.81rem}
+.coach-quote blockquote{margin:.2rem 0 0;white-space:pre-wrap}
+.guide-coach textarea{display:block;width:100%;margin:.3rem 0;min-height:5rem;font:inherit}
+.guide-coach .coach-link{color:inherit;text-decoration:underline;background:transparent;border:0;padding:0 .2rem;text-align:left}
+#coachSpeechStatus:not(:empty){margin-top:.35rem}
+html[data-theme=eink] .coach-bubble{border-radius:0;background:#fff;color:#111}
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.17</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -1757,6 +1773,10 @@ function practiceView(){
    <details class="study-disclosure"><summary>Historial de cantes</summary><div id="practiceHistory"></div></details>
    </details>
   </section>
+  <dialog id="guideCoachDialog" class="cante-edit guide-coach" aria-labelledby="coachTitle" onclose="if(!this.open){clearCoachSpeech();guidedCoach=null}">
+   <div class="coach-top"><h2 id="coachTitle" tabindex="-1">Repaso con la lechuza</h2><button type="button" onclick="closeGuidedCoach()">Volver</button></div>
+   <p class="coach-progress" id="coachProgress"></p><div id="coachContent"></div>
+  </dialog>
   <dialog id="guideOutlineDialog" class="cante-edit" aria-labelledby="guideOutlineTitle">
    <h2 id="guideOutlineTitle" tabindex="-1">Esquema de estudio</h2>
    <p>Toca un apartado para ir a él, o el lápiz para corregirlo. El OCR original y tus grabaciones se conservan.</p>
@@ -2983,6 +3003,157 @@ function evaluateGuided(automatic=false){
  paintGuidedPanel();
  if(!automatic)$('guidedResult')?.scrollIntoView?.({block:'nearest'});
 }
+let guidedCoach=null, coachSpeech=null;
+function coachRefLabel(ref){
+ return ref.startsWith('a:')?'art. '+ref.slice(2):ref.slice(2);
+}
+function coachCards(words,ref,node){
+ const seen=oralFeatures(words,true).refs, needed=[...oralFeatures(ref,true).refs].filter(x=>!seen.has(x));
+ const data=oralEvalData(words,guidedReferenceForScore(ref),node,null,{},true);
+ if(!data)return [];
+ const highlights=data.all.map(p=>{
+  const refs=[...p.refs].filter(x=>needed.includes(x));
+  const evidence=p.match?data.clauses.slice(p.match.from,p.match.to+1).join(' '):'';
+  return {ref:p.text,refs,evidence:p.state==='partial'||refs.length?evidence:'',gap:p.state,priority:refs.length?3:p.state==='partial'?1:p.state==='covered'?0:2};
+ }).filter(x=>x.priority).sort((a,b)=>b.priority-a.priority);
+ // Citations that fall outside a detected paragraph are still eligible for one focused drill.
+ for(const refId of needed){
+  if(highlights.some(c=>c.refs.includes(refId)))continue;
+  const line=oralClauses(ref,42).find(x=>oralFeatures(x,true).refs.has(refId));
+  if(!line)continue;
+  highlights.unshift({ref:line,refs:[refId],evidence:'',gap:'missed',priority:3});
+ }
+ const results=[], used=new Set();
+ for(const x of highlights){
+  const key=speechNorm(x.ref).replace(/[^a-z0-9]+/g,' ').trim();
+  if(!key||used.has(key))continue;
+  used.add(key);results.push(x);
+  if(results.length>=3)break;
+ }
+ return results;
+}
+function coachCheck(response, card){
+ const actual=oralFeatures(response,true), retry=oralEvalData(response,card.ref,null,null,{},true);
+ if(card.refs.length){
+  const missing=card.refs.filter(x=>!actual.refs.has(x));
+  return missing.length?{state:'retry',text:'Todavía no detecto '+missing.map(coachRefLabel).join(', ')+'. Revisa el dictado o vuelve a intentar la cita.'}:
+   {state:'done',text:'Ahora sí detecto la cita que faltaba. He comparado el número con tu referencia, no su corrección jurídica.'};
+ }
+ if(retry&&retry.grade>=guidedPassGrade)return {state:'done',text:'Ahora sí detecto la idea principal, aunque la hayas contado de otra manera.'};
+ if(retry&&retry.grade>0)return {state:'retry',text:'Ahora detecto parte de la idea. ¿Quieres ver la pista y probar otra vez?'};
+ return {state:'retry',text:'Aún no detecto esa idea en el texto. Puede ser el dictado o que la hayas expresado de otra manera.'};
+}
+function openGuidedCoach(){
+ const g=guidedState(), dialog=$('guideCoachDialog'), field=$('transcript');
+ if(!guidedActive||g?.step!=='attempt'||voiceSession||!dialog||dialog.open||g.review?.passed!==false||g.review.signature!==guidedSignature()||!guidedHasTake(g))return;
+ const cards=coachCards(field.value,savedReading()?.text||'',currentSection());
+ if(!cards.length){
+  const result=$('guidedResult');if(result)result.insertAdjacentHTML('beforeend','<p>No encontré un fragmento lo bastante claro para proponer un repaso.</p>');
+  return;
+ }
+ guidedCoach={cards,index:0,phase:'look',draft:'',show:false,result:null};
+ paintGuidedCoach();
+ dialog.showModal();
+ $('coachTitle').focus({preventScroll:true});
+}
+function coachBubble(who,content){
+ return '<div class="coach-bubble" data-speaker="'+who+'"><b>'+(who==='you'?'Tú':'La lechuza')+'</b>'+content+'</div>';
+}
+function paintGuidedCoach(){
+ const c=guidedCoach, panel=$('coachContent');if(!c||!panel)return;
+ const step=c.cards[c.index], last=c.index+1===c.cards.length;
+ if(c.phase==='done'){
+  panel.innerHTML=owlMessage('done','<b>Ya has pasado por el repaso.</b> Tu grabación y tu referencia siguen tal como estaban.')+
+   '<button class="primary" type="button" onclick="closeGuidedCoach()">Volver a mi cante</button>';
+  return;
+ }
+ $('coachProgress').textContent='Fragmento '+(c.index+1)+' de '+c.cards.length;
+ const first=step.refs.length?'En tu lectura aparece '+esc(step.refs.map(coachRefLabel).join(', '))+'; no encontré esa referencia en tu cante.':
+  step.gap==='partial'?'Detecté parte de esta idea. Vamos a practicar solo lo que falta.':'No encontré esta idea con claridad. Vamos a practicarla sola.';
+ const quote='<figure class="coach-quote"><figcaption>Tu lectura de referencia</figcaption><blockquote>'+esc(step.ref)+'</blockquote></figure>';
+ const listen=coachBubble('owl','<p>'+first+'</p>'+quote+(step.evidence?'<details><summary>Ver el fragmento del cante que encontré</summary><p>'+esc(step.evidence)+'</p></details>':''));
+ const jump='<button type="button" onclick="advanceGuidedCoach()">'+(last?'Cerrar el repaso':'Pasar al siguiente fragmento')+'</button>';
+ if(c.phase==='look'){
+  panel.innerHTML=listen+'<div class="row"><button id="coachPrimary" type="button" class="primary" onclick="startCoachReply()">Repetir sin mirar</button>'+jump+'</div><p class="coach-foot">Si crees que fue el dictado, <button type="button" class="coach-link" onclick="coachEditOriginal()">revisa la transcripción del cante</button>.</p>';
+  return;
+ }
+ if(c.phase==='reply'){
+  panel.innerHTML=coachBubble('owl','<p><b>Venga, solo este trocito.</b> '+(step.refs.length?'Di la cita con su número.':'Cuéntame la idea con tus palabras.')+'</p>'+
+   '<details '+(c.show?'open':'')+' ontoggle="if(guidedCoach)guidedCoach.show=this.open"><summary>Volver a ver la pista</summary>'+quote+'</details>')+
+   coachBubble('you','<form onsubmit="submitGuidedCoach(event)"><label>Tu respuesta<textarea id="coachReply" maxlength="4000" placeholder="Dicta o escribe solo este fragmento" oninput="guidedCoach.draft=this.value">'+esc(c.draft)+'</textarea></label>'+
+    '<div class="row"><button id="coachPrimary" type="submit" class="primary">Comprobar este fragmento</button>'+
+    (VoiceRecognition?'<button id="coachDictate" type="button" onclick="dictateCoachReply()">Dictar respuesta</button>':'')+'</div><p id="coachSpeechStatus" role="status"></p></form>')+
+   '<p class="coach-foot">Esta respuesta no cambia el cante ni su nota. El dictado puede procesar tu voz en línea; no se guarda un audio del repaso.</p>';
+  return;
+ }
+ panel.innerHTML=coachBubble('you','<p>'+esc(c.draft)+'</p>')+
+  coachBubble('owl','<p><strong>'+esc(c.result.text)+'</strong></p><details><summary>Ver la referencia</summary>'+quote+'</details>')+
+  '<div class="row"><button id="coachPrimary" class="primary" type="button" onclick="advanceGuidedCoach()">'+(last?'Terminar el repaso':'Siguiente fragmento')+'</button>'+
+  '<button type="button" onclick="startCoachReply()">Probar otra vez</button></div>';
+}
+function startCoachReply(){
+ if(!guidedCoach)return;
+ guidedCoach.phase='reply';guidedCoach.show=false;guidedCoach.draft='';
+ paintGuidedCoach();
+ // Keep the keyboard closed until the user chooses typing or dictation.
+ $('coachPrimary')?.focus({preventScroll:true});
+}
+function submitGuidedCoach(event){
+ event.preventDefault();
+ const c=guidedCoach, box=$('coachReply'),status=$('coachSpeechStatus');if(!c||!box||coachSpeech)return;
+ const words=box.value.trim();
+ if(!words){status.textContent='Dicta o escribe el fragmento antes de comprobarlo.';box.focus();return}
+ c.draft=words;c.result=coachCheck(words,c.cards[c.index]);c.phase='result';
+ paintGuidedCoach();
+ $('coachPrimary')?.focus({preventScroll:true});
+}
+function advanceGuidedCoach(){
+ const c=guidedCoach;if(!c)return;
+ clearCoachSpeech();
+ if(c.index+1>=c.cards.length)c.phase='done';
+ else{c.index++;c.phase='look';c.draft='';c.result=null}
+ paintGuidedCoach();
+ ($('coachPrimary')||$('coachContent').querySelector('button'))?.focus({preventScroll:true});
+}
+function coachEditOriginal(){
+ closeGuidedCoach();
+ if(!$('practiceCard')?.hasAttribute('data-guide-details'))toggleGuidedVoiceDetails();
+ $('transcript')?.focus();
+}
+function closeGuidedCoach(){
+ clearCoachSpeech();
+ $('guideCoachDialog')?.close();
+ guidedCoach=null;
+}
+function clearCoachSpeech(){
+ const s=coachSpeech;coachSpeech=null;
+ try{s?.rec.abort()}catch{}
+}
+function dictateCoachReply(){
+ const field=$('coachReply'), status=$('coachSpeechStatus');
+ if(!field||!status||guidedCoach?.phase!=='reply'||voiceSession||!VoiceRecognition)return;
+ if(coachSpeech){try{coachSpeech.rec.stop()}catch{}return}
+ let rec;try{rec=new VoiceRecognition()}catch{status.textContent='Aquí no puedo iniciar el dictado. Puedes escribir la respuesta.';return}
+ const s={rec,base:field.value.trim(),heard:'',failed:false};
+ coachSpeech=s;rec.lang='es-ES';rec.continuous=false;rec.interimResults=false;rec.maxAlternatives=1;
+ const control=$('coachDictate'), check=$('coachPrimary');
+ const finish=()=>{
+  if(coachSpeech!==s)return;coachSpeech=null;
+  control.textContent='Dictar respuesta';check.disabled=false;field.readOnly=false;
+  if(!s.failed)status.textContent=s.heard?'Texto listo para comprobar.':'No se oyó una respuesta. Puedes dictarla de nuevo o escribirla.';
+ };
+ rec.onresult=e=>{
+  if(coachSpeech!==s)return;
+  s.heard=Array.from(e.results||[]).filter(x=>x.isFinal).map(x=>x[0]?.transcript||'').join(' ').trim();
+  field.value=[s.base,s.heard].filter(Boolean).join(' ').slice(0,4000);
+  guidedCoach.draft=field.value;
+ };
+ rec.onerror=()=>{if(coachSpeech!==s)return;s.failed=true;status.textContent='No he podido usar el dictado. Puedes escribir la respuesta.';finish()};
+ rec.onend=finish;
+ try{check.disabled=true;field.readOnly=true;control.textContent='Detener dictado';status.textContent='Escuchando…';rec.start()}
+ catch{s.failed=true;status.textContent='No he podido iniciar el dictado. Puedes escribir la respuesta.';finish()}
+}
+
 function guidedNext(pending=false,skipIntro=false){
  const g=guidedState();
  if(!guidedActive||voiceSession||!(g?.step==='attempt'||(skipIntro&&g?.step==='reading'&&guidedChildren(sectionList($('ct').value),currentSection()?.id).length)))return;
@@ -2996,7 +3167,7 @@ function guidedNext(pending=false,skipIntro=false){
  if(saveGuided(planned))guidedPresent(true);
 }
 function studyOwl(){
- const src=`<svg class="owl-figure" viewBox="0 0 90 76" aria-hidden="true" focusable="false" stroke="var(--owl-ink)" stroke-width="2.16.1" stroke-linecap="round" stroke-linejoin="round">
+ const src=`<svg class="owl-figure" viewBox="0 0 90 76" aria-hidden="true" focusable="false" stroke="var(--owl-ink)" stroke-width="2.17" stroke-linecap="round" stroke-linejoin="round">
  <path fill="var(--owl-feather)" d="M25 25 21 9l15 8c5-2 12-2 18 0l15-8-4 16c7 7 11 15 11 24 0 15-12 22-31 22S14 64 14 49c0-9 4-17 11-24Z"/>
  <path fill="var(--owl-chest)" stroke="none" d="M20 38c0-12 14-18 25-8 12-10 25-4 25 8 0 9-7 12-12 16-6 5-18 5-24 0-5-4-14-7-14-16Z"/>
  <path fill="none" d="M19 48c7 1 11 5 12 11m40-11c-7 1-11 5-12 11"/>
@@ -3071,7 +3242,7 @@ function paintGuidedPanel(){
   <small>Comparación orientativa, no palabra por palabra. Puede pasar por alto paráfrasis y no comprueba el contenido jurídico.</small>${referenceContextDetails('guided')}`:'';
  const nextLabel=next?'Ir a: '+next.label:'Terminar sesión';
  foot.innerHTML=`<div id="guidedResult" class="guide-status" aria-live="polite">${result}</div>
-  ${captured?`<div class="row"><button id="guideAdvance" type="button" class="${r?'primary':''}" onclick="guidedNext(${r?.passed?'false':'true'})" ${voiceSession?'disabled':''}>${esc(nextLabel)}</button>${!r?'<button type="button" class="primary" onclick="evaluateGuided()">Comparar con mi lectura</button>':''}</div>`:''}
+  ${captured?`<div class="row">${r&&!r.passed?'<button class="primary" type="button" onclick="openGuidedCoach()">Repasar con la lechuza</button>':''}<button id="guideAdvance" type="button" class="${r?.passed?'primary':''}" onclick="guidedNext(${r?.passed?'false':'true'})" ${voiceSession?'disabled':''}>${esc(nextLabel)}</button>${!r?'<button type="button" class="primary" onclick="evaluateGuided()">Comparar con mi lectura</button>':''}</div>`:''}
   <details class="guide-secondary"><summary>${r?'Ver comparación y opciones':'Más opciones'}</summary>${details}
   <div class="row"><button type="button" onclick="guidedRepeatAgain()">Volver a repetir sin mirar</button>${!captured?`<button type="button" onclick="guidedNext(true)">Dejar pendiente · ${esc(nextLabel)}</button>`:''}
   ${!captured&&VoiceRecognition&&navigator.mediaDevices?.getUserMedia&&globalThis.MediaRecorder?'<button type="button" onclick="startVoice(false)">Solo audio</button>':''}</div></details>`;
