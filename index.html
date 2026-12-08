@@ -519,7 +519,325 @@ html[data-theme=eink] .owl-clock{background:white;color:#111}
 html:not([data-theme=eink]) .owl-perch .owl-figure{animation:owl-arrives .28s ease-out both}
 @keyframes owl-arrives{from{transform:translateY(3px) rotate(-4deg);opacity:.8}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.owl-perch .owl-figure{animation:none!important}}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.15</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.16</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+/* Oral LAJ | Private, on-device study report. No dependencies or network. */
+(function (root, factory) {
+  'use strict';
+  const moduleApi = factory();
+  if (typeof module === 'object' && module.exports) module.exports = moduleApi;
+  else root.OralInsights = moduleApi.createInsights(() => root.localStorage);
+})(typeof window !== 'undefined' ? window : globalThis, function () {
+  'use strict';
+
+  const STORAGE = 'oral-laj-insights-v1';
+  const MIN = 60000, DAY = 86400000, GAP = 30 * MIN, KEEP = 450, BUDGET = 425000;
+  const madrid = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Madrid', year:'numeric', month:'2-digit', day:'2-digit'});
+  const dates = new Intl.DateTimeFormat('es-ES', {timeZone:'UTC', day:'numeric', month:'short', year:'numeric'});
+  const months = new Intl.DateTimeFormat('es-ES', {timeZone:'UTC', month:'long', year:'numeric'});
+  const weeks = new Intl.DateTimeFormat('es-ES', {timeZone:'UTC', weekday:'long'});
+  const get = (o,k) => Object.hasOwn(o || {}, k) ? o[k] : undefined;
+  const utc = d => Date.parse(d + 'T12:00:00Z');
+  const iso = t => new Date(t).toISOString().slice(0,10);
+  const add = (d,n) => iso(utc(d)+n*DAY);
+  const count = v => Number.isSafeInteger(v) && v >= 0 ? v : 0;
+  const timestamp = t => typeof t === 'number' && t >= 946684800000 && t < 7258118400000;
+  const object = v => v && typeof v === 'object' && !Array.isArray(v);
+  const goodDay = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && timestamp(utc(d)) && iso(utc(d)) === d;
+  const idOk = v => typeof v === 'string' && v.length <= 125 && /^(?!constructor$|prototype$|__proto__$)[a-zA-Z0-9][a-zA-Z0-9_.:-]*$/.test(v);
+
+  function day(t) {
+    const p = Object.fromEntries(madrid.formatToParts(t).map(x => [x.type,x.value]));
+    return p.year+'-'+p.month+'-'+p.day;
+  }
+  function period(which, t) {
+    const today = day(t);
+    const previous = which === 'prevWeek' || which === 'prevMonth';
+    const monthly = which === 'month' || which === 'prevMonth';
+    if (!monthly) {
+      const current = add(today, -((new Date(utc(today)).getUTCDay()+3)%7));
+      const from = add(current, previous ? -7 : 0);
+      return {from, to:add(from,6), through:previous ? add(from,6) : today,today,monthly};
+    }
+    const current = new Date(utc(today));
+    const first = offset => new Date(Date.UTC(current.getUTCFullYear(),current.getUTCMonth()+offset,1));
+    const from = iso(first(previous ? -1 : 0)), to = add(iso(first(previous ? 0 : 1)),-1);
+    return {from,to,through:previous ? to : today,today,monthly};
+  }
+
+  // Split a contiguous active segment at Madrid midnight, including DST changes.
+  function slices(ms,end) {
+    const start = end - ms;
+    let at = start;
+    const out = [];
+    while (at < end) {
+      const key = day(at);
+      if (key === day(end-1)) { out.push([key,end-at]); break; }
+      let lo = at+1, hi = end;
+      while (lo < hi) {
+        const mid = Math.floor((lo+hi)/2);
+        if (day(mid) === key) lo = mid+1; else hi = mid;
+      }
+      out.push([key,lo-at]); at=lo;
+    }
+    return out;
+  }
+
+  function createInsights(storageSource) {
+    let model, periodChoice = 'week', retained = true;
+    function store(){return typeof storageSource === 'function' ? storageSource() : storageSource;}
+    function state() {
+      if (model) return model;
+      try {
+        const raw = store()?.getItem(STORAGE);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed?.v===1 && object(parsed.days)) {
+          const names=['ms','reps','interruptions','checks','notDetected'], reduced={};
+          for(const d of Object.keys(parsed.days).filter(goodDay).sort().slice(-KEEP)){
+            const b=parsed.days[d];
+            if(!object(b))continue;
+            const topics={};
+            for(const [id,n] of Object.entries(object(b.topics)?b.topics:{}).slice(-180)){
+              if(!idOk(id)||!object(n))continue;
+              const parts={};
+              for(const [pid,p] of Object.entries(object(n.parts)?n.parts:{}).slice(-130)){
+                if(!idOk(pid)||!object(p))continue;
+                parts[pid]={label:typeof p.label==='string'?p.label.slice(0,180):'',reps:count(p.reps),ms:count(p.ms),checks:count(p.checks),notDetected:count(p.notDetected)};
+              }
+              topics[id]={parts,...Object.fromEntries(names.map(k=>[k,count(n[k])]))};
+            }
+            reduced[d]={uses:count(b.uses),topics};
+          }
+          model={v:1,days:reduced,last:timestamp(parsed.last)?parsed.last:0,trackedSince:goodDay(parsed.trackedSince)?parsed.trackedSince:'',trimmed:parsed.trimmed===true};
+          return model;
+        }
+      } catch (_) {retained = false;}
+      model = {v:1,days:{},last:0,trackedSince:''};
+      return model;
+    }
+    function write() {
+      const s = state();
+      const newest = Object.keys(s.days).sort().at(-1);
+      if (newest) {
+        const from = add(newest,-KEEP+1);
+        for (const k of Object.keys(s.days)) if (k < from) delete s.days[k];
+      }
+      try {
+        const storage = store();
+        if (!storage) {retained=false; return;}
+        let json=JSON.stringify(s);
+        if(json.length>BUDGET){
+          s.trimmed=true;
+          const days=Object.keys(s.days).sort();
+          let estimated=json.length;
+          while(days.length>1&&estimated>BUDGET-100){
+            const d=days.shift();estimated-=JSON.stringify(s.days[d]).length+15;delete s.days[d];
+          }
+          if(days.length&&estimated>BUDGET-100){
+            for(const row of Object.values(s.days[days[0]].topics)){
+              if(estimated<=BUDGET-100)break;
+              estimated-=JSON.stringify(row.parts).length-2;
+              row.parts={};
+            }
+          }
+          json=JSON.stringify(s);
+        }
+        storage.setItem(STORAGE,json);retained=true;
+      } catch (_) { retained=false; }
+    }
+    function bucket(d) {
+      const s = state();
+      if (!s.trackedSince || d < s.trackedSince) s.trackedSince=d;
+      return get(s.days,d) || (s.days[d]={uses:0,topics:{}});
+    }
+    function rowAt(d,id) {
+      const rows = bucket(d).topics;
+      return get(rows,id) || (rows[id]={ms:0,reps:0,interruptions:0,checks:0,notDetected:0,parts:{}});
+    }
+    function partAt(row,id,label) {
+      const part = get(row.parts,id) || (row.parts[id]={label:'',reps:0,ms:0,checks:0,notDetected:0});
+      if (typeof label==='string' && label.trim()) part.label=label.trim().slice(0,180);
+      return part;
+    }
+    function use(at) {
+      if (!timestamp(at)) return false;
+      const s=state(), last=s.last;
+      if (timestamp(last) && at < last) {
+        // Ignore small out-of-order events; recover after a genuine system-clock correction.
+        if (last-at < DAY) return false;
+      }
+      const fresh = !timestamp(last) || at-last >= GAP || last-at >= DAY;
+      if (fresh) bucket(day(at)).uses++;
+      if (fresh || at-last >= MIN) {
+        s.last=at;
+        return true;
+      }
+      return false;
+    }
+    function noteUse(at=Date.now()) { if (use(at)) write(); }
+    function credit(topic,activeMs,endedAt=Date.now()) {
+      if (!idOk(topic) || !timestamp(endedAt) || !Number.isFinite(activeMs) || activeMs < 1) return;
+      const ms=Math.min(Math.round(activeMs),2*DAY);
+      for (const [d,length] of slices(ms,Math.round(endedAt))) rowAt(d,topic).ms+=length;
+      // The segment itself is activity: a long actively studied stretch is not a new use.
+      use(endedAt-ms); 
+      const s=state();
+      if (!timestamp(s.last) || endedAt>s.last) s.last=endedAt;
+      write();
+    }
+    function repetition(topic,part,label,elapsedMs,at=Date.now()) {
+      if (!idOk(topic) || !idOk(part) || !timestamp(at)) return;
+      const row=rowAt(day(at),topic), drill=partAt(row,part,label);
+      row.reps++; drill.reps++;
+      drill.ms+=Number.isFinite(elapsedMs) ? Math.min(2*DAY,Math.max(0,Math.round(elapsedMs))) : 0;
+      use(at);write();
+    }
+    function interruption(topic,at=Date.now()) {
+      if (!idOk(topic) || !timestamp(at)) return;
+      rowAt(day(at),topic).interruptions++;use(at);write();
+    }
+    function attempt(topic,part,label,detected,at=Date.now()) {
+      if (!idOk(topic) || !idOk(part) || !timestamp(at) || typeof detected!=='boolean') return;
+      const row=rowAt(day(at),topic), drill=partAt(row,part,label);
+      row.checks++;drill.checks++;
+      if (!detected) { row.notDetected++;drill.notDetected++; }
+      use(at);write();
+    }
+    function report(which='week', t=Date.now()) {
+      const window=period(which,t), s=state(), days=[], rows=new Map();
+      let uses=0, ms=0, reps=0, interruptions=0;
+      for(let d=window.from;d<=window.to;d=add(d,1)){
+        const observed=get(s.days,d);
+        const summary={day:d,ms:0,reps:0,uses:count(observed?.uses),interruptions:0};
+        for(const [id,b] of Object.entries(observed?.topics || {})){
+          const row=rows.get(id)||{id,ms:0,reps:0,interruptions:0,checks:0,notDetected:0,parts:new Map()};
+          for (const k of ['ms','reps','interruptions','checks','notDetected']) row[k]+=count(b?.[k]);
+          for (const k of ['ms','reps','interruptions']) summary[k]+=count(b?.[k]);
+          for (const [id,p] of Object.entries(b?.parts||{})){
+            const node=row.parts.get(id)||{id,label:'',reps:0,ms:0,checks:0,notDetected:0};
+            for (const k of ['ms','reps','checks','notDetected']) node[k]+=count(p?.[k]);
+            if (typeof p?.label==='string'&&p.label) node.label=p.label;
+            row.parts.set(id,node);
+          }
+          rows.set(id,row);
+        }
+        uses+=summary.uses;ms+=summary.ms;reps+=summary.reps;interruptions+=summary.interruptions;days.push(summary);
+      }
+      const topics=[...rows.values()].map(r=>{
+        const parts=[...r.parts.values()], practiced=parts.filter(p=>p.reps>0);
+        const repsPerPart=practiced.length>=2?practiced.reduce((n,p)=>n+p.reps,0)/practiced.length:null;
+        return {...r,parts,repsPerPart,practiced:practiced.length};
+      });
+      const tricky=topics.flatMap(r=>r.parts.filter(p=>p.reps>=3||p.notDetected>=2).map(p=>({...p,topic:r.id})))
+        .sort((a,b)=>b.reps-a.reps||b.notDetected-a.notDetected||b.ms-a.ms);
+      return {window,days,topics,uses,ms,reps,interruptions,tricky,retained,trackedSince:s.trackedSince,trimmed:s.trimmed};
+    }
+    function render(el,{topics=[],now}={}) {
+      if (!el?.ownerDocument) return;
+      inject(el.ownerDocument);
+      const monthOptions=[['week','Esta semana'],['prevWeek','Semana anterior'],['month','Este mes'],['prevMonth','Mes anterior']];
+      const show=(choice,keepFocus=false)=>{
+        periodChoice=choice;
+        const r=report(choice,now??Date.now());
+        const dict=new Map(topics.map(x=>[x.id,x]));
+        const label=id=>{const t=dict.get(id);return t?'Tema '+t.n+' · '+t.m:'Tema '+id};
+        el.innerHTML=markup(r,label,monthOptions,choice);
+        const periodSelect=el.querySelector('[data-insight-period]');
+        periodSelect.addEventListener('change',()=>show(periodSelect.value,true));
+        if (keepFocus) periodSelect.focus();
+      };
+      show(periodChoice);
+    }
+    return {noteUse,credit,repetition,interruption,attempt,report,render};
+  }
+
+  const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const duration = ms => {
+    if (!ms) return '0 min';
+    if (ms < MIN) return '<1 min';
+    const n=Math.floor(ms/MIN), h=Math.floor(n/60), m=n%60;
+    return h ? h+' h'+(m?' '+m+' min':'') : m+' min';
+  };
+  const quantity=(n,one,many)=>n+' '+(n===1?one:many);
+  const list=(items,render)=>'<ul>'+items.map(x=>'<li>'+render(x)+'</li>').join('')+'</ul>';
+  function markup(r,label,opts,choice) {
+    const {window:w}=r;
+    const current=choice==='week'||choice==='month';
+    const dateSpan=w.monthly ? months.format(utc(w.from)) : dates.formatRange ? dates.formatRange(new Date(utc(w.from)),new Date(utc(w.to))) : dates.format(utc(w.from))+' a '+dates.format(utc(w.to));
+    const chartMax=Math.max(1,...r.days.map(d=>d.ms));
+    const exitMax=Math.max(1,...r.days.map(d=>d.interruptions));
+    const hasData=r.uses||r.ms||r.reps||r.interruptions||r.topics.some(x=>x.checks);
+    const datesToShow=r.days.filter(d=>d.day<=w.through);
+    const topRepeats=r.topics.filter(x=>x.reps).sort((a,b)=>b.reps-a.reps||b.ms-a.ms).slice(0,3);
+    const effort=r.topics.filter(x=>x.repsPerPart!==null).sort((a,b)=>b.repsPerPart-a.repsPerPart||b.practiced-a.practiced).slice(0,3);
+    const topExits=r.topics.filter(x=>x.interruptions).sort((a,b)=>b.interruptions-a.interruptions||b.ms-a.ms).slice(0,3);
+    const topicRows=r.topics.slice().sort((a,b)=>b.ms-a.ms||b.reps-a.reps);
+    const selectedDay = d => weeks.format(utc(d)) + ' ' + Number(d.slice(8));
+    const point=(d,i)=> {
+      const future=d.day>w.through, height=d.ms?Math.min(100,Math.max(3,100*d.ms/chartMax)):0;
+      const exits=d.interruptions?Math.min(100,Math.max(4,100*d.interruptions/exitMax)):0;
+      const tick=w.monthly?(i%5===0?Number(d.day.slice(8)):''):weeks.format(utc(d.day)).slice(0,2);
+      return '<div class="oi-col" data-future="'+future+'"><div class="oi-track"><i style="height:'+height.toFixed(2)+'%"></i></div>'+(r.interruptions?'<div class="oi-track oi-exits"><i style="height:'+exits.toFixed(2)+'%"></i></div>':'')+'<b>'+esc(tick)+'</b></div>';
+    };
+    return `<section class="oi" aria-label="Radiografía de estudio">
+      <div class="oi-head"><div><h2>Radiografía de estudio</h2><p>${esc(dateSpan)}${current?' · En curso':''}</p></div>
+        <label>Período<select data-insight-period>${opts.map(([id,text])=>`<option value="${id}"${choice===id?' selected':''}>${text}</option>`).join('')}</select></label></div>
+      <p class="oi-note">Datos de este dispositivo. Las semanas van de jueves a miércoles. Lo que estudias fuera del modo guiado no aparece como tiempo de estudio.</p>
+      ${!r.retained?'<p role="status">No se puede guardar el registro en este navegador; los datos nuevos podrían perderse al cerrar.</p>':''}
+      ${!hasData?`<p class="oi-empty"><b>${current?'Todavía no hay actividad registrada.':'No hay datos de este período.'}</b><br>El registro empieza al usar esta versión de la app; no reconstruye sesiones anteriores.</p>`:`
+      <dl class="oi-metrics"><div><dt>Estudio guiado</dt><dd>${esc(duration(r.ms))}</dd></div><div><dt>Vueltas marcadas</dt><dd>${r.reps}</dd></div><div><dt>Entradas a la app</dt><dd>${r.uses}</dd></div><div><dt>Salidas a mitad</dt><dd>${r.interruptions}</dd></div></dl>
+      <div class="oi-panel">
+        <h3>Tu actividad día a día</h3>
+        <p class="oi-note">Barras sólidas: tiempo de estudio. ${r.interruptions?'Barras huecas: salidas a mitad.':''}</p>
+        <div class="oi-chart" style="--oi-days:${r.days.length}" aria-hidden="true">${r.days.map(point).join('')}</div>
+        <p class="oi-note">Sin barra solo significa «sin tiempo guiado registrado». ${current?'Hoy todavía está en curso.':''}</p>
+        <details><summary>Ver cifras por día</summary>${list(datesToShow,d=>`<b>${esc(selectedDay(d.day))}</b>${current&&d.day===w.today?' (hoy)':''}: ${esc(duration(d.ms))} · ${quantity(d.reps,'vuelta','vueltas')} · ${quantity(d.uses,'entrada','entradas')} · ${quantity(d.interruptions,'salida','salidas')}`)}</details>
+      </div>
+      <div class="oi-ranks">
+        <div class="oi-panel"><h3>Temas con más vueltas</h3>
+          ${topRepeats.length?`<ol>${topRepeats.map(t=>`<li><b>${esc(label(t.id))}</b><small>${quantity(t.reps,'vuelta','vueltas')} · ${esc(duration(t.ms))}</small></li>`).join('')}</ol>`:'<p>Aún no has marcado vueltas en este período.</p>'}
+          <p class="oi-note">Más vueltas también puede significar que trabajaste más partes del tema.</p>
+          ${effort.length?`<details><summary>Comparar esfuerzo por apartado</summary><ol>${effort.map(t=>`<li><b>${esc(label(t.id))}</b><small>${t.repsPerPart.toLocaleString('es-ES',{maximumFractionDigits:1})} vueltas por apartado de media · ${t.practiced} apartados con vueltas</small></li>`).join('')}</ol><small>Solo temas con vueltas marcadas en dos o más apartados.</small></details>`:''}
+        </div>
+        <div class="oi-panel"><h3>Temas que más dejaste a mitad</h3>
+          ${topExits.length?`<ol>${topExits.map(t=>`<li><b>${esc(label(t.id))}</b><small>${quantity(t.interruptions,'salida','salidas')}</small></li>`).join('')}</ol>`:'<p>No hay salidas anotadas.</p>'}
+          <p class="oi-note">Cuenta solo cuando sales del guiado dejando la sesión a medias. Bloquear la pantalla o cambiar de app no cuenta.</p>
+        </div>
+      </div>
+      <div class="oi-panel"><h3>Apartados para revisar</h3>
+        ${r.tricky.length?list(r.tricky.slice(0,5),p=>`<b>${esc(p.label||'Apartado')}</b><small>${esc(label(p.topic))} · ${quantity(p.reps,'vuelta','vueltas')}${p.notDetected?' · '+quantity(p.notDetected,'comparación parcial o no detectada','comparaciones parciales o no detectadas'):''}</small>`):'<p>Sin indicios suficientes todavía.</p>'}
+        <p class="oi-note">Aparecen desde 3 vueltas marcadas o 2 comparaciones sin cobertura suficiente. Es una pista de práctica, no una nota.</p>
+      </div>
+      ${topicRows.length?`<div class="oi-panel"><details><summary>Ver todo por tema y epígrafe</summary><div class="oi-topics">${topicRows.map(t=>`<details><summary><b>${esc(label(t.id))}</b><small>${esc(duration(t.ms))} · ${quantity(t.reps,'vuelta','vueltas')} · ${quantity(t.interruptions,'salida','salidas')}</small></summary>${t.parts.length?list(t.parts.sort((a,b)=>b.reps-a.reps||b.ms-a.ms),p=>`<b>${esc(p.label||'Apartado')}</b><small>${quantity(p.reps,'vuelta','vueltas')}${p.ms?' · '+esc(duration(p.ms))+' en vueltas marcadas':''}</small>`):'<p>No hay vueltas marcadas.</p>'}</details>`).join('')}</div></details></div>`:''}
+      `}
+      <p class="oi-note">Una entrada nueva cuenta tras al menos 30 minutos de inactividad. Recargar no cuenta como otra entrada.</p>
+      ${r.trimmed?'<p class="oi-note">Para limitar el espacio usado, se ha recortado parte del historial más antiguo o del detalle por apartado.</p>':''}
+    </section>`;
+  }
+  function inject(doc) {
+    if(doc.getElementById('oral-insights-css'))return;
+    const style=doc.createElement('style');style.id='oral-insights-css';
+    style.textContent=`
+      .oi{--oi-edge:var(--dark-line,#b7c8d1);--oi-accent:#315b7c;--oi-text:var(--dark-text,#182d43);--oi-panel:var(--dark-panel,#fff);color:var(--oi-text);display:grid;gap:.7rem;overflow-wrap:anywhere}
+      html[data-theme=dark] .oi{--oi-accent:#a8d1ff}
+      html[data-theme=eink] .oi{--oi-edge:#111;--oi-accent:#111;--oi-text:#111;--oi-panel:white}
+      .oi h2,.oi h3,.oi p{margin:0}.oi-head,.oi-ranks{display:grid;gap:.55rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
+      .oi-head label{font-size:.84rem;margin:0}.oi-head select{display:block;width:100%;margin-top:.25rem;min-height:44px}
+      .oi-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin:0}.oi-metrics div,.oi-panel,.oi-empty{border:1px solid var(--oi-edge);border-radius:.6rem;padding:.65rem;background:var(--oi-panel)}
+      .oi-metrics dt,.oi-note{font-size:.82rem;line-height:1.45;color:inherit}.oi-metrics dd{margin:.16rem 0 0;font-weight:800;font-variant-numeric:tabular-nums}
+      .oi-panel>p,.oi-panel>details,.oi-topics{margin-top:.45rem}.oi-panel h3{font-size:1.04rem}.oi li{margin-block:.35rem}
+      .oi :is(ul,ol){padding-inline-start:1.3rem}.oi small{display:block;color:inherit;margin:0}.oi summary{cursor:pointer;min-height:44px;padding:.55rem .1rem;line-height:1.3}
+      .oi-chart{display:grid;grid-template-columns:repeat(var(--oi-days),minmax(0,1fr));gap:2px;margin:.52rem 0}
+      .oi-col{min-width:0;text-align:center}.oi-col b{font-size:.69rem;color:inherit;font-weight:600}.oi-track{height:5.5rem;border-bottom:1px solid var(--oi-edge);display:flex;align-items:end;justify-content:center}
+      .oi-track i{display:block;background:var(--oi-accent);width:80%;max-width:1.65rem;min-width:1px}.oi-col[data-future=true] .oi-track{border-bottom-style:dotted}
+      .oi-track.oi-exits{height:2.1rem;border-bottom:1px dotted var(--oi-edge)}.oi-exits i{background:transparent;outline:1.5px solid var(--oi-accent);outline-offset:-1px}
+      .oi-topics>details{border-top:1px solid var(--oi-edge)}.oi-panel details>ul{margin-top:0}
+    `;
+    doc.head.append(style);
+  }
+  return {createInsights, day, period, slices, STORAGE};
+});
+
+</script><script>
 const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db));syncSchedule();return true}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.');return false}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return iso(new Date())}
 function offset(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
@@ -1027,7 +1345,7 @@ function oralAppearance(){
  [['dark','Oscuro'],['light','Claro'],['eink','Tinta electrónica (BOOX)']].map(([m,l])=>'<button id="theme-'+m+'" aria-pressed="'+String(t===m)+'" onclick="setOralTheme(this.id.slice(6))">'+l+'</button>').join('')+
  '</div><small>El modo BOOX usa letra grande, blanco y negro y menos movimiento. Se guarda solo en este dispositivo.</small></section>';
 }
-function render(){if(page!=='Cantes')document.body?.classList?.remove('guided-immersive','mental-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); $('nav').innerHTML=['Inicio','Temario','Planning','Objetivos','Cantes','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${localPackSettings()}${paceConfig()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}}let ocrDb;
+function render(){if(page!=='Cantes'&&guideClock)guideClockPause();if(page!=='Cantes')document.body?.classList?.remove('guided-immersive','mental-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); $('nav').innerHTML=['Inicio','Temario','Planning','Objetivos','Cantes','Radiografía','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${localPackSettings()}${paceConfig()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}if(page==='Radiografía'){v.innerHTML='<div id="oralInsights"></div>';window.OralInsights.render($('oralInsights'),{topics})}}let ocrDb;
 function openOcrDb(){
  if(ocrDb)return ocrDb;
  if(!('indexedDB' in window))return Promise.reject(Error('Almacenamiento no disponible'));
@@ -2437,9 +2755,15 @@ function guideClockCheckpoint(){
   else guideClock=null;
  }
 }
-document.addEventListener('visibilitychange',()=>document.hidden?guideClockPause():guideClockResume());
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){guideClockPause();return}
+ window.OralInsights.noteUse();
+ guideClockResume();
+ if(page==='Radiografía'&&$('oralInsights'))window.OralInsights.render($('oralInsights'),{topics});
+});
 window.addEventListener('pagehide',guideClockPause);
 window.addEventListener('pageshow',guideClockResume);
+for(const event of ['pointerdown','keydown'])document.addEventListener(event,()=>{if(!document.hidden)window.OralInsights.noteUse();},{passive:true});
 function guideAwardFor(g){
  if(g?.step!=='done'||!g.timed||!g.ids.length)return null;
  const marks=g.ids.map(id=>g.work?.[id]);
@@ -2465,7 +2789,11 @@ function saveGuided(update,reset=false){
   db.guidedObservations[id]={...before,[part]:{reps:g.reps,grade:g.review?.grade??before?.[part]?.grade??null,total:g.ids.length,laps:g.laps||[]}};
  }
  if(save()){
-  if(running)guideClock=g.step==='done'?null:{topic:id,at:now};
+  if(running){
+   const delta=Math.max(0,now-guideClock.at);
+   if(delta>0)window.OralInsights.credit(id,delta);
+   guideClock=g.step==='done'?null:{topic:id,at:now};
+  }
   return true;
  }
  if(newBest){if(oldBest)db.guideBest[id]=oldBest;else delete db.guideBest[id];}
@@ -2507,7 +2835,9 @@ function guidedPresent(scroll=false){
 }
 function leaveGuided(){
  if(voiceSession){voiceMessage('Detén la grabación antes de cerrar la sesión.');return}
+ const stopped=guidedState(),topic=$('ct')?.value;
  guideClockPause();
+ if(guidedActive&&stopped&&stopped.step!=='done')window.OralInsights.interruption(topic);
  guidedActive=false;practiceOpen=false;practiceSection='';readingMode=false;syncPractice();
  $('guidedLaunch')?.scrollIntoView?.({block:'nearest'});$('guidedLaunch')?.focus?.({preventScroll:true});
 }
@@ -2521,7 +2851,10 @@ function guidedMark(){
  const g=guidedState();
  if(!guidedActive||g?.step!=='repeat')return;
  const seconds=Math.floor(guidedRepMs(g)/1000);
- if(saveGuided({...g,reps:g.reps+1,laps:[...(g.laps||[]),seconds],repCarry:0,repStarted:Date.now()})){paintGuidedPanel();$('guideRep')?.focus?.({preventScroll:true});}
+ if(saveGuided({...g,reps:g.reps+1,laps:[...(g.laps||[]),seconds],repCarry:0,repStarted:Date.now()})){
+  const node=currentSection();
+  if(node)window.OralInsights.repetition($('ct').value,node.id,node.label,seconds*1000);
+  paintGuidedPanel();$('guideRep')?.focus?.({preventScroll:true});}
 }
 function guidedReady(){
  const g=guidedState();if(!guidedActive||g?.step!=='repeat')return;
@@ -2557,7 +2890,7 @@ function guidedCaptureTicket(){
 function guidedCaptureDone(s){
  const g=guidedState();
  if(!guidedActive||s.guided==null||g?.step!=='attempt'||s.guided!==g.round||!(s.words||s.blob&&voiceDraft(s.key)))return;
- if(!saveGuided({...g,captured:voiceDraft(s.key)?.id||'speech',review:null}))return;
+ if(!saveGuided({...g,captured:voiceDraft(s.key)?.id||'speech',captureSignal:globalThis.crypto?.randomUUID?.()||String(Date.now()),review:null}))return;
  if($('transcript')?.value?.trim())evaluateGuided(true);
  else {paintGuidedPanel();if(!$('practiceCard').hasAttribute('data-guide-details'))toggleGuidedVoiceDetails();}
 }
@@ -2605,7 +2938,9 @@ function evaluateGuided(automatic=false){
  const passed=grade>=guidedPassGrade&&!citations.length;
  const missing=data.all.filter(p=>p.state!=='covered').slice(0,5).map(p=>p.text.slice(0,145));
  const review={version:2,grade,passed,missing,citations,matched:data.counts.covered+data.counts.partial,covered:data.counts.covered,total:data.all.length,signature:guidedSignature(words,ref)};
- if(!saveGuided({...g,review}))return;
+ const first=!g.reviewSignal||g.reviewSignal!==(g.captureSignal||g.captured);
+ if(!saveGuided({...g,review,reviewSignal:g.captureSignal||g.captured}))return;
+ if(first)window.OralInsights.attempt($('ct').value,node.id,node.label,passed);
  paintGuidedPanel();
  if(!automatic)$('guidedResult')?.scrollIntoView?.({block:'nearest'});
 }
@@ -2620,7 +2955,7 @@ function guidedNext(pending=false,skipIntro=false){
  if(saveGuided(planned))guidedPresent(true);
 }
 function studyOwl(){
- const src=`<svg class="owl-figure" viewBox="0 0 90 76" aria-hidden="true" focusable="false" stroke="var(--owl-ink)" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+ const src=`<svg class="owl-figure" viewBox="0 0 90 76" aria-hidden="true" focusable="false" stroke="var(--owl-ink)" stroke-width="2.16" stroke-linecap="round" stroke-linejoin="round">
  <path fill="var(--owl-feather)" d="M25 25 21 9l15 8c5-2 12-2 18 0l15-8-4 16c7 7 11 15 11 24 0 15-12 22-31 22S14 64 14 49c0-9 4-17 11-24Z"/>
  <path fill="var(--owl-chest)" stroke="none" d="M20 38c0-12 14-18 25-8 12-10 25-4 25 8 0 9-7 12-12 16-6 5-18 5-24 0-5-4-14-7-14-16Z"/>
  <path fill="none" d="M19 48c7 1 11 5 12 11m40-11c-7 1-11 5-12 11"/>
@@ -4034,7 +4369,7 @@ function inkReaderClosed(){inkSavePosition();inkReader=null;inkResize?.disconnec
 
 function openInkFromTemario(id){if(!inkOn())return;practiceFromTemario(id);return openInkReader('whole')}
 function mountInkReader(){if(typeof document.body?.insertAdjacentHTML==='function'&&!$('inkReader'))document.body.insertAdjacentHTML('beforeend',inkReaderMarkup())}
-render();mountInkReader();initOralSync();
+window.OralInsights.noteUse();render();mountInkReader();initOralSync();
 if('serviceWorker'in navigator){
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
   let last=0;
