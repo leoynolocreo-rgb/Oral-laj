@@ -503,6 +503,13 @@ html[data-theme=dark] #schemaTouchBar{--touch-surface:#181c22}
 #guideOutlineDialog[data-touch-drag] #schemaTouchBar{visibility:hidden;pointer-events:none}
 #schemaTouchBar .row{gap:.3rem;flex-wrap:wrap}
 #schemaTouchBar button{min-height:44px;margin:0}
+#schemaHistoryTools:not([hidden]){position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;gap:.35rem;padding:.24rem 0;background:#fff;color:inherit}
+html[data-theme=dark] #schemaHistoryTools:not([hidden]){background:#181c22}
+#schemaHistoryTools button{margin:0;min-height:44px;padding:.3rem .55rem;font-size:.81rem}
+#schemaHistoryTools button:disabled{opacity:.55}
+#guideOutlineDialog[data-hub-schema][data-touch-menu] #guideOutlineRows{padding-bottom:var(--outline-touch-space,11rem)}
+#guideOutlineDialog[data-hub-schema] [data-touch-card]{scroll-margin-top:64px;scroll-margin-bottom:var(--outline-touch-space,0px)}
+#schemaTouchBar [data-touch-kind][aria-pressed=true]{border:2px solid currentColor;font-weight:780}
 #schemaDropChoices:not([hidden]){display:flex;flex-wrap:wrap;gap:.3rem}
 #schemaTouchHelp{margin-bottom:.35rem}
 #schemaTouchBar button[aria-pressed=true]{border:2px solid currentColor;font-weight:780}
@@ -701,7 +708,7 @@ html[data-theme=eink] .doc-editor :is(button,textarea,.doc-edit-source){backgrou
 #subnav button{font-size:clamp(.73rem,3.1vw,.86rem)}
 #subnav button:not(.active){border-style:dashed}
 #subnav[hidden],body.guided-immersive :is(#nav,#subnav),body.mental-immersive :is(#nav,#subnav){display:none!important}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.31</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.32</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -1020,7 +1027,7 @@ html[data-theme=eink] .doc-editor :is(button,textarea,.doc-edit-source){backgrou
 });
 
 </script><script>
-const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db));syncSchedule();return true}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.');return false}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){let trail;try{trail=globalThis.captureOralOutlineSave?.();localStorage.setItem(key,JSON.stringify(db));}catch(e){trail?.rollback();alert('No se pudo guardar. Exporta una copia de seguridad.');return false}trail?.commit();syncSchedule();return true}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return iso(new Date())}
 function offset(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
 function nice(s){return new Date(s+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})}
@@ -2063,8 +2070,9 @@ function outlineDialogs(){return `
     </div>
     <p id="guideOutlineStatus" role="status" hidden></p>
    </div>
+   <div id="schemaHistoryTools" role="group" aria-label="Historial del esquema" hidden><button type="button" id="schemaUndo" onclick="moveOutlineHistory('undo')" disabled>↶ Deshacer</button><button type="button" id="schemaRedo" onclick="moveOutlineHistory('redo')" disabled>↷ Rehacer</button></div>
    <div id="schemaWalk" hidden></div><div id="guideOutlineRows"></div>
-   <p id="schemaTouchNotice" role="status" hidden></p><button id="schemaTouchUndo" type="button" onclick="undoTouchPlacement()" hidden>Deshacer movimiento</button>
+   <p id="schemaTouchNotice" role="status" hidden></p>
    ${touchFastMarkup()}
    <div id="schemaResetOptions" hidden><p id="topicResetNotice" role="status" hidden></p>
     <details><summary>Opciones del tema</summary><div class="row"><button id="schemaResetOpen" type="button" onclick="openTopicReset()">Reiniciar tema</button><button id="schemaResetUndo" type="button" onclick="undoTopicReset()" hidden>Deshacer reinicio</button></div></details>
@@ -4628,7 +4636,7 @@ function undoTopicReset(){
 const touchTypes={title:'Título',epigraph:'Epígrafe',subhead:'Subepígrafe',part:'Apartado',normal:'Desarrollo'};
 function touchNodeKind(n,all){return n?.touchKind||(n?.parent?(outlineDepth(all,n.id)>=2?'part':'subhead'):'epigraph')}
 const touchClosed=new Set();
-let touchPlan=null,touchGesture=null,touchClickUntil=0,touchSuppressed=null,touchUndo=null;
+let touchPlan=null,touchGesture=null,touchClickUntil=0,touchSuppressed=null;
 function touchLayout(topic){return db.outlineTouch?.[topic]||{}}
 function touchSourceId(owner,info){return owner+'|'+info.key}
 function pickedOutlinePart(topic,el){
@@ -4699,12 +4707,12 @@ function beginSchemaTouch(el){
  if(!touchTopicReady()||!el||touchPlan?.pending)return false;
  const src=pickedOutlinePart(schemaTopic(),el);if(!src)return false;
  if(touchPlan)finishSchemaTouch();
- touchPlan={topic:schemaTopic(),src,kind:src.kind,el,pending:null};
+ touchPlan={topic:schemaTopic(),src,kind:src.kind,el,pending:null,intent:null};
  el.setAttribute('data-touch-picked','');paintTouchBar();
  return true;
 }
 function touchKindsAt(dest,plan=touchPlan){
- if(!plan?.src.row)return [];
+ if(!plan?.src.row&&!plan?.intent)return [];
  if(dest.root)return ['title','epigraph'];
  const all=sectionList(plan.topic),parent=all.find(n=>n.id===dest.parent);
  if(!parent)return [];
@@ -4715,20 +4723,25 @@ function touchKindsAt(dest,plan=touchPlan){
 function paintTouchBar(){
  const bar=$('schemaTouchBar');if(!bar)return;
  bar.hidden=!touchPlan;
- if(!touchPlan)return;
+ const dialog=$('guideOutlineDialog');dialog.toggleAttribute('data-touch-menu',!!touchPlan);
+ if(!touchPlan){dialog.style.removeProperty('--outline-touch-space');return;}
  const p=touchPlan, destination=p.pending;
  $('hubLift').hidden=!!destination||!p.src.id||!sectionList(p.topic).find(x=>x.id===p.src.id)?.parent;
  $('schemaDropRoot').hidden=!!destination||!p.src.row;
  $('schemaTouchEdit').hidden=!!destination;
- $('schemaTouchHelp').textContent=destination?(destination.root?'¿Qué tipo de encabezado es?':'En «'+destination.label+'»: ¿qué es este párrafo?'):'Arrastra el bocadillo o toca su destino.';
- const box=$('schemaDropChoices');box.hidden=!destination;
- box.innerHTML=destination?touchKindsAt(destination,p).map(k=>`<button type="button" data-touch-kind="${k}" onclick="pickTouchKind(this.dataset.touchKind)">${touchTypes[k]}</button>`).join(''):'';
+ $('schemaTouchHelp').textContent=destination?(destination.root?'¿Qué tipo de encabezado es?':'En «'+destination.label+'»: elige el tipo.'):p.intent?touchTypes[p.intent]+' seleccionado. Arrastra o toca el destino.':'Elige un tipo ahora o suelta primero el bocadillo.';
+ const types=destination?touchKindsAt(destination,p):p.src.row?['title','epigraph','subhead','part','normal']:['title','epigraph','subhead','part'];
+ const box=$('schemaDropChoices');box.hidden=!types.length;
+ box.setAttribute('aria-label',destination?'Tipo para este destino':'Tipo antes de mover');
+ box.innerHTML=types.map(k=>`<button type="button" data-touch-kind="${k}" aria-pressed="${p.intent===k}" onclick="pickTouchKind(this.dataset.touchKind)">${touchTypes[k]}</button>`).join('');
+ dialog.style.setProperty('--outline-touch-space',(bar.getBoundingClientRect().height+24)+'px');
 }
 function queueTouchPlacement(dest){
  if(!dest||!touchPlan||touchPlan.pending||!touchTopicReady())return false;
- if(!touchPlan.src.row)return applyTouchPlacement(dest);
+ if(!touchPlan.src.row&&!touchPlan.intent)return applyTouchPlacement(dest);
  const allowed=touchKindsAt(dest,touchPlan);
  if(!allowed.length)return false;
+ if(touchPlan.intent&&allowed.includes(touchPlan.intent)){touchPlan.kind=touchPlan.intent;return applyTouchPlacement(dest);}
  touchPlan.pending=dest;paintTouchBar();
  $('schemaDropChoices').querySelector('button')?.focus({preventScroll:true});
  return true;
@@ -4739,10 +4752,12 @@ function editTouchPicked(){
  if(src.row)editSchemaParagraph(src.owner,src.i,el);else openOutlineEdit('edit',src.id,true);
 }
 function pickTouchKind(kind){
- const dest=touchPlan?.pending;
- if(!dest||!touchKindsAt(dest).includes(kind))return;
- touchPlan.kind=kind;
- applyTouchPlacement(dest);
+ const p=touchPlan;if(!p||!Object.hasOwn(touchTypes,kind)||(!p.src.row&&kind==='normal'))return;
+ const dest=p.pending;
+ if(dest){if(!touchKindsAt(dest).includes(kind))return;p.kind=kind;applyTouchPlacement(dest);return;}
+ p.intent=p.intent===kind?null:kind;p.kind=p.intent||p.src.kind;
+ paintTouchBar();
+ $('schemaDropChoices')?.querySelector('[data-touch-kind="'+kind+'"]')?.focus({preventScroll:true});
 }
 function finishSchemaTouch(){
  touchPlan?.el?.removeAttribute('data-touch-picked');touchPlan=null;
@@ -4763,6 +4778,7 @@ function touchDestination(el,y,plan=touchPlan){
  if(!node)return null;
  const parent=all.find(n=>n.id===node.parent);
  if(plan.src.row){
+  if(!parent&&plan.intent==='title'&&(edge<.23||edge>.79))return {parent:null,root:true,label:'Nivel del tema',sibling:node.id,before:edge<.23};
   if((edge<.23||edge>.79)&&parent)return {parent:parent.id,label:parent.label,sibling:node.id,anchor:'n:'+node.id,before:edge<.23};
   return {parent:d.id,label:d.label};
  }
@@ -4837,21 +4853,14 @@ function applyTouchPlacement(dest){
  db.outlineTouch??={};db.outlineParents??={};db.epigrafes??={};db.outlineHidden??={};
  db.outlineTouch[topic]=next;db.outlineParents[topic]=parents;db.epigrafes[topic]=manual;db.outlineHidden[topic]=hidden;
  if(!save()){restoreTouchState(topic,old);touchStatus('No se pudo guardar. No he movido el bocadillo.');return false}
- touchUndo={topic,old,next};
  finishSchemaTouch();paintGuideOutlineEdit();
- touchStatus('Bocadillo colocado.');$('schemaTouchUndo').hidden=false;
+ touchStatus('Bocadillo colocado.');
  return true;
 }
 function restoreTouchState(topic,old){
  for(const [field,k] of [['outlineTouch','layout'],['outlineParents','parents'],['epigrafes','manual'],['outlineHidden','hidden']]){
   if(old[k]===undefined)delete db[field][topic];else db[field][topic]=old[k];
  }
-}
-function undoTouchPlacement(){
- if(!touchTopicReady()||touchUndo?.topic!==schemaTopic()||db.outlineTouch?.[schemaTopic()]!==touchUndo.next)return;
- const {topic,old}=touchUndo,present={layout:db.outlineTouch[topic],parents:db.outlineParents[topic],manual:db.epigrafes[topic],hidden:db.outlineHidden[topic]};
- restoreTouchState(topic,old);if(!save()){restoreTouchState(topic,present);return}
- touchUndo=null;paintGuideOutlineEdit();touchStatus('Se ha deshecho el último movimiento.');$('schemaTouchUndo').hidden=true;
 }
 function clearTouchTarget(){
  $('guideOutlineRows')?.querySelectorAll('[data-touch-target]').forEach(e=>e.removeAttribute('data-touch-target'));
@@ -4917,12 +4926,93 @@ document.addEventListener('click',e=>{
  if(dest){e.preventDefault();e.stopImmediatePropagation();queueTouchPlacement(dest);}
 },true);
 document.addEventListener('keydown',e=>{
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&touchTopicReady()&&!e.target?.closest?.('input,textarea,[contenteditable=true]')){
+  e.preventDefault();moveOutlineHistory(e.shiftKey?'redo':'undo');return;
+ }
  if(e.key==='Escape'&&touchPlan){e.stopImmediatePropagation();e.preventDefault();finishSchemaTouch();}
  if(e.key==='F10'&&e.shiftKey&&touchTopicReady()){const card=findTouchCard(e.target);if(card){e.preventDefault();beginSchemaTouch(card);$('schemaTouchBar').querySelector('button').focus();}}
 },true);
 
+/* Topic-local undo/redo for outline edits. Audio, cantes and planning are never in this history. */
+const outlineHistoryFields=['outlineTouch','outlineParents','epigrafes','outlineHidden','workOcrCorrections','docScanMarks','ocrParagraphChoices','autoSectionLabels','autoSectionEdits','guideOwnNotes','guideSources','texts'];
+let outlineHistoryTracker=null,applyingOutlineHistory=false;
+function outlineHistorySnap(topic){
+ return Object.fromEntries(outlineHistoryFields.map(k=>[k,db[k]?.[topic]===undefined?null:JSON.stringify(db[k][topic])]));
+}
+function outlineHistoryStacks(topic){
+ const h=db.outlineHistory?.[topic];
+ return {undo:Array.isArray(h?.undo)?h.undo:[],redo:Array.isArray(h?.redo)?h.redo:[]};
+}
+function syncOutlineHistoryTracker(){
+ const view=schemaView;
+ if(!view?.edit||!$('guideOutlineDialog')?.open){outlineHistoryTracker=null;return;}
+ if(outlineHistoryTracker?.view!==view)outlineHistoryTracker={view,topic:view.topic,shadow:outlineHistorySnap(view.topic)};
+}
+function captureOutlineSave(){
+ const t=outlineHistoryTracker;
+ if(!t||applyingOutlineHistory||guidedActive||voiceSession||t.view!==schemaView||!$('guideOutlineDialog')?.open)return null;
+ const current=outlineHistorySnap(t.topic);
+ const changes=outlineHistoryFields.flatMap(k=>t.shadow[k]===current[k]?[]:[[k,t.shadow[k],current[k]]]);
+ if(!changes.length)return null;
+ const previous=db.outlineHistory,stack=outlineHistoryStacks(t.topic);
+ const entry={at:Date.now(),changes};
+ const next={...previous,[t.topic]:{undo:[...stack.undo.slice(-29),entry],redo:[]}};
+ // Budget the undo trail independently from the user's saved material.
+ while(JSON.stringify(next).length>420000){
+  const pool=Object.entries(next).flatMap(([topic,h])=>['undo','redo'].flatMap(dir=>{
+   const rows=Array.isArray(h?.[dir])?h[dir]:[],old=dir==='undo'?rows[0]:rows.at(-1);
+   return old&&old!==entry?[{topic,dir,old,rows}]:[];
+  })).sort((a,b)=>(a.old.at||0)-(b.old.at||0));
+  const trim=pool[0];
+  if(!trim)break;
+  const {topic,dir,rows}=trim;
+  next[topic]={...next[topic],[dir]:dir==='undo'?rows.slice(1):rows.slice(0,-1)};
+ }
+ db.outlineHistory=next;
+ return {commit(){t.shadow=current;paintOutlineHistory();},rollback(){if(previous===undefined)delete db.outlineHistory;else db.outlineHistory=previous;}};
+}
+globalThis.captureOralOutlineSave=captureOutlineSave;
+function paintOutlineHistory(){
+ const bar=$('schemaHistoryTools');if(!bar)return;
+ const active=!!(schemaView?.edit&&$('guideOutlineDialog')?.open&&!guidedActive);
+ bar.hidden=!active;
+ if(!active)return;
+ const {undo,redo}=outlineHistoryStacks(schemaView.topic);
+ $('schemaUndo').disabled=!undo.length;$('schemaRedo').disabled=!redo.length;
+}
+function applyHistoryValue(topic,k,encoded){
+ if(encoded===null){if(db[k])delete db[k][topic];return;}
+ db[k]??={};db[k][topic]=JSON.parse(encoded);
+}
+function moveOutlineHistory(dir){
+ if(!schemaView?.edit||guidedActive||voiceSession||$('docEditor')?.open||$('canteEdit')?.open||!['undo','redo'].includes(dir))return;
+ const topic=schemaView.topic, stack=outlineHistoryStacks(topic),rec=stack[dir].at(-1);
+ if(!rec?.changes?.length)return;
+ const match=dir==='undo'?2:1, replace=dir==='undo'?1:2, previous=db.outlineHistory;
+ const snap=outlineHistorySnap(topic);
+ if(rec.changes.some(c=>!outlineHistoryFields.includes(c[0])||snap[c[0]]!==c[match])){
+  touchStatus('Ese cambio ya no coincide con esta versión del esquema. No he tocado tus apuntes.');return;
+ }
+ finishSchemaTouch();
+ let restored=false;
+ applyingOutlineHistory=true;
+ try{
+  for(const c of rec.changes)applyHistoryValue(topic,c[0],c[replace]);
+  const next=dir==='undo'?{undo:stack.undo.slice(0,-1),redo:[...stack.redo,rec]}:{undo:[...stack.undo,rec],redo:stack.redo.slice(0,-1)};
+  db.outlineHistory={...previous,[topic]:next};
+  restored=save();
+ }finally{
+  if(!restored){db.outlineHistory=previous;for(const c of rec.changes)applyHistoryValue(topic,c[0],snap[c[0]]);}
+  applyingOutlineHistory=false;
+ }
+ if(!restored){touchStatus('No se pudo guardar. Tus apuntes siguen como estaban.');return;}
+ if(outlineHistoryTracker?.topic===topic)outlineHistoryTracker.shadow=outlineHistorySnap(topic);
+ paintGuideOutlineEdit();
+ touchStatus(dir==='undo'?'Cambio deshecho.':'Cambio rehecho.');
+}
+
 function paintGuideOutlineEdit(){
- paintTopicResetOptions();
+ syncOutlineHistoryTracker();paintOutlineHistory();paintTopicResetOptions();
  if(schemaWalk&&schemaView?.edit){paintSchemaWalk();return;}
  $('schemaWalk').hidden=true;$('guideOutlineRows').hidden=false;$('guideOutlineHelp').hidden=false;
  const topic=schemaTopic(),all=sectionList(topic), edit=!!schemaView?.edit;
@@ -4980,7 +5070,7 @@ async function openGuideOutline(edit=false,topic=$('ct')?.value,walk=false){
  if(!outlinesInMemory.has(topic))await fetchAutomaticSections(topic);
  if(!dialog.isConnected||page!==origin||request!==schemaRequest||voiceSession||dialog.open||origin==='Cantes'&&$('ct')?.value!==topic)return;
  schemaView={topic,edit};schemaBulk=null;schemaWalk=null;
- touchStatus('');$('schemaTouchUndo').hidden=touchUndo?.topic!==topic||!edit;
+ touchStatus('');
  $('guideOutlineTitle').textContent=edit?t.m+' · Tema '+t.n:'Esquema de estudio';
  const state=db.guided?.[topic];
  $('guideOutlineHelp').textContent=edit?(state?'Revisa el esquema antes de volver al estudio.':'Primera pasada: revisa el esquema y corrige solo lo que haga falta. Si ya está bien, puedes empezar directamente.'):'Toca el apartado por el que quieras seguir.';
@@ -4989,7 +5079,7 @@ async function openGuideOutline(edit=false,topic=$('ct')?.value,walk=false){
  schemaStatus('');
  paintGuideOutlineEdit();
  $('guideOutlineClose').textContent=guidedActive&&origin==='Cantes'?'Volver al estudio':'Cerrar esquema';
- dialog.scrollTop=0;dialog.showModal();
+ dialog.scrollTop=0;dialog.showModal();syncOutlineHistoryTracker();paintOutlineHistory();
  if(walk&&sectionList(topic).length){beginSchemaWalk();}else $('guideOutlineTitle').focus({preventScroll:true});
 }
 function goToGuidedPart(partId){
