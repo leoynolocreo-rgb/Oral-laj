@@ -327,7 +327,58 @@ html[data-theme=eink] .oe-paragraph.oe-omitted{border-inline-start-style:double}
 html[data-theme=eink] .oe-paragraph>summary>span:first-child{background:#fff;color:#111;border:1px solid #111}
 html[data-theme=eink] .voice-live::before{background:#111}
 html[data-theme=eink] :is(.study-node,.cw-topic,.oe-paragraph>summary,.oe-group>summary){min-height:48px}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.6.2</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+.ink-only{display:none!important}
+html[data-theme=eink] .ink-only{display:inline-flex!important;align-items:center;justify-content:center}
+html[data-theme=eink] nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0;}
+html[data-theme=eink] nav button{margin:0;padding:8px 4px;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+@media(min-width:650px){html[data-theme=eink] nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
+html[data-theme=eink] .ink-open{min-height:52px;margin:8px 0 12px;border:2px solid #111;padding-inline:16px}
+html[data-theme=eink] .ink-studynote{font-size:.87em;margin:8px 0}
+html[data-theme=eink] .outline-children{border-inline-start-color:#333}
+html[data-theme=eink] :is(.pl-day-head,.pl-topic,.cw-topic,.tm-card,.oe-panel){border-color:#333}
+html[data-theme=eink] .study-fields input{max-width:100%}
+html[data-theme=eink] .oe-timebars{height:25px;border:2px solid #111}
+html[data-theme=eink] .oe-ticks{color:#111;font-weight:650}
+html[data-theme=eink] .oe-legend{grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr))}
+html[data-theme=eink] .oe-legend li{font-size:.92em;line-height:1.45}
+html[data-theme=eink] .oe-group>summary small{color:#111}
+html[data-theme=eink] .oe-paragraph>summary small{font-size:.87em}
+html[data-theme=eink] .voice-live::before{display:none}
+html[data-theme=eink] .voice-live{border:2px solid #111;border-radius:4px;padding-inline:8px}
+html[data-theme=eink] #voiceInterim{display:none}
+@media(min-width:760px){
+ html[data-theme=eink] #view[data-page="Ajustes"]{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+ html[data-theme=eink] #view[data-page="Ajustes"]>section{margin:0;min-width:0}
+}
+.ink-reader:not([open]){display:none}
+.ink-reader[open]{background:#fff;color:#111;position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden}
+.ink-reader::backdrop{background:#fff}
+.ink-reader-inner{margin:0 auto;width:min(100%,850px);height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;padding:calc(clamp(10px,2.4vw,25px) + env(safe-area-inset-top)) clamp(11px,3vw,27px) calc(clamp(8px,2.4vw,24px) + env(safe-area-inset-bottom))}
+.ink-reader-top{display:flex;align-items:center;justify-content:space-between;gap:9px;border-bottom:2px solid #111;padding-bottom:7px}
+.ink-reader-top p{margin:0;font-size:.81em;font-weight:700;letter-spacing:.015em}
+.ink-reader-top h2{margin:2px 0;line-height:1.16;font-size:clamp(1.05rem,3.8vw,1.52rem);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.ink-reader-tools{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.ink-select{display:grid;gap:2px;grid-template-rows:auto auto;font-size:.76em;min-width:0;line-height:1.17}
+.ink-reader-tools>.ink-select{flex:1 1 175px}
+.ink-reader-options{display:flex;align-items:end;gap:6px;max-width:100%}
+.ink-reader-options select{max-width:125px}
+html[data-theme=eink] .ink-reader-tools select{font-size:.84rem;min-height:43px;background:#fff;color:#111;width:100%;margin:0}
+.ink-reader-sizes{display:flex;gap:4px}
+html[data-theme=eink] .ink-reader-sizes button{min-width:43px;min-height:43px;padding:4px;margin:0}
+.ink-reader-body{position:relative;min-height:0;border-top:1px solid #111;padding-top:6px}
+.ink-reader-copy{font:var(--ink-reading-size,20px)/1.52 Georgia,'Noto Serif',serif;color:#111;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:.001em;margin:0;padding:0;border:0;border-radius:0;text-shadow:none}
+html[data-theme=eink] .ink-reader-copy{padding:0;border:0;border-radius:0}
+#inkReaderText{height:100%;overflow:auto;scrollbar-width:thin}
+#inkReaderMeasure{position:absolute;top:6px;left:0;visibility:hidden;pointer-events:none;height:auto!important;max-height:none;overflow:visible}
+.ink-reader-paging{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;border-top:2px solid #111;padding-top:7px;font-size:.82rem;font-weight:700;text-align:center}
+.ink-reader-paging button{margin:0}
+html[data-theme=eink] .ink-reader button{font-weight:750}
+html[data-theme=eink] .ink-reader button:disabled{opacity:1;border-color:#aaa;color:#575757}
+@media(max-height:500px){
+ .ink-reader-inner{gap:4px;padding-block:5px}
+ .ink-reader-top h2{-webkit-line-clamp:1}
+}
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.7</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
 const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db));syncSchedule();return true}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.');return false}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return iso(new Date())}
 function offset(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
@@ -718,6 +769,7 @@ function temarioCards(group){
   return `<article class="tm-card" id="tmCard-${t.id}" data-subject="${t.i}" aria-labelledby="tmTitle-${t.id}">
    <div class="tm-cardhead"><div class="tm-topic-heading"><h3 id="tmTitle-${t.id}">Tema ${t.n}</h3><p>${rounds===0?'Sin vueltas registradas':rounds+(rounds===1?' vuelta':' vueltas')}${lastDate?' · Última: '+esc(lastDate):''}</p></div>
    <button type="button" class="tm-practice" onclick="practiceFromTemario('${t.id}')" aria-label="Practicar tema ${t.n} de ${esc(t.m)}">Practicar <span aria-hidden="true">→</span></button></div>
+   <button type="button" class="ink-only ink-open" onclick="openInkFromTemario('${t.id}')">Leer apuntes</button>
    <div class="tm-fields">
      <label>Lo he visto<select aria-label="Lo he visto, tema ${t.n}" onchange="rateTemario('${t.id}','seen',this)"><option value="0">Sin indicar</option>${TM_SEEN.map(([n,v])=>`<option value="${n}" ${n===seen?'selected':''}>${v}</option>`).join('')}</select></label>
      <label>Dificultad<select class="diff-select" data-diff="${diff}" aria-label="Dificultad, tema ${t.n}" onchange="rateTemario('${t.id}','diff',this)">${opt(TM_DIFF,diff)}</select></label>
@@ -752,7 +804,7 @@ function practiceFromTemario(id){
  $('ct')?.focus({preventScroll:true});
 }
 
-function colorLegend(){return `<div class="legend"><p><small>La materia va en la etiqueta de color; la dificultad, al lado.</small></p><div class="row">${subjects.map((_,i)=>subjectPill(i)).join('')}</div></div>`}
+function colorLegend(){return `<div class="legend"><p><small>${inkOn()?'Cada tema muestra el nombre de la materia y su dificultad.':'La materia va en la etiqueta de color; la dificultad, al lado.'}</small></p><div class="row">${subjects.map((_,i)=>subjectPill(i)).join('')}</div></div>`}
 
 function rec(id){return db.r[id]||{}}function change(id,k,v){db.r[id]??={};db.r[id][k]=Number(v);save()}function opt(values,v){return '<option value="0">Sin valorar</option>'+values.map(([k,t])=>`<option value="${k}" ${+v===k?'selected':''}>${t}</option>`).join('')}function priority(t){let r=rec(t.id),age=r.last?Math.max(0,(Date.now()-new Date(r.last+'T00:00:00').getTime())/86400000):30;let interval=[7,14,7,3,2][r.diff||0];return (r.seen===1?6:r.seen===2?3:r.seen===3?0:2)+(r.diff||2)+Math.min(10,age/interval*3)}function cost(t){return [1,0.75,1,1.5,2][rec(t.id).diff||0]}function generate(){let old=db.plans[week()]||[];let days=daysCount();const first=Array.from({length:days},(_,n)=>dayDate(n)).findIndex(d=>d>=today());if(db.fixed[week()]){spread(old,days,Math.max(0,first));save();render();return}let done=old.filter(x=>x.done);let chosen=[...done],budget=db.settings.hours*db.settings.days;let used=done.reduce((s,x)=>s+cost(topics.find(t=>t.id===x.id)),0);let queues=subjects.map((_,i)=>topics.filter(t=>t.i===i&&!done.some(x=>x.id===t.id)).sort((a,b)=>priority(b)-priority(a)));let pattern=[1,0,2,1,0,2,1];let attempts=0;while(chosen.length<activeScenario().count&&attempts<450){let q=queues[pattern[attempts++%pattern.length]],t=q.shift();if(!t)continue;if(used+cost(t)>budget)continue;chosen.push({id:t.id,done:false,day:0});used+=cost(t)}spread(chosen,days,Math.max(0,first));db.plans[week()]=chosen;save();render()}function complete(id){let x=(db.plans[week()]||[]).find(x=>x.id===id);if(!x||x.done)return;x.done=true;db.r[id]??={};let r=db.r[id];r.last=today();r.rounds=(r.rounds||0)+1;r.seen=r.rounds>=2||r.seen===3?3:2;db.logs.push({id,date:today()});save();render()}function nextOralTheme(t){return t==='dark'?'light':t==='light'?'eink':'dark'}
 function syncOralTheme(){
@@ -773,7 +825,7 @@ function oralAppearance(){
  [['dark','Oscuro'],['light','Claro'],['eink','Tinta electrónica (BOOX)']].map(([m,l])=>'<button id="theme-'+m+'" aria-pressed="'+String(t===m)+'" onclick="setOralTheme(this.id.slice(6))">'+l+'</button>').join('')+
  '</div><small>El modo BOOX usa letra grande, blanco y negro y menos movimiento. Se guarda solo en este dispositivo.</small></section>';
 }
-function render(){if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); $('nav').innerHTML=['Inicio','Temario','Planning','Objetivos','Cantes','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${paceConfig()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" accept=".gz,.json,application/gzip,application/json" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" accept=".json,application/json" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}}let ocrDb;
+function render(){if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); $('nav').innerHTML=['Inicio','Temario','Planning','Objetivos','Cantes','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${paceConfig()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" accept=".gz,.json,application/gzip,application/json" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" accept=".json,application/json" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}}let ocrDb;
 function openOcrDb(){
  if(ocrDb)return ocrDb;
  if(!('indexedDB' in window))return Promise.reject(Error('Almacenamiento no disponible'));
@@ -1105,6 +1157,7 @@ function practiceView(){
    <p id="readingInfo" class="study-helper"></p>
    <p class="study-helper" id="autoSectionStatus" role="status">Buscando epígrafes…</p>
    <select id="practiceScope" aria-label="Elige el ámbito del cante" onchange="pickPracticeSection()" hidden></select>
+   <button type="button" class="ink-only ink-open" onclick="openInkReader('whole')">Leer apuntes en BOOX</button>
    <div id="outlineTree"></div>
    <details class="study-disclosure" id="readingPreview" ontoggle="if(this.open)paintReadingPreview()"><summary>Ver con qué se comparará el tema completo</summary><p id="readingPreviewSource"></p><div id="readingPreviewResult" class="reading-preview"></div></details>
    <details class="study-disclosure"><summary>Añadir mi propio epígrafe</summary>
@@ -1114,6 +1167,7 @@ function practiceView(){
   <section id="practiceCard" class="practice-card" aria-labelledby="practiceHeading" hidden>
    <button type="button" class="cante-return" onclick="showCantePicker()">‹ Volver al esquema</button>
    <p class="study-kicker" id="practiceKind"></p><h2 id="practiceHeading" tabindex="-1"></h2>
+   <button type="button" class="ink-only ink-open" onclick="openInkReader('current')">Leer este apartado a pantalla completa</button>
    <div id="readingPracticeSetup" hidden>
     <p class="reading-guidance">Lee solo lo que quieras incluir en el cante. Corrige el dictado si hace falta y guarda ese texto como referencia.</p>
     <details class="study-disclosure" id="readingOriginal" ontoggle="if(this.open)paintReadingOriginal()" hidden><summary>Leer el OCR de esta ficha</summary><div id="readingOriginalText" class="reading-preview"></div></details>
@@ -1264,7 +1318,9 @@ function tickVoiceClock(){
  const field=$('voiceElapsed'),s=voiceSession;
  if(!field||!s||s.key!==voiceKey())return;
  const secs=Math.max(0,Math.floor(((s.endedAt||Date.now())-(s.started||s.requestedAt))/1000));
- field.textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');
+ const displayed=inkOn()&&!s.stopping?5*Math.floor(secs/5):secs;
+ const time=String(Math.floor(displayed/60)).padStart(2,'0')+':'+String(displayed%60).padStart(2,'0');
+ if(field.textContent!==time)field.textContent=time;
 }
 function paintCanteEvalButton(){
  const b=$('canteEvaluate');if(!b)return;
@@ -2432,7 +2488,7 @@ function renderPracticeStats(){
  history.innerHTML=recent.length?recent.map(c=>`<p>${esc(c.date)} · ${esc(c.name)}${c.sectionLabel?' · '+esc(c.sectionLabel):''} · ${esc(c.minutes)} min${c.mastery&&Number.isInteger(c.mastery)&&masteryNames[c.mastery]?' · '+masteryNames[c.mastery]:''}${Number.isFinite(c.cover)?' · cobertura '+esc(c.cover)+'%':''}</p>`).join(''):'<p>Aún no hay prácticas registradas.</p>';
 }
 
-let elapsed=0,started=null;function tick(){tickVoiceClock();let s=Math.floor((elapsed+(started?Date.now()-started:0))/1000);if($('clock')){$('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('clock').style.color=s>=900?'var(--clock-danger,#b42318)':''}}function start(){if(!started)started=Date.now();tick()}function pause(){if(started){elapsed+=Date.now()-started;started=null}tick()}function reset(){elapsed=0;started=null;tick()}setInterval(tick,250);function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='oral-laj-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}async function restore(f){if(!f)return;try{let x=JSON.parse(await f.text());if(!x.r||!Array.isArray(x.logs)||!x.plans||!x.settings||!Array.isArray(x.cantes)||!x.texts||!Object.values(x.plans).every(p=>Array.isArray(p)&&p.every(e=>topics.some(t=>t.id===e?.id)))||x.fixed&&(!Object.values(x.fixed).every(w=>w&&typeof w.end==='string')))throw Error();if(confirm('¿Sustituir los datos actuales por la copia?')){db=x;db.fixed??={};selection=null;save();render()}}catch{alert('Copia no válida')}}
+let elapsed=0,started=null;function tick(){tickVoiceClock();const secs=Math.floor((elapsed+(started?Date.now()-started:0))/1000), clock=$('clock');if(clock){const s=inkOn()&&started?5*Math.floor(secs/5):secs,time=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(clock.textContent!==time)clock.textContent=time;const color=secs>=900?'var(--clock-danger,#b42318)':'';if(clock.style.color!==color)clock.style.color=color}}function start(){if(!started)started=Date.now();tick()}function pause(){if(started){elapsed+=Date.now()-started;started=null}tick()}function reset(){elapsed=0;started=null;tick()}setInterval(tick,250);function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='oral-laj-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}async function restore(f){if(!f)return;try{let x=JSON.parse(await f.text());if(!x.r||!Array.isArray(x.logs)||!x.plans||!x.settings||!Array.isArray(x.cantes)||!x.texts||!Object.values(x.plans).every(p=>Array.isArray(p)&&p.every(e=>topics.some(t=>t.id===e?.id)))||x.fixed&&(!Object.values(x.fixed).every(w=>w&&typeof w.end==='string')))throw Error();if(confirm('¿Sustituir los datos actuales por la copia?')){db=x;db.fixed??={};selection=null;save();render()}}catch{alert('Copia no válida')}}
 const enc=new TextEncoder(), dec=new TextDecoder();
 const valid64=s=>typeof s==='string'&&/^[A-Za-z0-9_-]+$/.test(s);
 function to64(bytes){
@@ -2779,7 +2835,163 @@ function reloadOralShell(){
  if(navigator.onLine===false){alert('Conéctate a internet para actualizar.');return}
  const next=new URL(location.href);next.searchParams.set('actualizar',String(Date.now()));location.replace(next.href);
 }
-render();initOralSync();
+const inkPrefsKey='oral-laj-boox-lectura-v1';
+const inkSizes=[20,23,27];
+let inkReader=null, inkResize=null, inkFrame=0;
+function inkOn(){return document.documentElement?.dataset?.theme==='eink'}
+function inkPrefs(){try{return JSON.parse(localStorage.getItem(inkPrefsKey))||{}}catch{return {}}}
+function inkWritePrefs(next){try{localStorage.setItem(inkPrefsKey,JSON.stringify(next))}catch{}}
+function inkSavePosition(){
+ const r=inkReader;if(!r||!r.pages.length||!r.text)return;
+ const pref=inkPrefs();pref.size=r.size;
+ const marks={...pref.marks};
+ delete marks[r.mark];marks[r.mark]={at:r.pages[r.page]?.start||0,len:r.text.length};
+ const keys=Object.keys(marks);for(const k of keys.slice(0,Math.max(0,keys.length-220)))delete marks[k];
+ pref.marks=marks;inkWritePrefs(pref);
+}
+function inkMeasurePages(text,fits,estimate=200){
+ if(!text.trim())return [{start:0,end:0}];
+ const words=[...text.matchAll(/\S+/gu)], n=words.length, pages=[];
+ let from=0;
+ while(from<n){
+  const pos=words[from].index, edge=i=>words[i].index+words[i][0].length;
+  let lo=from,hi=Math.min(n-1,from+Math.max(2,estimate)-1),best=from;
+  // Expand if the rough capacity is too conservative for this screen.
+  while(hi<n-1&&fits(text.slice(pos,edge(hi)))){
+   best=hi;lo=hi+1;hi=Math.min(n-1,hi+Math.max(8,estimate));
+  }
+  while(lo<=hi){
+   const mid=(lo+hi)>>1;
+   if(fits(text.slice(pos,edge(mid)))){best=mid;lo=mid+1}else hi=mid-1;
+  }
+  if(best<n-1&&best-from>=12){
+   const earliest=from+Math.floor((best-from)*.84);
+   for(let p=best;p>=earliest;p--){
+    if(/\n\s*\n/.test(text.slice(edge(p),words[p+1].index))){best=p;break}
+   }
+  }
+  pages.push({start:pos,end:edge(best)});from=best+1;
+ }
+ return pages;
+}
+function inkReaderMarkup(){
+ return `<dialog id="inkReader" class="ink-reader" aria-labelledby="inkReaderTitle" onclose="inkReaderClosed()" onkeydown="inkReaderKey(event)">
+  <div class="ink-reader-inner">
+   <div class="ink-reader-top"><div><p id="inkReaderTopic"></p><h2 id="inkReaderTitle">Lectura BOOX</h2></div><button id="inkReaderClose" type="button" onclick="closeInkReader()">Cerrar</button></div>
+   <div class="ink-reader-tools"><label class="ink-select">Apartado<select id="inkReaderScope" aria-label="Apartado de lectura" onchange="inkChangeScope(this.value)"></select></label><div class="ink-reader-options">
+    <label class="ink-select">Texto<select id="inkReaderSource" aria-label="Texto de lectura" onchange="inkChangeSource(this.value)"><option value="notes">Apuntes</option><option value="reading">Mi lectura</option></select></label>
+    <div class="ink-reader-sizes" aria-label="Tamaño de letra"><button type="button" id="inkSmaller" onclick="inkShiftSize(-1)" aria-label="Letra más pequeña">A−</button><button type="button" id="inkBigger" onclick="inkShiftSize(1)" aria-label="Letra más grande">A+</button></div></div></div>
+   <div class="ink-reader-body"><article id="inkReaderText" class="ink-reader-copy" tabindex="0" aria-label="Página de apuntes"></article><div id="inkReaderMeasure" class="ink-reader-copy" aria-hidden="true"></div></div>
+   <div class="ink-reader-paging"><button type="button" id="inkPrev" onclick="inkFlip(-1)">‹ Anterior</button><span id="inkReaderPage" aria-live="polite"></span><button type="button" id="inkNext" onclick="inkFlip(1)">Siguiente ›</button></div>
+  </div>
+ </dialog>`;
+}
+function inkSources(id){
+ const active=currentSection(), original=$('original');
+ const full=(original&&!original.disabled?original.value:db.texts?.[id]??outlinesInMemory.get(id)?.original)||'';
+ return [{id:'completo',title:'Tema completo',notes:full,reading:savedReading(id,'completo')?.text||''},
+  ...sectionList(id).map(p=>({id:p.id,title:(p.parent?'↳ ':'')+p.label,
+   notes:(active?.id===p.id?$('sectionText')?.value:p.text)||'',reading:savedReading(id,p.id)?.text||''}))];
+}
+async function openInkReader(scope){
+ if(!inkOn())return;
+ const control=$('ct'),dialog=$('inkReader');
+ if(!control||!dialog||dialog.open)return;
+ const id=control.value,idSeq={};window.inkReaderOpenRequest=idSeq;
+ if(!outlinesInMemory.has(id))await fetchAutomaticSections(id);
+ if(window.inkReaderOpenRequest!==idSeq||$('ct')?.value!==id||page!=='Cantes'||!inkOn())return;
+ const topic=topics.find(t=>t.id===id);if(!topic)return;
+ const pref=inkPrefs(), available=inkSources(id);
+ const part=scope==='current'?currentSection()?.id||'completo':'completo';
+ const i=available.findIndex(p=>p.id===part);
+ inkReader={id,available,i:Math.max(i,0),size:[0,1,2].includes(pref.size)?pref.size:0,pages:[],page:0,text:'',mode:'notes'};
+ $('inkReaderTopic').textContent=topic.m+' · Tema '+topic.n;
+ $('inkReaderScope').innerHTML=available.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('');
+ if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');
+ inkSetPart();
+ $('inkReaderClose')?.focus?.({preventScroll:true});
+ if(typeof ResizeObserver==='function'){
+  inkResize?.disconnect();inkResize=new ResizeObserver(()=>{
+   if(!inkReader||inkFrame)return;
+   inkFrame=requestAnimationFrame(()=>{inkFrame=0;if(inkReader)inkLayout(inkReader.pages[inkReader.page]?.start||0)});
+  });inkResize.observe($('inkReaderText'));
+ }
+}
+function inkSetPart(){
+ const r=inkReader;if(!r)return;
+ const p=r.available[r.i];
+ $('inkReaderScope').value=p.id;$('inkReaderTitle').textContent=p.title.replace(/^↳ /,'');
+ const selector=$('inkReaderSource');
+ selector.disabled=!p.reading;
+ if(!p.reading)r.mode='notes';else if(!p.notes)r.mode='reading';
+ selector.value=r.mode;
+ r.text=String(p[r.mode]||'').replace(/\r\n?/g,'\n').trim();
+ r.mark=r.id+'|'+p.id+'|'+r.mode;
+ const bookmark=inkPrefs().marks?.[r.mark];
+ inkLayout(bookmark?.len===r.text.length?bookmark.at:0);
+}
+function inkChangeScope(id){
+ const r=inkReader;if(!r)return;
+ const i=r.available.findIndex(p=>p.id===id);if(i<0||i===r.i)return;
+ inkSavePosition();r.i=i;inkSetPart();
+}
+function inkChangeSource(source){
+ if(!inkReader||!['notes','reading'].includes(source))return;
+ inkSavePosition();inkReader.mode=source;inkSetPart();
+}
+function inkLayout(at=0){
+ const r=inkReader, el=$('inkReaderText'), probe=$('inkReaderMeasure');if(!r||!el||!probe)return;
+ const size=inkSizes[r.size];$('inkReader').style.setProperty('--ink-reading-size',size+'px');
+ const width=el.clientWidth, height=el.clientHeight;
+ const signature=[r.mark,r.text.length,r.size,width,height].join('|');
+ if(signature!==r.layout){
+  r.layout=signature;
+  const maxH=height-8;
+  probe.style.width=Math.max(1,width)+'px';
+  const fit=w=>{
+   if(width<100||maxH<100)return w.length<740;
+   probe.textContent=w;return probe.scrollHeight<=maxH;
+  };
+  r.pages=inkMeasurePages(r.text,fit,Math.max(25,Math.ceil(width/size*1.6*height/size/10)));
+  probe.textContent='';
+ }
+ let index=r.pages.findIndex(p=>p.end>=at);if(index<0)index=r.pages.length-1;
+ r.page=Math.max(0,index);inkPaintPage();
+}
+function inkPaintPage(){
+ const r=inkReader,area=$('inkReaderText');if(!r||!area)return;
+ const p=r.pages[r.page];
+ const value=r.text?r.text.slice(p.start,p.end):'No hay texto guardado para este apartado. Si tienes los apuntes OCR, puedes importarlos desde Ajustes.';
+ if(area.textContent!==value){area.textContent=value;area.scrollTop=0;}
+ $('inkReaderPage').textContent=r.text?`Página ${r.page+1} de ${r.pages.length}`:'Sin texto';
+ $('inkSmaller').disabled=r.size===0;$('inkBigger').disabled=r.size===inkSizes.length-1;
+ $('inkPrev').disabled=r.page===0;$('inkNext').disabled=r.page>=r.pages.length-1;
+ inkSavePosition();
+}
+function inkFlip(n){
+ const r=inkReader;if(!r)return;
+ const i=Math.max(0,Math.min(r.pages.length-1,r.page+n));
+ if(i!==r.page){r.page=i;inkPaintPage();}
+}
+function inkShiftSize(n){
+ const r=inkReader;if(!r)return;
+ const size=Math.max(0,Math.min(inkSizes.length-1,r.size+n));
+ if(r.size===size)return;
+ const at=r.pages[r.page]?.start||0;r.size=size;inkLayout(at);
+}
+function inkReaderKey(e){
+ if(!inkReader||e.target?.matches?.('select,input,textarea'))return;
+ if(['PageUp','ArrowLeft','PageDown','ArrowRight'].includes(e.key)){e.preventDefault();inkFlip(['PageUp','ArrowLeft'].includes(e.key)?-1:1)}
+}
+function closeInkReader(){
+ const d=$('inkReader');if(!d?.open)return;
+ if(d.close)d.close();else{d.removeAttribute('open');inkReaderClosed()}
+}
+function inkReaderClosed(){inkSavePosition();inkReader=null;inkResize?.disconnect();inkResize=null;}
+
+function openInkFromTemario(id){if(!inkOn())return;practiceFromTemario(id);return openInkReader('whole')}
+function mountInkReader(){if(typeof document.body?.insertAdjacentHTML==='function'&&!$('inkReader'))document.body.insertAdjacentHTML('beforeend',inkReaderMarkup())}
+render();mountInkReader();initOralSync();
 if('serviceWorker'in navigator){
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
   let last=0;
