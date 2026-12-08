@@ -1,7 +1,7 @@
-const CACHE='oral-laj-v62';
+const CACHE='oral-laj-v63';
 const appRoot=new URL('./',self.registration.scope);
 const shell=new URL('index.html',appRoot);
-const output=new URL(shell);output.searchParams.set('release','2.46');
+const output=new URL(shell);output.searchParams.set('release','2.47');
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  const entry=await fetch(output.href,{cache:'no-store',credentials:'same-origin'});
@@ -38,3 +38,24 @@ self.addEventListener('fetch',event=>{
  event.respondWith(fetch(req).catch(async()=>await caches.match(req)||Response.error()));
 });
 
+
+/* The server cannot supply arbitrary text, destinations, icons or data. */
+self.addEventListener('push',event=>{
+ let valid=false;try{valid=event.data?.json()?.kind==='pace-v1'}catch{}
+ if(!valid)return;
+ event.waitUntil(self.registration.showNotification('Oral LAJ',{
+  body:'Se acerca el final de tu bloque de estudio.',icon:new URL('icon.png',appRoot).href,
+  tag:'oral-laj-ritmo',silent:true,data:{kind:'pace-v1'}
+ }));
+});
+self.addEventListener('notificationclick',event=>{
+ if(event.notification.data?.kind!=='pace-v1')return;
+ event.notification.close();
+ event.waitUntil((async()=>{
+  const existing=(await self.clients.matchAll({type:'window',includeUncontrolled:true})).find(c=>{
+   try{const u=new URL(c.url);return u.origin===appRoot.origin&&u.pathname.startsWith(appRoot.pathname)}catch{return false}
+  });
+  if(existing){await existing.focus();return;}
+  await self.clients.openWindow(appRoot.href);
+ })());
+});
