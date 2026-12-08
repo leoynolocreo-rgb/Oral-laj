@@ -623,6 +623,7 @@ html[data-theme=eink] #scanOverlay .scan-word-active{background:transparent;outl
 #practiceCard[data-plain-reading] :is(#readingSetupHelp,#readingOriginal,#docEditorOpen,#docEditorScanOpen,#transcriptOCR){display:none!important}
 #practiceCard[data-plain-reading]:not([data-reading-input]) .study-transcript{display:none!important}
 #practiceCard[data-plain-reading] #voicePrivacy{font-size:.76rem}
+#docEditor[data-schema-paragraph] #scanSelectionActions button:not(:first-child){display:none}
 .doc-source-title{display:flex;align-items:baseline;gap:.45rem;flex-wrap:wrap}
 .doc-source-title #docEditSourceCount{font-weight:750}
 #docSourcePad textarea{min-height:150px;height:30dvh}
@@ -652,7 +653,7 @@ html[data-theme=eink] .doc-editor :is(button,textarea,.doc-edit-source){backgrou
 #subnav button{font-size:clamp(.73rem,3.1vw,.86rem)}
 #subnav button:not(.active){border-style:dashed}
 #subnav[hidden],body.guided-immersive :is(#nav,#subnav),body.mental-immersive :is(#nav,#subnav){display:none!important}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.25</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.26</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -2019,7 +2020,7 @@ function outlineDialogs(){return `
     <div id="schemaStartStudy" class="row" hidden><button id="schemaGoStudy" type="button" class="primary" onclick="startFromSchema()">Empezar estudio guiado</button></div>
     <div id="schemaEditTools" class="row"><button id="schemaBulkStart" type="button" onclick="beginSchemaBulk()">Seleccionar varios</button><button type="button" onclick="openOutlineEdit('new','',true)">＋ Epígrafe</button></div>
     <div id="schemaBulkTools" class="row" hidden>
-      <label>Tipo <select id="schemaBulkRole"><option value="heading">Encabezado</option><option value="epigraph">Epígrafe</option><option value="subhead">Subepígrafe</option><option value="normal">Desarrollo</option><option value="list">Enumeración</option></select></label>
+      <label>Marcar como <select id="schemaBulkRole"><optgroup label="Tipo"><option value="heading">Título</option><option value="epigraph">Epígrafe</option><option value="subhead">Subepígrafe</option><option value="normal">Contenido</option><option value="list">Enumeración</option><option value="article">Artículo (literal)</option></optgroup><optgroup label="Para el cante"><option value="keep">Incluir</option><option value="omit">Dejar fuera</option></optgroup></select></label>
       <button id="schemaBulkApply" type="button" class="primary" onclick="saveSchemaBulk()">Aplicar</button>
       <button id="schemaBulkDone" type="button" onclick="endSchemaBulk()">Listo</button>
     </div>
@@ -2068,7 +2069,8 @@ function docEditorDialog(){return `
      <div class="row"><button id="docSourceEditButton" class="primary" type="button" onclick="openDocSourceEdit()">Editar este párrafo</button><button id="docSourceRestore" type="button" onclick="restoreDocSourceOCR()" hidden>Restaurar texto del OCR</button></div>
      <div id="docSourcePad" hidden>
       <label>Texto del párrafo<textarea id="docSourceInput" oninput="captureDocSourceEdit()"></textarea></label>
-      <label>Tipo de párrafo<select id="docSourceRole" onchange="captureDocSourceEdit()"><option value="">Automático</option><option value="normal">Desarrollo</option><option value="heading">Encabezado</option><option value="epigraph">Epígrafe</option><option value="subhead">Subepígrafe</option><option value="list">Enumeración</option></select></label>
+      <label>Tipo de párrafo<select id="docSourceRole" onchange="captureDocSourceEdit()"><option value="">Automático</option><option value="heading">Título</option><option value="epigraph">Epígrafe</option><option value="subhead">Subepígrafe</option><option value="normal">Contenido</option><option value="list">Enumeración</option><option value="article">Artículo (literal)</option></select></label>
+      <label id="docSourceUseLabel" hidden>Para el cante<select id="docSourceUse" onchange="captureDocSourceEdit()"><option value="keep">Incluir</option><option value="omit">Dejar fuera</option></select></label>
       <div class="row"><button class="primary" type="button" onclick="saveDocSourceEdit()">Guardar corrección</button><button type="button" onclick="cancelDocSourceEdit()">Cancelar edición</button></div>
      </div>
      <label id="docParaPickLabel">Ir al párrafo <select id="docParaPick" onchange="jumpDocPara(this)"></select></label>
@@ -2873,15 +2875,16 @@ function docParaExclusions(rows){
 function docParaPaint(){
  const d=docEdit;if(!d)return;
  const key=d.paraKeys[d.page], scope=docParaScope();
- const omit=!!key&&Object.hasOwn(scope.omitted||{},key),pinned=!!key&&scope.pinned===key;
+ const omit=!!key&&(d.schema?docRowOmitted(d,d.page):Object.hasOwn(scope.omitted||{},key)),pinned=!!key&&scope.pinned===key;
  const a=$('docParaPin'),b=$('docParaOmit'),picker=$('docParaPick');
  if(picker.options.length!==d.rows.length){picker.innerHTML=d.rows.map((_,i)=>'<option value="'+i+'">Párrafo '+(i+1)+'</option>').join('');}
  picker.value=key?String(d.page):'';$('docParaPickLabel').hidden=!key||d.rows.length<2;
- $('docParaActions').hidden=!key;
+ $('docParaActions').hidden=!key||!!d.schema;
  a.textContent=pinned?'Soltar este párrafo':'Fijar este párrafo';
  a.setAttribute('aria-pressed',String(pinned));
  b.textContent=omit?'Volver a cantar este párrafo':'No voy a cantar este párrafo';
  b.setAttribute('aria-pressed',String(omit));
+ if(d.schema){$('docParaLabel').textContent=omit?'Fuera del cante.':'';return;}
  $('docParaLabel').textContent=[pinned?'Párrafo fijado.':'',omit?(scope.omitted[key]?'Fuera del cante. Si coincide con tu referencia, no se evalúa.':'Marcado fuera del cante. No cambia la evaluación.'):'' ].filter(Boolean).join(' ');
  
 }
@@ -2941,7 +2944,7 @@ function openDocEditor(startPanel=null,snippet='',paragraph=null){
  const source=scan.text?(isGuidedIntro()?'Apuntes de esta introducción':'OCR vinculado a este apartado'):(part?.text||!part&&db.texts?.[topic]?'Apuntes guardados':'Sin apuntes vinculados');
  const sourceText=scan.text||part?.text||(!part?db.texts?.[topic]:'')||'';
  const parsed=oralParagraphs(sourceText), rows=parsed.map(x=>x.text);
- dlg.removeAttribute('data-compact-paragraph');$('docCompactScan').hidden=true;
+ dlg.removeAttribute('data-compact-paragraph');dlg.removeAttribute('data-schema-paragraph');$('docCompactScan').hidden=true;
  docEdit={key,topic,initial:box.value,sourceText,source,rows:rows.length?rows:sourceText?[sourceText]:[],sourceOffsets:parsed.length?parsed.map(x=>x.off):sourceText?[0]:[],page:0,panel:'draft',url:'',suggestions:[],spot:null};
  docEdit.paraKeys=docParaKeys(docEdit.rows);
  const pinned=docEdit.paraKeys.indexOf((shouldShowGuidedRead()&&inlineDocPositions.get(key))||docParaScope().pinned);
@@ -2991,10 +2994,11 @@ function paintGuidedReadPreview(){
  const frag=document.createDocumentFragment();
  for(let j=0;j<n;j++){
   const source=docSourcePatchInfo(d,j),role=source?.rec?.role||guessDocRole(d,j), selected=j===i;
+  const omit=docRowOmitted(d,j,source);
   const card=document.createElement('div');card.className='doc-edit-source guide-read-card';card.dataset.paraRole=role;
   card.dataset.paraIndex=String(j);
   if(selected){card.id='guideReadPrint';card.setAttribute('aria-current','true');}
-  const label=document.createElement('small');label.textContent='Párrafo '+(j+1)+(role!=='normal'?' · '+docRoleLabels[role]:'');
+  const label=document.createElement('small');label.textContent='Párrafo '+(j+1)+(role!=='normal'?' · '+docRoleLabels[role]:'')+(omit?' · Fuera del cante':'');
   const content=document.createElement('div');renderDocSourceCopy(content,source?.rec?.after??d.rows[j],role);
   card.append(label,content);frag.append(card);
  }
@@ -3028,7 +3032,7 @@ function updateGuideReadingInput(){
  }
 }
 
-const docRoleLabels={normal:'Desarrollo',heading:'Encabezado',epigraph:'Epígrafe',subhead:'Subepígrafe',list:'Enumeración'};
+const docRoleLabels={normal:'Contenido',heading:'Título',epigraph:'Epígrafe',subhead:'Subepígrafe',list:'Enumeración',article:'Artículo (literal)'};
 function docWorkingSourceScope(){return activeReadingPart()||readingWhole}
 function docSourceRawOffset(d,i,raw=originalOcrForScan(d.topic)){
  const t=d?.rows?.[i];if(!t||!raw)return -1;
@@ -3108,7 +3112,9 @@ function openDocSourceEdit(){
  setDocPanel('source',false);
  const value=info.rec?.after??info.before;
  const role=info.rec?.role||'';
- d.sourceEdit={index:d.page,value,role,start:value,startRole:role};
+ const omit=docRowOmitted(d,d.page);
+ d.sourceEdit={index:d.page,value,role,omit,start:value,startRole:role,startOmit:omit};
+ $('docSourceUseLabel').hidden=!d.schema;$('docSourceUse').value=omit?'omit':'keep';
  $('docSourceInput').value=value;$('docSourceRole').value=role;
  $('docSourceRole').options[0].textContent='Automático ('+docRoleLabels[guessDocRole(d)]+')';
  paintDocParagraph();
@@ -3118,20 +3124,25 @@ function captureDocSourceEdit(){
  if(!docEdit?.sourceEdit)return;
  docEdit.sourceEdit.value=$('docSourceInput').value;
  docEdit.sourceEdit.role=$('docSourceRole').value;
+ if(docEdit.schema)docEdit.sourceEdit.omit=$('docSourceUse').value==='omit';
  paintDocEditorActions();
 }
 function dirtyDocSource(){
- const p=docEdit?.sourceEdit;return !!p&&(p.value!==p.start||p.role!==p.startRole)
+ const p=docEdit?.sourceEdit;return !!p&&(p.value!==p.start||p.role!==p.startRole||p.omit!==p.startOmit)
 }
 function canMoveDocSource(){
  if(!dirtyDocSource())return true;
  $('docEditFeedback').textContent='Guarda o cancela la corrección antes de cambiar de párrafo.';
  return false;
 }
-function writeDocSourcePatch(info,after,role){
+function docRowOmitted(d,i,info=docSourcePatchInfo(d,i)){
+ if(!info)return false;
+ return info.rec?.omit??Object.hasOwn(docParaScope(d.topic,info.scope).omitted||{},d.paraKeys[i]);
+}
+function writeDocSourcePatch(info,after,role,omit=info.rec?.omit){
  const topicBefore=db.workOcrCorrections?.[info.topic], next={...topicBefore};
- if(after===info.before&&!role)delete next[info.key];
- else next[info.key]={before:info.before,after,scope:info.scope,offset:info.offset,local:info.local,sourceHash:info.sourceHash,hash:info.hash,role};
+ if(after===info.before&&!role&&omit===undefined)delete next[info.key];
+ else next[info.key]={before:info.before,after,scope:info.scope,offset:info.offset,local:info.local,sourceHash:info.sourceHash,hash:info.hash,role,...(omit===undefined?{}:{omit})};
  db.workOcrCorrections??={};db.workOcrCorrections[info.topic]=next;
  if(save())return true;
  if(topicBefore)db.workOcrCorrections[info.topic]=topicBefore;else delete db.workOcrCorrections[info.topic];
@@ -3144,7 +3155,7 @@ function saveDocSourceEdit(moving=false){
  if(!info||voiceSession)return false;
  const limit=Math.max(20000,info.before.length);
  if(e.value.length>limit){$('docEditFeedback').textContent='El texto es demasiado largo para un solo párrafo.';return false;}
- if(!writeDocSourcePatch(info,e.value.trim(),e.role)){
+ if(!writeDocSourcePatch(info,e.value.trim(),e.role,e.omit!==e.startOmit?e.omit:info.rec?.omit)){
   $('docEditFeedback').textContent='No pude guardar la corrección. Tu texto sigue abierto.';return false;
  }
  d.sourceEdit=null;d.suggestions=[];$('docEditHints').replaceChildren();if(!moving)paintDocParagraph();
@@ -3865,8 +3876,8 @@ function outlineBodyPanel(topic,node){
   <summary>Desarrollo · ${d.rows.length} ${d.rows.length===1?'párrafo':'párrafos'}</summary>
   <div class="schema-body-rows">${d.rows.map((row,i)=>{
    const info=docSourcePatchInfo(d,i),rec=info?.rec,role=rec?.role||guessDocRole(d,i),copy=rec?.after??row;
-   const checked=schemaBulk?.selected.has(schemaPickKey(node.id,i));
-   return `<button type="button" class="schema-paragraph" data-role="${esc(role)}" data-node="${esc(node.id)}" data-index="${i}" onclick="chooseSchemaParagraph(this)" aria-label="${schemaBulk?'Seleccionar':'Editar'} párrafo ${i+1} de ${esc(node.label)}" ${schemaBulk?'aria-pressed="'+!!checked+'"':''}><small><span class="schema-check" aria-hidden="true">${checked?'✓ ':''}</span>Párrafo ${i+1}${role!=='normal'?' · '+esc(docRoleLabels[role]):''}</small><span>${esc(copy||'Sin texto en tu copia')}</span></button>`;
+   const checked=schemaBulk?.selected.has(schemaPickKey(node.id,i)),omit=docRowOmitted(d,i,info);
+   return `<button type="button" class="schema-paragraph" data-role="${esc(role)}" data-node="${esc(node.id)}" data-index="${i}" onclick="chooseSchemaParagraph(this)" aria-label="${schemaBulk?'Seleccionar':'Editar'} párrafo ${i+1} de ${esc(node.label)}" ${schemaBulk?'aria-pressed="'+!!checked+'"':''}><small><span class="schema-check" aria-hidden="true">${checked?'✓ ':''}</span>Párrafo ${i+1} ${role!=='normal'?'· '+esc(docRoleLabels[role]):''}${omit?' · Fuera del cante':''}</small><span>${esc(copy||'Sin texto en tu copia')}</span></button>`;
   }).join('')}</div>
  </details>`;
 }
@@ -3917,7 +3928,8 @@ function updateSchemaBulk(message){
 function saveSchemaBulk(){
  if(!schemaView?.edit||guidedActive||voiceSession||!schemaBulk?.selected.size)return;
  const topic=schemaTopic(),role=$('schemaBulkRole').value;
- if(!Object.hasOwn(docRoleLabels,role))return;
+ const use=['keep','omit'].includes(role);
+ if(!use&&!Object.hasOwn(docRoleLabels,role))return;
  const docs=new Map(),rows=new Map();
  for(const [key,old] of schemaBulk.selected){
   const [id,i]=JSON.parse(key);
@@ -3930,7 +3942,8 @@ function saveSchemaBulk(){
  }
  const prior=db.workOcrCorrections,next={...prior?.[topic]};
  for(const [key,info] of rows){
-  next[key]={before:info.before,after:info.rec?.after??info.before,scope:info.scope,offset:info.offset,local:info.local,sourceHash:info.sourceHash,hash:info.hash,role};
+  const omit=use?role==='omit':info.rec?.omit;
+  next[key]={before:info.before,after:info.rec?.after??info.before,scope:info.scope,offset:info.offset,local:info.local,sourceHash:info.sourceHash,hash:info.hash,role:use?info.rec?.role||'':role,...(omit===undefined?{}:{omit})};
  }
  db.workOcrCorrections={...prior,[topic]:next};
  if(!save()){
@@ -3950,7 +3963,7 @@ function editSchemaParagraph(id,i,trigger){
  $('docEditTitle').textContent='Editar párrafo';$('docEditPart').textContent=part?.label||'';
  $('docEditSourceKind').textContent='Tus apuntes';$('docEditFeedback').textContent='';$('docEditHints').replaceChildren();$('docEditImageStatus').textContent='';$('docEditFile').value='';
  $('docCompactScan').hidden=false;
- dlg.setAttribute('data-compact-paragraph','');dlg.showModal();
+ dlg.setAttribute('data-compact-paragraph','');dlg.setAttribute('data-schema-paragraph','');dlg.showModal();
  openDocSourceEdit();
 }
 function closeSchemaView(dialog){
@@ -4449,8 +4462,58 @@ function guidedReferenceForScore(text){
 function guidedHasTake(g){
  return !!g?.captured&&(g.captured==='speech'?!voiceDraft():g.captured===voiceDraft()?.id);
 }
+function guidedMarkedParagraphs(){
+ const topic=$('ct')?.value,node=currentSection(),scope=activeReadingPart();
+ if(!node||!topic)return [];
+ const raw=(isGuidedIntro()?guidedOwnText(topic,node):node.text||ocrForActiveScope().text).trim();
+ if(!raw)return [];
+ const parsed=oralParagraphs(raw), rows=parsed.map(x=>x.text);
+ const d={topic,scopeOverride:scope,sourceText:raw,rows,sourceOffsets:parsed.map(x=>x.off),paraKeys:docParaKeys(rows)};
+ return rows.flatMap((_,i)=>{
+  const info=docSourcePatchInfo(d,i), omitted=docRowOmitted(d,i,info),article=info?.rec?.role==='article';
+  return omitted||article||info?.rec?.omit===false?[{raw:info.before,text:info.rec?.after??info.before,offset:parsed[i].off,n:i+1,omitted,article,key:d.paraKeys[i],explicit:info.rec?.omit===false}]:[];
+ });
+}
+function strictArticleTokens(text){
+ return String(text??'').toLocaleLowerCase('es').replace(/art\.(?=\s*\d)/g,'artículo').normalize('NFD').replace(/[\u0300\u0301\u0302\u0308]/g,'').normalize('NFC').match(/[\p{L}]+|\d+(?:[.,]\d+)*/gu)||[];
+}
+function orderedArticleMatch(ref,words){
+ const a=strictArticleTokens(ref),b=strictArticleTokens(words);
+ if(!a.length)return false;
+ return b.some((word,i)=>word===a[0]&&i+a.length<=b.length&&a.every((expected,j)=>expected===b[i+j]));
+}
+function guidedArticleResults(words,marks=guidedMarkedParagraphs()){
+ return marks.filter(x=>x.article&&!x.omitted&&x.text.trim()).map(x=>({n:x.n,ok:orderedArticleMatch(x.text,words),ref:x.text}));
+}
+function guidedFilteredSource(ref,marks){
+ const skip=marks.filter(x=>x.omitted&&x.text.trim());
+ if(!skip.length)return ref;
+ if(guidedReferenceMode()==='ocr'){
+  // Keep the original text position for repeated wording; never delete a different paragraph.
+  const node=currentSection(),topic=$('ct')?.value;
+  const raw=(isGuidedIntro()?guidedOwnText(topic,node):node?.text||ocrForActiveScope().text).trim();
+  const omittedOffsets=new Set(skip.map(x=>x.offset)),spans=oralParagraphs(raw);
+  if(!spans.length)return ref;
+  const rows=spans.map(x=>x.text),d={topic,scopeOverride:activeReadingPart(),sourceText:raw,rows,sourceOffsets:spans.map(x=>x.off),paraKeys:docParaKeys(rows)};
+  // All edits use the unchanged source offsets, applied from the end back.
+  const chunks=spans.map((p,i)=>omittedOffsets.has(p.off)?'\n\n':docSourcePatchInfo(d,i)?.rec?.after??p.text);
+  let text=raw;
+  for(let i=spans.length-1;i>=0;i--){
+   const p=spans[i];if(chunks[i]!==p.text)text=text.slice(0,p.off)+chunks[i]+text.slice(p.off+p.text.length);
+  }
+  return text.trim();
+ }
+ // In a separately dictated reference, only exclude a paragraph with unambiguous exact wording.
+ let out=ref;
+ for(const item of skip){
+  const key=coachRuleNorm(item.text),p=oralParagraphs(out).filter(x=>coachRuleNorm(x.text)===key);
+  if(p.length===1)out=out.slice(0,p[0].off)+'\n\n'+out.slice(p[0].off+p[0].text.length);
+ }
+ return out.trim();
+}
 function guidedSignature(words=$('transcript')?.value?.trim()||'',ref=guidedBaseText()){
- return outlineHash(words)+':'+outlineHash(ref)+':'+guidedReferenceMode();
+ const marks=guidedMarkedParagraphs();
+ return outlineHash(words)+':'+outlineHash(ref)+':'+guidedReferenceMode()+(marks.length?':'+outlineHash(JSON.stringify(marks)):'');
 }
 function evaluateGuided(automatic=false,recheck=false){
  const g=guidedState(), node=currentSection();
@@ -4463,11 +4526,12 @@ function evaluateGuided(automatic=false,recheck=false){
  }
  const data=customizedGuideData(words,ref,node);
  if(!data){if(status)status.textContent='No hay suficiente contenido para dar una nota. Revisa la transcripción.';return}
- const grade=data.grade, citations=data.missingRefs.slice(0,8).map(coachRefLabel);
- const passed=grade!==null&&grade>=guidedPassGrade&&!citations.length;
+ const articles=data.articles||[], missedArticles=articles.filter(x=>!x.ok).map(x=>x.n);
+ const grade=data.grade??(articles.length?10*articles.filter(x=>x.ok).length/articles.length:null), citations=data.missingRefs.slice(0,8).map(coachRefLabel);
+ const passed=grade!==null&&grade>=guidedPassGrade&&!citations.length&&!missedArticles.length;
  const missing=data.all.filter(p=>p.state!=='covered').slice(0,5).map(p=>p.text.slice(0,145));
  const missedParagraphs=[...new Set(data.all.filter(p=>p.state!=='covered'||[...p.refs].some(x=>data.missingRefs.includes(x))).map(p=>reviewedParagraphNumber(p.text)).filter(Boolean))].sort((a,b)=>a-b);
- const review={version:2,grade:grade??0,noCriteria:grade===null,personal:data.personal,excluded:data.excluded,passed,missing,missedParagraphs,citations,matched:data.counts.covered+data.counts.partial,covered:data.counts.covered,total:data.all.length,signature:guidedSignature(words,ref)};
+ const review={version:2,grade:grade??0,noCriteria:grade===null,articles:articles.length,missedArticles,personal:data.personal,excluded:data.excluded,passed,missing,missedParagraphs,citations,matched:data.counts.covered+data.counts.partial,covered:data.counts.covered,total:data.all.length,signature:guidedSignature(words,ref)};
  const first=!g.reviewSignal||g.reviewSignal!==(g.captureSignal||g.captured);
  if(!saveGuided({...g,review,reviewSignal:g.captureSignal||g.captured}))return;
  if(first&&!recheck&&!review.noCriteria)window.OralInsights.attempt($('ct').value,node.id,node.label,passed);
@@ -4530,8 +4594,17 @@ function guidedReadingVariants(ocrRows){
  return out;
 }
 function customizedGuideData(words,ref,node,rules=coachRules()){
- const model=oralGroupParagraphs(guidedReferenceForScore(ref),node,null,{},true);
- const ignored=docParaExclusions(model.groups.flatMap(g=>g.rows));
+ const marks=guidedMarkedParagraphs(), articles=guidedArticleResults(words,marks);
+ const cleaned=guidedFilteredSource(ref,marks), omitted=marks.filter(x=>x.omitted).length;
+ const model=oralGroupParagraphs(guidedReferenceForScore(cleaned),node,null,{},true);
+ const ignored=guidedReferenceMode()==='ocr'?new Set():docParaExclusions(model.groups.flatMap(g=>g.rows));
+ for(const m of marks.filter(x=>x.explicit)){
+  for(const t of [m.text,m.raw]){
+   ignored.delete(docParaKey(t));
+   const parts=oralGroupParagraphs(guidedReferenceForScore(t),null,null,{},true).groups.flatMap(g=>g.rows);
+   for(const p of parts)ignored.delete(docParaKey(p.text));
+  }
+ }
  const examples=[];
  for(const group of model.groups){
   group.rows=group.rows.filter(row=>{
@@ -4540,8 +4613,8 @@ function customizedGuideData(words,ref,node,rules=coachRules()){
   });
  }
  const rows=model.groups.flatMap(g=>g.rows);
- if(!rows.length&&!examples.length)return null;
- const clauses=oralClauses(words).slice(0,2600), original=oralFeatures(ref,true).refs, heard=oralFeatures(words,true).refs;
+ if(!rows.length&&!examples.length&&!omitted&&!articles.length)return null;
+ const clauses=oralClauses(words).slice(0,2600), original=oralFeatures(cleaned,true).refs, heard=oralFeatures(words,true).refs;
  const keptRefs=new Set(rows.flatMap(r=>[...r.refs]));
  const omittedRefs=new Set(examples.flatMap(r=>[...r.refs]).filter(x=>!keptRefs.has(x)));
  const expected=[...original].filter(x=>!omittedRefs.has(x));
@@ -4557,7 +4630,7 @@ function customizedGuideData(words,ref,node,rules=coachRules()){
  }
  const counts={covered:0,partial:0,missed:0,omitted:0};
  for(const p of all)counts[p.state]++;
- return {all,clauses,counts,missingRefs,personal,excluded:examples.length,grade:all.length?10*(counts.covered+.5*counts.partial)/all.length:null};
+ return {all,clauses,counts,missingRefs,personal,articles,excluded:Math.max(omitted,examples.length),grade:all.length?10*(counts.covered+.5*counts.partial)/all.length:null};
 }
 function syncCoachReview(){
  const g=guidedState(), field=$('transcript');
@@ -4895,16 +4968,17 @@ function paintGuidedPanel(){
  }
  const prompt=parent?'Ahora canta el subepígrafe':g.intro?'Ahora canta solo la introducción del epígrafe':'Ahora canta el epígrafe';
  const result=r?.noCriteria?'No quedan ideas evaluables en esta referencia.':
-  r?(r.passed?'Coincide en lo esencial.':r.citations?.length&&r.grade>=guidedPassGrade?'Coincide en las ideas; revisa alguna cita.':r.matched?'Coincide en parte.':'No he detectado las ideas principales.'):'';
+  r?(r.passed?'Coincide en lo esencial.':r.missedArticles?.length?'Revisa la cita literal marcada.':r.citations?.length&&r.grade>=guidedPassGrade?'Coincide en las ideas; revisa alguna cita.':r.matched?'Coincide en parte.':'No he detectado las ideas principales.'):'';
  const label=`<strong id="guideCurrent">${prompt}: ${esc(part?.label||'')}</strong>`;
  progress.innerHTML+=owlMessage(r?(r.passed?'done':'retry'):'listen',label+(result?`<br><span id="guideSummary" role="status">${esc(result)}</span>${r?.missedParagraphs?.length?'<br><small>Párrafos a revisar: '+esc(r.missedParagraphs.slice(0,8).join(', '))+'</small>':''}`:''),r?.passed?'finish':r?'':'live');
  const details=r?`<p><b>${r.grade.toLocaleString('es-ES',{maximumFractionDigits:2})}/10</b> · ${r.covered}/${r.total} ideas detectadas.</p>
   ${r.personal?`<p>${r.personal} con tus variantes guardadas.</p>`:''}${r.excluded?`<p>${r.excluded} fuera por decisión tuya.</p>`:''}
   ${r.missing?.length?`<p>Ideas parciales o no detectadas:</p><ul>${r.missing.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+  ${r.articles?`<p><b>Artículos comprobados palabra por palabra:</b> ${r.articles-r.missedArticles.length}/${r.articles}. ${r.missedArticles.length?'Revisa '+(r.missedArticles.length===1?'el párrafo ':'los párrafos ')+esc(r.missedArticles.join(', '))+'. Si el dictado cambió alguna palabra, corrige la transcripción del cante.':''}</p>`:''}
   ${r.citations?.length?`<p>Citas de tu lectura no detectadas: ${esc(r.citations.join(', '))}. Comprueba el dictado.</p>`:''}
   <small>Comparación orientativa, no palabra por palabra. Puede pasar por alto paráfrasis y no comprueba el contenido jurídico.</small>${referenceContextDetails('guided')}`:'';
  const canRetake=captured&&!!voiceDraft();
- const commands=(r&&!r.passed&&!r.noCriteria?'<button id="coachLaunch" class="primary" type="button" onclick="openGuidedCoach()">Repasar con la lechuza</button>':'')+
+ const commands=(r&&!r.passed&&!r.noCriteria&&(r.missing?.length||r.citations?.length)?'<button id="coachLaunch" class="primary" type="button" onclick="openGuidedCoach()">Repasar con la lechuza</button>':'')+
   (captured&&!r?'<button type="button" class="primary" onclick="evaluateGuided()">Comparar con mi lectura</button>':'')+
   (canRetake?'<button type="button" onclick="prepareVoiceRetake()">Regrabar cante</button>':'');
  const extras=(r?.noCriteria?'':details)+coachAdjustmentButton()+
