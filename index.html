@@ -483,7 +483,25 @@ body.mental-immersive #cantePicker{margin:0}
 .mental-results li[data-state="found"]::marker{font-weight:750}
 .mental-results :is(details,summary){min-width:0}
 .mental-results summary{cursor:pointer;padding:.25rem 0}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.13</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+.owl-message{--owl-feather:#d4a467;--owl-chest:#fff1cf;--owl-ink:#29252c;--owl-accent:#7c5151;display:grid;grid-template-columns:clamp(62px,19vw,84px) minmax(0,1fr);align-items:center;gap:.55rem;border:1px solid currentColor;border-inline-start:3px solid currentColor;border-radius:10px;padding:.45rem .55rem;margin:.55rem 0}
+.owl-message p{margin:0}.owl-message [role=status]:empty{display:none}.owl-message [role=status]{margin-top:.45rem;padding-top:.45rem;border-top:1px dashed currentColor;font-size:.86rem}
+.owl-perch{position:relative;display:grid;justify-items:center;align-content:center;min-width:0}
+.owl-figure{display:block;width:100%;height:auto;max-width:76px;color:var(--owl-ink)}
+.owl-perch .owl-figure{position:relative;z-index:1;margin-bottom:-.23rem}
+.owl-clock{min-width:3rem;padding:.1rem .24rem .12rem;border-radius:.32rem;border:1.5px solid currentColor;text-align:center;background:#fff2d6;color:#241e2a;font:800 clamp(.87rem,3.8vw,1.08rem)/1.2 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+html[data-theme] .owl-clock small{display:block;margin:0;color:inherit;font:650 .59rem/1.2 system-ui}
+.owl-label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.04em;margin-bottom:.12rem}
+.owl-eyes-open,.owl-eyes-closed,.owl-book-open,.owl-book-closed,.owl-outer-listen,.owl-star,.owl-pencil{display:none}
+.owl-message[data-owl="read"] :is(.owl-eyes-open,.owl-book-open),.owl-message[data-owl="map"] :is(.owl-eyes-open,.owl-pencil),.owl-message[data-owl="repeat"] :is(.owl-eyes-closed,.owl-book-closed),.owl-message[data-owl="listen"] :is(.owl-eyes-open,.owl-outer-listen),.owl-message[data-owl="done"] :is(.owl-eyes-closed,.owl-star),.owl-message[data-owl="retry"] :is(.owl-eyes-open,.owl-book-closed),.owl-capture :is(.owl-eyes-open,.owl-outer-listen){display:inline}
+.owl-capture{--owl-feather:#d4a467;--owl-chest:#fff1cf;--owl-ink:#29252c;--owl-accent:#7c5151;display:grid;justify-items:end;line-height:1}
+.owl-capture .owl-figure{width:34px;height:26px;margin-inline:7px;margin-bottom:-3px}
+.owl-capture #voiceElapsed{padding:.02rem .18rem;border:1px solid currentColor;border-radius:.25rem}
+html[data-theme=eink] :is(.owl-message,.owl-capture){--owl-ink:#111;--owl-feather:#ddd;--owl-chest:#fff;--owl-accent:#333}
+html[data-theme=eink] .owl-clock{background:white;color:#111}
+html:not([data-theme=eink]) .owl-perch .owl-figure{animation:owl-arrives .28s ease-out both}
+@keyframes owl-arrives{from{transform:translateY(3px) rotate(-4deg);opacity:.8}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.owl-perch .owl-figure{animation:none!important}}
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.14</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
 const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db));syncSchedule();return true}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.');return false}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return iso(new Date())}
 function offset(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
@@ -1356,7 +1374,7 @@ function practiceView(){
     <div class="voice-controls"><button id="voiceStart" type="button" class="primary" onclick="startVoice(true)" hidden>Grabar y transcribir</button><button id="voiceAudioOnly" type="button" onclick="startVoice(false)" hidden>Solo audio</button></div>
     <div id="canteCapture" class="cante-capture" role="region" aria-label="Grabación en curso" hidden>
      <div class="cante-capture-head"><div class="cante-capture-copy"><p id="captureContext"></p><strong id="captureTitle"></strong><p id="captureKind"></p></div>
-      <span class="voice-live" id="voiceLive"><span id="voiceLiveLabel" role="status">Grabando</span><span id="voiceElapsed" aria-label="Tiempo de grabación">00:00</span></span></div>
+      <span class="voice-live" id="voiceLive"><span id="voiceLiveLabel" role="status">Grabando</span><span id="owlCaptureClock" class="owl-capture"><span id="owlCaptureIcon" hidden>${studyOwl()}</span><span id="voiceElapsed" aria-label="Tiempo de grabación">00:00</span></span></span></div>
      <div class="cante-capture-actions"><button id="voicePause" type="button" onclick="pauseVoice()" hidden>Pausar</button><button id="voiceResume" type="button" class="primary" onclick="resumeVoice()" hidden>Reanudar</button><button id="voiceStop" type="button" class="primary" onclick="stopVoice()" hidden>Detener</button><button id="voiceRetry" type="button" onclick="retryVoiceSpeech()" hidden>Reanudar dictado</button></div>
      <p id="voiceGuide" hidden></p>
     </div>
@@ -1509,6 +1527,7 @@ function voiceButtons(){
  const pause=$('voicePause'),resume=$('voiceResume');
  if(pause)pause.hidden=!canPause||paused;
  if(resume){resume.hidden=!canPause||!paused;resume.disabled=!!own?.pauseClosing}
+ const owlIcon=$('owlCaptureIcon');if(owlIcon)owlIcon.hidden=!(guidedActive||mentalMode);
  const liveLabel=$('voiceLiveLabel');
  if(liveLabel)liveLabel.textContent=own?.stopping?'Guardando…':own?.pending?'Micrófono…':paused?'En pausa':own?.textOnly?'Dictando':'Grabando';
  const dock=$('canteCapture'), select=$('canteScopeVoice');
@@ -1593,6 +1612,7 @@ function tickVoiceClock(){
  const displayed=inkOn()&&!s.stopping?5*Math.floor(secs/5):secs;
  const time=String(Math.floor(displayed/60)).padStart(2,'0')+':'+String(displayed%60).padStart(2,'0');
  if(field.textContent!==time)field.textContent=time;
+ const companion=document.querySelector?.('[data-owl-live]');if(companion&&companion.textContent!==time)companion.textContent=time;
  const other=$('inkVoiceTimer');if(other&&inkReader&&$('inkReader')?.open){
   const label=(s.pausedAt!==null?'En pausa · ':s.stopping?'Guardando · ':'Grabando · ')+time;
   if(other.textContent!==label)other.textContent=label;
@@ -2401,6 +2421,28 @@ function guidedNext(pending=false){
  const scores={...g.results,[g.ids[g.index]]:pending?null:g.review.grade};
  if(saveGuided(newGuidedPart(g.index+1,g.ids,scores)))guidedPresent(true);
 }
+function studyOwl(){
+ const src=`<svg class="owl-figure" viewBox="0 0 90 76" aria-hidden="true" focusable="false" stroke="var(--owl-ink)" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+ <path fill="var(--owl-feather)" d="M25 25 21 9l15 8c5-2 12-2 18 0l15-8-4 16c7 7 11 15 11 24 0 15-12 22-31 22S14 64 14 49c0-9 4-17 11-24Z"/>
+ <path fill="var(--owl-chest)" stroke="none" d="M20 38c0-12 14-18 25-8 12-10 25-4 25 8 0 9-7 12-12 16-6 5-18 5-24 0-5-4-14-7-14-16Z"/>
+ <path fill="none" d="M19 48c7 1 11 5 12 11m40-11c-7 1-11 5-12 11"/>
+ <ellipse cx="32.5" cy="36.5" rx="11" ry="10" fill="none"/><ellipse cx="57.5" cy="36.5" rx="11" ry="10" fill="none"/><path d="M44 36h2.5m-24-1.6-4-2m50 2 4-2" fill="none"/>
+ <g class="owl-eyes-open" fill="var(--owl-ink)" stroke="none"><circle cx="33" cy="37" r="2.9"/><circle cx="57" cy="37" r="2.9"/></g>
+ <g class="owl-eyes-closed" fill="none"><path d="M28 38q5-6 10 0m14 0q5-6 10 0"/></g>
+ <path fill="var(--owl-accent)" d="m41.5 46.5 3.5 4 3.5-4Z"/><path fill="none" d="M35 69v5m5-5v5m10-5v5m5-5v5"/>
+ <g class="owl-book-open"><path fill="var(--owl-ink)" d="M27 52q11-3 18 4 7-7 18-4v12q-10-2-18 4-8-6-18-4Z"/><path stroke="var(--owl-chest)" stroke-width="1.25" fill="none" d="M45 56v9m-15-9q6 0 11 3m19-3q-6 0-11 3"/></g>
+ <g class="owl-book-closed"><path fill="var(--owl-ink)" d="M33 53h24a2 2 0 0 1 2 2v9H33a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z"/><path stroke="var(--owl-chest)" stroke-width="1.1" d="M34 61h21"/></g>
+ <g class="owl-pencil"><path fill="var(--owl-chest)" d="m34 62 3-5 17-11 3 4-17 11Z"/></g>
+ <g class="owl-outer-listen" fill="none"><path d="M76 25q5 3 5 9m-3-15q9 5 9 15"/></g>
+ <g class="owl-star" fill="var(--owl-chest)"><path d="M75 5l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/><path d="M9 21v7m-3.5-3.5h7" fill="none"/></g>
+ </svg>`;
+ return src;
+}
+function owlMessage(state,copy,timer=''){
+ const repeat=timer==='round', live=timer==='live';
+ const time=repeat?'<span id="guideTime">00:00</span>':live?'<span data-owl-live>00:00</span>':timer==='finish'?'✓':'';
+ return `<div class="guide-prompt owl-message" data-owl="${state}"><div class="owl-perch">${studyOwl()}${time?`<span class="owl-clock" role="timer">${time}${repeat?'<small>Vuelta</small>':live?'<small>Cronómetro</small>':''}</span>`:''}</div><div class="owl-copy"><span class="owl-label">La lechuza</span><p>${copy}</p>${repeat?'<p id="guideNudge" role="status"></p>':''}</div></div>`;
+}
 function paintGuidedPanel(){
  const board=$('guidedBoard'),card=$('practiceCard'),picker=$('cantePicker'),launch=$('guidedLaunch');
  if(!board||!card||!picker||!launch)return;
@@ -2415,25 +2457,24 @@ function paintGuidedPanel(){
  ${g.step==='done'?'':`<p>Epígrafe ${g.index+1} de ${g.ids.length} · ${esc(label)}</p>`}</div><button type="button" onclick="leaveGuided()">${g.step==='done'?'Volver al esquema':'Salir y continuar luego'}</button></div>`;
  const progress=$('guidedProgress'), foot=$('guidedFooter');
  if(g.step==='done'){
-  progress.innerHTML=head+`<p>Has recorrido ${g.ids.length} epígrafes. ${passed} con cobertura suficiente${passed<g.ids.length?' y '+(g.ids.length-passed)+' pendientes de comprobar':''}.</p>${observedDifficultyHtml($('ct').value)}<p>Para cerrar, prueba a decir tu mapa mental del tema.</p><button class="primary" type="button" onclick="openMentalRoute('auto',true)">Mi esquema mental</button> <button type="button" onclick="startGuidedStudy(true)">Empezar otra sesión</button>`;foot.innerHTML='';return;
+  progress.innerHTML=head+`${owlMessage('done','<b>¡Tema recorrido!</b> ¿Cerramos con tu esquema mental?', 'finish')}<p>Has recorrido ${g.ids.length} epígrafes. ${passed} con cobertura suficiente${passed<g.ids.length?' y '+(g.ids.length-passed)+' pendientes de comprobar':''}.</p>${observedDifficultyHtml($('ct').value)}<p>Para cerrar, prueba a decir tu mapa mental del tema.</p><button class="primary" type="button" onclick="openMentalRoute('auto',true)">Mi esquema mental</button> <button type="button" onclick="startGuidedStudy(true)">Empezar otra sesión</button>`;foot.innerHTML='';return;
  }
  const step=['reading','repeat','attempt'].indexOf(g.step);
  const captions=['Leer y transcribir','Repetir sin mirar','Cante grabado'];
  progress.innerHTML=head+`<div class="guide-meter"><progress value="${g.index}" max="${g.ids.length}" aria-label="Epígrafes recorridos"></progress><span>${g.index}/${g.ids.length} recorridos</span></div>`+'<ol class="guide-cards">'+captions.map((text,i)=>`<li ${i===step?'aria-current="step"':''}><strong>${i+1}. ${text}</strong><small>${i<step?'✓ Hecho':i===step?'Ahora':'Pendiente'}</small></li>`).join('')+'</ol>';
  if(g.step==='reading'){
-  progress.innerHTML+='<p class="guide-prompt"><b>Venga, leemos.</b> Lee solo lo que tú contarías en el oral. Cuando lo tengas, guarda el texto y vamos a probar sin mirar.</p>';
+  progress.innerHTML+=owlMessage('read','<b>Venga, leemos.</b> Lee solo lo que tú contarías en el oral. Cuando lo tengas, guarda el texto y vamos a probar sin mirar.','live');
   foot.innerHTML='';return;
  }
  if(g.step==='repeat'){
   const reps=g.reps||0;
-  foot.innerHTML=`<p class="guide-prompt">${reps?'<b>Bien, una vuelta más hecha.</b> ¿Otra o te apetece probar el cante?':'<b>Ahora, sin mirar.</b> Dilo en voz alta y avísame cuando hayas acabado.'}</p><p><b>${reps}</b> ${reps===1?'vuelta':'vueltas'} sin mirar${reps>=4?' · '+guidedLevels[observedLevel({reps})].toLocaleLowerCase('es')+' en la práctica':''}.</p>
-   <p><b>Vuelta actual: <span id="guideTime">00:00</span></b></p><p id="guideNudge" role="status" class="guide-status"></p>
+  foot.innerHTML=`${owlMessage('repeat',reps?'<b>Bien, una vuelta más hecha.</b> ¿Otra o te apetece probar el cante?':'<b>Ahora, sin mirar.</b> Dilo en voz alta y avísame cuando hayas acabado.','round')}<p><b>${reps}</b> ${reps===1?'vuelta':'vueltas'} sin mirar${reps>=4?' · '+guidedLevels[observedLevel({reps})].toLocaleLowerCase('es')+' en la práctica':''}.</p>
    ${g.laps?.length?`<details><summary>Tiempo de cada vuelta</summary><ol start="${Math.max(1,g.reps-g.laps.length+1)}">${g.laps.map(t=>`<li>${guidedTimeLabel(t)}</li>`).join('')}</ol></details>`:''}
    <div class="guide-checks guide-open-reps"><button id="guideRep" type="button" onclick="guidedMark()">✓ He repetido una vez más</button><button type="button" class="primary" onclick="guidedReady()">Ya estoy lista para grabar</button></div>${observedDifficultyHtml($('ct').value)}`;tickGuidedRep();return;
  }
- progress.innerHTML+='<p class="guide-prompt"><b>Ahora cuéntamelo.</b> Graba el epígrafe como se lo contarías a Alfonso. No hace falta que lo digas palabra por palabra.</p>';
+ progress.innerHTML+=owlMessage('listen','<b>Ahora cuéntamelo.</b> Graba el epígrafe como se lo contarías a Alfonso. No hace falta que lo digas palabra por palabra.','live');
  const r=guidedHasTake(g)&&g.review?.signature===guidedSignature()?g.review:null;
- const result=r?`<p class="guide-prompt"><b>${r.passed?'Bien, ya lo tienes.':'Hay un par de cosas que puedes revisar.'}</b> ${r.passed?'Vamos al siguiente.':'Puedes probar otra vez o dejarlo pendiente y seguir.'}</p>
+ const result=r?`${owlMessage(r.passed?'done':'retry',r.passed?'<b>Bien, ya lo tienes.</b> Vamos al siguiente.':'<b>Hay un par de cosas que puedes revisar.</b> Puedes probar otra vez o dejarlo pendiente y seguir.',r.passed?'finish':'')}
   <details><summary>Ver nota y qué detectó la app</summary><p><b>${r.grade.toLocaleString('es-ES',{maximumFractionDigits:2})}/10</b> · ${r.covered}/${r.total} fragmentos aludidos por completo.</p>
   ${r.missing?.length?`<p>Fragmentos parciales o no detectados:</p><ul>${r.missing.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
   <small>Cobertura orientativa basada en lo que elegiste leer. No comprueba la corrección jurídica.</small></details>`:
@@ -2493,7 +2534,7 @@ function paintMentalRoute(){
  picker.dataset.mental=mentalMode;card.dataset.mental=mentalMode;
  const build=mentalMode==='build';
  $('mentalHead').innerHTML=`<div class="guide-top"><div><h3 id="mentalTitle" tabindex="-1">Mi esquema mental</h3><p>${build?'1 de 2 · Dibuja el camino':'2 de 2 · Recorre el tema sin mirar'}</p></div><button type="button" onclick="closeMentalRoute()">Salir</button></div>
-  <p class="guide-prompt">${build?'<b>¿En qué orden lo contarías?</b> Dicta tu esquema en pocas frases. Di «primero», «luego» o «por último», o escribe un paso por línea.':'<b>Ahora, sin apuntes.</b> Graba el recorrido de memoria. No hace falta cantar el tema completo.'}</p>`;
+  ${owlMessage(build?'map':'listen',build?'<b>¿En qué orden lo contarías?</b> Dicta tu esquema en pocas frases. Di «primero», «luego» o «por último», o escribe un paso por línea.':'<b>Ahora, sin apuntes.</b> Graba el recorrido de memoria. No hace falta cantar el tema completo.','live')}`;
  $('mentalFooter').innerHTML=build?`<details class="study-disclosure"><summary>Ver los pasos que comparará la app</summary><div id="mentalDraftSteps"></div></details>`:
   `<div class="row"><button id="mentalCompare" type="button" onclick="evaluateMentalRoute()">Comprobar el recorrido</button><button id="mentalEdit" type="button" onclick="openMentalRoute('build')">Editar mi esquema</button></div><div id="mentalResult" role="status"></div>`;
  paintMentalDraftSteps();
@@ -2554,7 +2595,7 @@ function evaluateMentalRoute(automatic=false){
  if(mentalMode!=='recall'||voiceSession||!panel||!map?.text)return;
  if(!text){panel.textContent='Hace falta texto del intento. Si falló el dictado, puedes pegar lo que dijiste y volver a comprobar.';return}
  const result=mentalAlign(map.text,text);
- panel.innerHTML=`<p class="guide-prompt"><b>${result.found} de ${result.rows.length} pasos detectados.</b> ${result.order}</p><ol class="mental-results">${result.rows.map(x=>`<li data-state="${x.state}"><details><summary><b>${x.state==='found'?(x.flipped?'↕ Orden distinto':'✓ Detectado'):x.state==='partial'?'≈ Detectado en parte':'○ No detectado'}</b> · ${esc(x.text)}</summary>
+ panel.innerHTML=`${owlMessage(result.found===result.rows.length?'done':'retry','<b>'+result.found+' de '+result.rows.length+' pasos detectados.</b> '+esc(result.order))}<ol class="mental-results">${result.rows.map(x=>`<li data-state="${x.state}"><details><summary><b>${x.state==='found'?(x.flipped?'↕ Orden distinto':'✓ Detectado'):x.state==='partial'?'≈ Detectado en parte':'○ No detectado'}</b> · ${esc(x.text)}</summary>
   ${x.evidence&&x.state!=='missed'?'<p><b>En tu intento:</b> '+esc(x.evidence)+'</p>':''}
   ${x.missing?.length?'<p>Números no detectados en ese fragmento: '+esc(x.missing.join(', '))+'.</p>':''}
   </details></li>`).join('')}</ol><small>La comparación es orientativa. Puede pasar por alto sinónimos o confundir ideas parecidas; no revisa si el contenido jurídico es correcto.</small>`;
