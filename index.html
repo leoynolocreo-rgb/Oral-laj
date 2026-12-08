@@ -365,7 +365,8 @@ html[data-theme=eink] #voiceInterim{display:none}
 html[data-theme=eink] .ink-reader-tools select{font-size:.84rem;min-height:43px;background:#fff;color:#111;width:100%;margin:0}
 .ink-reader-sizes{display:flex;gap:4px}
 html[data-theme=eink] .ink-reader-sizes button{min-width:43px;min-height:43px;padding:4px;margin:0}
-.ink-reader-body{position:relative;min-height:0;border-top:1px solid #111;padding-top:6px}
+.ink-reader-body{position:relative;min-height:0;border-top:1px solid #111;padding-top:6px;display:grid;grid-template-rows:auto minmax(0,1fr)}
+#inkReaderText{grid-row:2}
 .ink-reader-copy{font:var(--ink-reading-size,20px)/1.52 Georgia,'Noto Serif',serif;color:#111;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:.001em;margin:0;padding:0;border:0;border-radius:0;text-shadow:none}
 html[data-theme=eink] .ink-reader-copy{padding:0;border:0;border-radius:0}
 #inkReaderText{height:100%;overflow:auto;scrollbar-width:thin}
@@ -378,7 +379,14 @@ html[data-theme=eink] .ink-reader button:disabled{opacity:1;border-color:#aaa;co
  .ink-reader-inner{gap:4px;padding-block:5px}
  .ink-reader-top h2{-webkit-line-clamp:1}
 }
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.7</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+.voice-live[data-paused="true"]::before{background:#a67a18;border:1px solid currentColor}
+html[data-theme=eink] .voice-live[data-paused="true"]{border-style:dashed}
+.ink-reader-record{border-bottom:1px solid #111;padding:6px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ink-reader-record[hidden],.ink-reader-record [hidden]{display:none!important}
+.ink-reader-record span{font-size:.87rem;font-weight:700;font-variant-numeric:tabular-nums;margin-right:auto}
+html[data-theme=eink] .ink-reader-record button{min-height:44px;margin:0;padding:4px 8px}
+#packDownload:not([hidden]){display:inline-flex;min-height:44px;align-items:center;padding:6px 9px}
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.8</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
 const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db));syncSchedule();return true}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.');return false}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return iso(new Date())}
 function offset(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
@@ -825,7 +833,7 @@ function oralAppearance(){
  [['dark','Oscuro'],['light','Claro'],['eink','Tinta electrónica (BOOX)']].map(([m,l])=>'<button id="theme-'+m+'" aria-pressed="'+String(t===m)+'" onclick="setOralTheme(this.id.slice(6))">'+l+'</button>').join('')+
  '</div><small>El modo BOOX usa letra grande, blanco y negro y menos movimiento. Se guarda solo en este dispositivo.</small></section>';
 }
-function render(){if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); $('nav').innerHTML=['Inicio','Temario','Planning','Objetivos','Cantes','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${paceConfig()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" accept=".gz,.json,application/gzip,application/json" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" accept=".json,application/json" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}}let ocrDb;
+function render(){if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); $('nav').innerHTML=['Inicio','Temario','Planning','Objetivos','Cantes','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${localPackSettings()}${paceConfig()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}}let ocrDb;
 function openOcrDb(){
  if(ocrDb)return ocrDb;
  if(!('indexedDB' in window))return Promise.reject(Error('Almacenamiento no disponible'));
@@ -1174,7 +1182,7 @@ function practiceView(){
     <details class="study-disclosure" id="readingSavedAudio" hidden><summary>Grabaciones de referencia</summary><div id="readingSaved"></div></details>
    </div>
    <div class="cante-voice">
-    <div class="voice-controls"><button id="voiceStart" type="button" class="primary" onclick="startVoice(true)" hidden>Grabar y transcribir</button><button id="voiceAudioOnly" type="button" onclick="startVoice(false)" hidden>Solo audio</button><span class="voice-live" id="voiceLive" hidden>Grabando <span id="voiceElapsed" aria-label="Tiempo de grabación">00:00</span></span><button id="voiceStop" type="button" class="primary" onclick="stopVoice()" hidden>Detener</button><button id="voiceRetry" type="button" onclick="retryVoiceSpeech()" hidden>Reanudar dictado</button></div>
+    <div class="voice-controls"><button id="voiceStart" type="button" class="primary" onclick="startVoice(true)" hidden>Grabar y transcribir</button><button id="voiceAudioOnly" type="button" onclick="startVoice(false)" hidden>Solo audio</button><span class="voice-live" id="voiceLive" hidden><span id="voiceLiveLabel">Grabando</span> <span id="voiceElapsed" aria-label="Tiempo de grabación">00:00</span></span><button id="voicePause" type="button" onclick="pauseVoice()" hidden>Pausar</button><button id="voiceResume" type="button" class="primary" onclick="resumeVoice()" hidden>Reanudar</button><button id="voiceStop" type="button" class="primary" onclick="stopVoice()" hidden>Detener</button><button id="voiceRetry" type="button" onclick="retryVoiceSpeech()" hidden>Reanudar dictado</button></div>
     <p class="study-helper" id="voicePrivacy">El audio se guarda en tu dispositivo. El dictado puede procesar tu voz en línea; «Solo audio» no usa ese servicio.</p>
     <p id="voiceSupport" class="study-helper" hidden>Si aquí no hay dictado automático, toca el micrófono del teclado en «Tu transcripción».</p>
     <p id="voiceStatus" class="study-helper" role="status"></p><p id="voiceInterim" class="study-helper" aria-hidden="true"></p>
@@ -1243,11 +1251,12 @@ function voiceTranscriptAppend(s,text){
 }
 function voiceSetStatus(s){
  if(voiceKey()!==s.key||!$('voiceStatus'))return;
+ if(s.pausedAt!==null){voiceMessage('En pausa. Este tramo no se graba ni se transcribe.');return}
  const rec=s.rec&&!s.speechStatus?'Audio en marcha.':'';
  voiceMessage([rec,s.speechStatus].filter(Boolean).join(' '));
 }
 function voiceEngine(s){
- if(!VoiceRecognition||voiceSession!==s||s.stopping)return;
+ if(!VoiceRecognition||voiceSession!==s||s.stopping||s.pausedAt!==null||s.recognition)return;
  let recog,last=0;
  try{
   recog=new VoiceRecognition();s.recognition=recog;s.speechStatus='Iniciando dictado…';
@@ -1261,19 +1270,20 @@ function voiceEngine(s){
     const result=e.results[i];if(result.isFinal){voiceTranscriptAppend(s,result[0]?.transcript);last=i+1}
     else interim+=result[0]?.transcript||'';
    }
-   if(voiceKey()===s.key&&$('voiceInterim'))$('voiceInterim').textContent=interim;
+   if(voiceKey()===s.key&&$('voiceInterim'))$('voiceInterim').textContent=s.pausedAt===null?interim:'';
   };
   recog.onerror=e=>{
-   if(!usable()||s.stopping)return;
+   if(!usable()||s.stopping||s.pausedAt!==null)return;
    s.speechError=e.error;
    s.speechStatus=e.error==='not-allowed'||e.error==='service-not-allowed'?'Dictado no disponible. Revisa Siri y Dictado, o usa el micro del teclado.':e.error==='no-speech'?'El dictado no ha detectado voz.':'El dictado no está disponible ahora. Puedes usar el micro del teclado.';
    voiceSetStatus(s);
   };
   recog.onend=()=>{
    if(!usable())return;
-   s.recognition=null;clearTimeout(s.speechTimeout);
+   s.recognition=null;s.pauseClosing=false;clearTimeout(s.speechTimeout);clearTimeout(s.pauseLimit);
    if(voiceKey()===s.key&&$('voiceInterim'))$('voiceInterim').textContent='';
    if(s.stopping){voiceMaybeFinish(s);return}
+   if(s.pausedAt!==null){voiceButtons();return}
    if(s.rec){
     if(!s.speechError)s.speechStatus='El dictado se ha pausado. El audio sigue grabándose.';
     s.retrySpeech=true;voiceSetStatus(s);voiceButtons();
@@ -1295,7 +1305,7 @@ function voiceEngine(s){
  }
 }
 function retryVoiceSpeech(){
- const s=voiceSession;if(!s||s.stopping||s.recognition||!s.rec||s.key!==voiceKey())return;
+ const s=voiceSession;if(!s||s.stopping||s.pausedAt!==null||s.recognition||!s.rec||s.key!==voiceKey())return;
  s.speechError='';s.retrySpeech=false;voiceEngine(s);voiceButtons();voiceSetStatus(s);
 }
 function voiceButtons(){
@@ -1306,7 +1316,14 @@ function voiceButtons(){
  const exists=!!(voiceDraft()||voiceFailed.has(voiceKey()));
  start.hidden=!!own||exists||!VoiceRecognition;audio.hidden=!!own||exists||!capable;
  stop.hidden=!own;stop.disabled=!!own?.stopping;
- retry.hidden=!own?.retrySpeech||!own?.rec||!!own?.recognition||!!own?.stopping;
+ retry.hidden=!own?.retrySpeech||!own?.rec||!!own?.recognition||!!own?.stopping||own?.pausedAt!=null;
+ const paused=own?.pausedAt!=null, canPause=!!own?.started&&!own.pending&&!own.stopping&&(!own.rec||(typeof own.rec.pause==='function'&&typeof own.rec.resume==='function'));
+ const pause=$('voicePause'),resume=$('voiceResume');
+ if(pause)pause.hidden=!canPause||paused;
+ if(resume){resume.hidden=!canPause||!paused;resume.disabled=!!own?.pauseClosing}
+ const liveLabel=$('voiceLiveLabel');if(liveLabel)liveLabel.textContent=paused?'En pausa':'Grabando';
+ $('voiceLive')?.setAttribute?.('data-paused',String(paused));
+ paintInkRecorder(own,canPause);
  start.disabled=audio.disabled=!!s;
  if($('voiceSupport'))$('voiceSupport').hidden=!!VoiceRecognition;
  if($('voicePrivacy'))$('voicePrivacy').hidden=!VoiceRecognition||!!own||exists;
@@ -1314,13 +1331,63 @@ function voiceButtons(){
  if($('voiceAnother'))$('voiceAnother').hidden=!voiceDraft()||!voiceRow;
  tickVoiceClock();paintCanteEvalButton();
 }
+function voiceActiveMs(s,now=Date.now()){
+ const origin=s.started??s.requestedAt, end=s.endedAt??now;
+ const openGap=s.pausedAt===null?0:Math.max(0,end-s.pausedAt);
+ return Math.max(0,end-origin-(s.pausedMs||0)-openGap);
+}
+function armVoiceLimit(s){
+ clearTimeout(s.limit);
+ const remaining=Math.max(0,30*60*1000-voiceActiveMs(s));
+ s.limit=setTimeout(stopVoice,remaining);
+}
+function pauseVoice(){
+ const s=voiceSession;
+ if(!s||!s.started||s.pending||s.stopping||s.pausedAt!==null||s.key!==voiceKey())return;
+ if(s.rec&&(typeof s.rec.pause!=='function'||typeof s.rec.resume!=='function')){voiceMessage('Este navegador no permite pausar la grabación.');return}
+ try{s.rec?.pause()}catch{voiceMessage('No se pudo pausar. La grabación sigue en marcha.');return}
+ s.pausedAt=Date.now();s.retrySpeech=false;clearTimeout(s.limit);clearTimeout(s.speechTimeout);
+ if(s.recognition){
+  const recog=s.recognition;s.pauseClosing=true;
+  const clear=()=>{if(s.recognition!==recog)return;s.recognition=null;s.pauseClosing=false;voiceButtons()};
+  try{recog.stop()}catch{clear()}
+  if(s.recognition===recog)s.pauseLimit=setTimeout(()=>{
+   if(s.recognition!==recog||s.stopping)return;
+   clear();try{recog.abort()}catch{}
+  },1400);
+ }
+ if($('voiceInterim'))$('voiceInterim').textContent='';
+ voiceSetStatus(s);voiceButtons();
+}
+function resumeVoice(){
+ const s=voiceSession;
+ if(!s||s.pausedAt===null||s.pauseClosing||s.stopping||s.key!==voiceKey())return;
+ try{s.rec?.resume()}catch{voiceMessage('No se pudo reanudar. Puedes detener y guardar lo grabado.');return}
+ s.pausedMs+=Math.max(0,Date.now()-s.pausedAt);s.pausedAt=null;
+ s.speechStatus='';s.speechError='';s.retrySpeech=false;
+ if(s.wantWords)voiceEngine(s);
+ if(!s.rec&&!s.recognition){stopVoice();return}
+ voiceSetStatus(s);voiceButtons();armVoiceLimit(s);
+}
+function paintInkRecorder(s,canPause){
+ const bar=$('inkRecording'),pause=$('inkVoicePause'),resume=$('inkVoiceResume'),stop=$('inkVoiceStop'),scope=$('inkReaderScope');
+ if(!bar||!pause||!resume||!stop||!scope||!inkReader)return;
+ bar.hidden=!s;
+ pause.hidden=!canPause||s?.pausedAt!=null;
+ resume.hidden=!canPause||s?.pausedAt==null;resume.disabled=!!s?.pauseClosing;
+ stop.disabled=!!s?.stopping;scope.disabled=!!s;
+}
 function tickVoiceClock(){
  const field=$('voiceElapsed'),s=voiceSession;
  if(!field||!s||s.key!==voiceKey())return;
- const secs=Math.max(0,Math.floor(((s.endedAt||Date.now())-(s.started||s.requestedAt))/1000));
+ const secs=Math.floor(voiceActiveMs(s)/1000);
  const displayed=inkOn()&&!s.stopping?5*Math.floor(secs/5):secs;
  const time=String(Math.floor(displayed/60)).padStart(2,'0')+':'+String(displayed%60).padStart(2,'0');
  if(field.textContent!==time)field.textContent=time;
+ const other=$('inkVoiceTimer');if(other&&inkReader&&$('inkReader')?.open){
+  const label=(s.pausedAt!==null?'En pausa · ':s.stopping?'Guardando · ':'Grabando · ')+time;
+  if(other.textContent!==label)other.textContent=label;
+ }
 }
 function paintCanteEvalButton(){
  const b=$('canteEvaluate');if(!b)return;
@@ -1414,13 +1481,13 @@ async function startVoice(wantWords){
  if(!key||voiceSession||voiceDraft(key)||voiceFailed.has(key))return;
  const canAudio=!!(navigator.mediaDevices?.getUserMedia&&globalThis.MediaRecorder);
  if((!canAudio&&!wantWords)||(wantWords&&!VoiceRecognition)){voiceMessage('Usa el micrófono del teclado para dictar en el cuadro.');return}
- const s={key,pending:canAudio,chunks:[],audioDone:!canAudio,requestedAt:Date.now(),wantWords,
+ const s={key,pending:canAudio,chunks:[],audioDone:!canAudio,requestedAt:Date.now(),wantWords,pausedAt:null,pausedMs:0,pauseClosing:false,
    speechStatus:canAudio?'Permite el acceso al micrófono para empezar.':''};
  voiceSession=s;voiceButtons();voiceSetStatus(s);
  if(!canAudio){
   readingFreshRecording(s);voiceEngine(s);
   if(!s.recognition){voiceSession=null;voiceButtons()}
-  else {s.started=Date.now();voiceButtons();s.limit=setTimeout(stopVoice,30*60*1000);}
+  else {s.started=Date.now();voiceButtons();armVoiceLimit(s);}
   return;
  }
  try{
@@ -1440,7 +1507,7 @@ async function startVoice(wantWords){
   recorder.onerror=()=>{s.audioError='La grabación de audio se interrumpió.';stopVoice()};
   recorder.start(1000);s.started=Date.now();s.speechStatus='';readingFreshRecording(s);
   if(wantWords)voiceEngine(s);
-  voiceSetStatus(s);voiceButtons();s.limit=setTimeout(stopVoice,30*60*1000);
+  voiceSetStatus(s);voiceButtons();armVoiceLimit(s);
  }catch(e){
   voiceEndTracks(s);s.audioDone=true;s.pending=false;s.rec=null;
   if(voiceSession!==s||s.stopping)return;
@@ -1450,10 +1517,10 @@ async function startVoice(wantWords){
 }
 function stopVoice(){
  const s=voiceSession;if(!s||s.stopping)return;
- s.stopping=true;s.endedAt??=Date.now();clearTimeout(s.limit);clearTimeout(s.speechTimeout);voiceButtons();
+ s.stopping=true;s.endedAt??=Date.now();clearTimeout(s.limit);clearTimeout(s.speechTimeout);clearTimeout(s.pauseLimit);voiceButtons();
  if(s.pending){voiceSession=null;voiceButtons();voiceMessage('Grabación cancelada.');return}
  if(voiceKey()===s.key)voiceMessage('Guardando…');
- if(s.recognition){try{s.recognition.stop()}catch{s.recognition=null}}
+ if(s.recognition&&!s.pauseClosing){try{s.recognition.stop()}catch{s.recognition=null}}
  if(s.rec&&s.rec.state!=='inactive'){try{s.rec.stop()}catch{s.audioDone=true}}
  else if(!s.rec)s.audioDone=true;
  if(s.recognition){
@@ -1472,7 +1539,7 @@ async function voiceMaybeFinish(s){
  if(voiceSession!==s||!s.stopping||s.recognition||!s.audioDone||s.finishing)return;
  s.finishing=true;clearTimeout(s.stopLimit);clearTimeout(s.audioLimit);voiceEndTracks(s);
  let message=s.audioError||'No se guardó audio.';
- const seconds=Math.max(0,((s.endedAt||Date.now())-(s.started||s.requestedAt))/1000);
+ const seconds=voiceActiveMs(s)/1000;
  if(s.blob){
   const row={id:globalThis.crypto?.randomUUID?.()||'audio-'+Date.now()+'-'+Math.random().toString(36).slice(2),blob:s.blob,seconds,at:Date.now()};
   try{
@@ -2830,6 +2897,69 @@ function initOralSync(){
  setInterval(tickSync,45000);tickSync();
 }
 
+const localPackKind='oral-laj-temario-portable-v1';
+const localPackMax=29*1024*1024;
+let localPackUrl='';
+function topicStoreRead(dbName,name){
+ return dbName.then(d=>new Promise((res,rej)=>{
+  const tx=d.transaction(name,'readonly'), cursor=tx.objectStore(name).openCursor(), entries={};
+  cursor.onsuccess=()=>{const c=cursor.result;if(!c)return;entries[c.key]=c.value;c.continue()};
+  tx.oncomplete=()=>res(entries);tx.onabort=()=>rej(tx.error||Error('No se pudo leer el temario.'));
+ }));
+}
+function topicStoreWrite(dbName,name,entries){
+ return dbName.then(d=>new Promise((res,rej)=>{
+  const tx=d.transaction(name,'readwrite'), store=tx.objectStore(name);
+  for(const [id,value] of Object.entries(entries))store.put(value,id);
+  tx.oncomplete=()=>res();tx.onabort=()=>rej(tx.error||Error('No se pudo escribir todo el temario.'));
+ }));
+}
+function validateLocalPack(data){
+ if(!data||data.kind!==localPackKind||!data.texts||!data.outlines||Array.isArray(data.texts)||Array.isArray(data.outlines))
+  throw Error('Selecciona el archivo Temario-Oral-LAJ.json creado en el otro dispositivo.');
+ const ids=new Set(topics.map(t=>t.id)), texts=Object.entries(data.texts), outlines=Object.entries(data.outlines);
+ if(!texts.length&&!outlines.length)throw Error('El archivo no contiene textos ni fichas.');
+ if(texts.length>ids.size||outlines.length>ids.size||texts.some(([id,t])=>!ids.has(id)||typeof t!=='string'||!t.trim()||t.length>250000)||
+    outlines.some(([id,o])=>!ids.has(id)||!verifyOutline(o)))throw Error('El archivo contiene textos o fichas que no reconoce Oral LAJ.');
+ return {texts:data.texts,outlines:data.outlines,nt:texts.length,no:outlines.length};
+}
+async function prepareLocalPack(){
+ const button=$('packPrepare'),status=$('packStatus'),link=$('packDownload');if(!status||!link)return;
+ button.disabled=true;link.hidden=true;status.textContent='Preparando el archivo local…';
+ try{
+  const [texts,outlines]=await Promise.all([topicStoreRead(openOcrDb(),'texts'),topicStoreRead(openOutlineDb(),'sections')]);
+  const data={kind:localPackKind,texts,outlines}, values=validateLocalPack(data);
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  if(blob.size>localPackMax)throw Error('El paquete es demasiado grande. Usa los dos archivos originales por separado.');
+  if(localPackUrl)URL.revokeObjectURL(localPackUrl);
+  localPackUrl=URL.createObjectURL(blob);link.href=localPackUrl;link.hidden=false;
+  status.textContent=values.nt+' textos y '+values.no+' fichas listos para descargar.';
+ }catch(e){status.textContent=e.message||'No se pudo preparar el archivo.'}
+ finally{button.disabled=false}
+}
+async function importLocalPack(input){
+ const f=input.files?.[0],status=$('packStatus');if(!f||!status)return;
+ input.disabled=true;status.textContent='Revisando el archivo…';
+ try{
+  if(f.size>localPackMax)throw Error('El archivo supera el límite para un paquete de temario.');
+  const result=validateLocalPack(JSON.parse(await f.text()));
+  await topicStoreWrite(openOcrDb(),'texts',result.texts);
+  await topicStoreWrite(openOutlineDb(),'sections',result.outlines);
+  outlineImportEpoch++;outlinesInMemory.clear();
+  await Promise.all([showOcrCount(),showOutlineCount()]);
+  status.textContent='Importados '+result.nt+' textos y '+result.no+' fichas. El planning, los cantes y los audios siguen igual.';
+ }catch(e){status.textContent=e instanceof SyntaxError?'No se reconoce el archivo. Selecciona Temario-Oral-LAJ.json.':e.message||'No se pudo importar todo el temario.'}
+ finally{input.value='';input.disabled=false}
+}
+function localPackSettings(){
+ return `<section class="study-group"><h2>Pasar los apuntes al BOOX</h2>
+  <p>Prepara un solo archivo con el OCR y las fichas que ya tienes guardados aquí. No se envía a Cloudflare.</p>
+  <div class="row"><button id="packPrepare" type="button" onclick="prepareLocalPack()">Preparar archivo</button><a id="packDownload" download="Temario-Oral-LAJ.json" hidden>Descargar temario</a></div>
+  <label>En el BOOX, importar Temario-Oral-LAJ.json <input type="file" onchange="importLocalPack(this)"></label>
+  <p class="study-helper">No abras el JSON como libro. Guárdalo y selecciónalo aquí desde Descargas o desde la carpeta de BOOXDrop.</p>
+  <p id="packStatus" role="status"></p></section>`;
+}
+
 function reloadOralShell(){
  if(voiceSession){alert('Detén el audio antes de actualizar la app.');return}
  if(navigator.onLine===false){alert('Conéctate a internet para actualizar.');return}
@@ -2881,7 +3011,7 @@ function inkReaderMarkup(){
    <div class="ink-reader-tools"><label class="ink-select">Apartado<select id="inkReaderScope" aria-label="Apartado de lectura" onchange="inkChangeScope(this.value)"></select></label><div class="ink-reader-options">
     <label class="ink-select">Texto<select id="inkReaderSource" aria-label="Texto de lectura" onchange="inkChangeSource(this.value)"><option value="notes">Apuntes</option><option value="reading">Mi lectura</option></select></label>
     <div class="ink-reader-sizes" aria-label="Tamaño de letra"><button type="button" id="inkSmaller" onclick="inkShiftSize(-1)" aria-label="Letra más pequeña">A−</button><button type="button" id="inkBigger" onclick="inkShiftSize(1)" aria-label="Letra más grande">A+</button></div></div></div>
-   <div class="ink-reader-body"><article id="inkReaderText" class="ink-reader-copy" tabindex="0" aria-label="Página de apuntes"></article><div id="inkReaderMeasure" class="ink-reader-copy" aria-hidden="true"></div></div>
+   <div class="ink-reader-body"><div id="inkRecording" class="ink-reader-record" hidden><span id="inkVoiceTimer" aria-label="Estado de grabación"></span><button id="inkVoicePause" type="button" onclick="pauseVoice()" hidden>Pausar</button><button id="inkVoiceResume" type="button" onclick="resumeVoice()" hidden>Reanudar</button><button id="inkVoiceStop" type="button" onclick="stopVoice()">Detener</button></div><article id="inkReaderText" class="ink-reader-copy" tabindex="0" aria-label="Página de apuntes"></article><div id="inkReaderMeasure" class="ink-reader-copy" aria-hidden="true"></div></div>
    <div class="ink-reader-paging"><button type="button" id="inkPrev" onclick="inkFlip(-1)">‹ Anterior</button><span id="inkReaderPage" aria-live="polite"></span><button type="button" id="inkNext" onclick="inkFlip(1)">Siguiente ›</button></div>
   </div>
  </dialog>`;
@@ -2908,7 +3038,7 @@ async function openInkReader(scope){
  $('inkReaderTopic').textContent=topic.m+' · Tema '+topic.n;
  $('inkReaderScope').innerHTML=available.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('');
  if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');
- inkSetPart();
+ inkSetPart();voiceButtons();
  $('inkReaderClose')?.focus?.({preventScroll:true});
  if(typeof ResizeObserver==='function'){
   inkResize?.disconnect();inkResize=new ResizeObserver(()=>{
@@ -2931,7 +3061,7 @@ function inkSetPart(){
  inkLayout(bookmark?.len===r.text.length?bookmark.at:0);
 }
 function inkChangeScope(id){
- const r=inkReader;if(!r)return;
+ const r=inkReader;if(!r||voiceSession)return;
  const i=r.available.findIndex(p=>p.id===id);if(i<0||i===r.i)return;
  inkSavePosition();r.i=i;inkSetPart();
 }
