@@ -548,7 +548,35 @@ html:not([data-theme=eink]) .owl-perch .owl-figure{animation:owl-arrives .28s ea
 .guide-coach .coach-link{color:inherit;text-decoration:underline;background:transparent;border:0;padding:0 .2rem;text-align:left}
 #coachExampleStatus:not(:empty),#coachSpeechStatus:not(:empty){margin-top:.35rem}
 html[data-theme=eink] .coach-bubble{border-radius:0;background:#fff;color:#111}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.18</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+
+.doc-edit-entry{font-size:.84rem;margin:.25rem 0 .45rem}
+.doc-editor{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(1020px,100%);height:100vh;height:100dvh;max-width:100%;max-height:100%;padding:0;overflow:hidden;border:1px solid currentColor}
+.doc-editor[open]{display:flex;flex-direction:column}
+.doc-editor header,.doc-editor footer{position:static;background:inherit;color:inherit;padding:.65rem .82rem;display:block}
+.doc-editor header{border-bottom:1px solid currentColor}
+.doc-editor header h2,.doc-editor header p,.doc-editor footer p,.doc-editor h3{margin:0}
+.doc-editor header p,.doc-editor .doc-note{margin-top:.25rem;font-size:.81rem}
+.doc-edit-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;margin-top:.4rem}
+.doc-edit-switch button[aria-pressed=true]{border:2px solid currentColor;font-weight:750}
+.doc-editor button{min-height:44px}
+.doc-edit-body{flex:1;min-height:0;overflow:auto;padding:.65rem .82rem}
+.doc-edit-pane{min-width:0;overflow-wrap:anywhere}
+.doc-edit-pane .row{margin:.4rem 0}
+.doc-edit-pane textarea{box-sizing:border-box;width:100%;min-height:180px;height:40dvh;resize:vertical;font:inherit;font-size:clamp(16px,3vw,20px);line-height:1.55;padding:.6rem;margin-top:.35rem}
+.doc-edit-source{white-space:pre-wrap;overflow:auto;max-height:49dvh;min-height:7rem;border:1px solid currentColor;border-radius:.45rem;padding:.65rem;font-size:clamp(16px,3vw,20px);line-height:1.6;user-select:text}
+.doc-edit-suggestion{display:flex;justify-content:space-between;align-items:center;gap:.45rem;padding:.3rem 0}
+.doc-edit-suggestion small{display:block;color:inherit;font-size:.74rem}
+.doc-editor footer{border-top:1px solid currentColor;padding-bottom:max(.45rem,env(safe-area-inset-bottom))}
+#docEditFeedback:not(:empty){font-size:.82rem;margin-bottom:.3rem}
+#docEditImage{display:block;max-width:100%;height:auto;margin:.65rem auto}
+.doc-editor:not([data-panel=source]) #docEditSourcePane,.doc-editor:not([data-panel=draft]) #docEditDraftPane,.doc-editor:not([data-panel=image]) #docEditImagePane{display:none}
+@media(min-width:650px){
+ .doc-editor:not([data-panel=image]) .doc-edit-body{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:.8rem;align-items:start}
+ .doc-editor:not([data-panel=image]) :is(#docEditSourcePane,#docEditDraftPane){display:block}
+ .doc-editor #docEditSourcePane{border-inline-start:1px solid currentColor;padding-inline-start:.55rem}
+}
+html[data-theme=eink] .doc-editor :is(button,textarea,.doc-edit-source){background:white;color:#111;box-shadow:none}
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.19</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -1802,6 +1830,7 @@ function practiceView(){
     <p id="voiceStatus" class="study-helper" role="status"></p><p id="voiceInterim" class="study-helper" aria-hidden="true"></p>
    <button id="guidedVoiceDetails" class="guide-link" type="button" aria-controls="guideTakeDetails" aria-expanded="false" onclick="toggleGuidedVoiceDetails()">Ver transcripción y audio</button>
    <div id="guideTakeDetails" class="guide-take-details">
+   <button id="docEditorOpen" class="doc-edit-entry" type="button" onclick="openDocEditor()">Editar y cotejar</button>
    <label class="study-field study-transcript"><span id="transcriptCaption">Tu transcripción (opcional)</span><textarea id="transcript" placeholder="Pega aquí la transcripción del cante" oninput="keepPracticeDraft(this.value)"></textarea></label>
    <details class="study-disclosure reference-compare" id="transcriptOCR" ontoggle="if(this.open)paintDictationOCR()"><summary>Revisar el dictado con el OCR</summary><div id="transcriptOCRNotes"></div></details>
     <div id="voicePlayback" hidden><strong>Toma actual</strong><audio id="voicePlayer" controls preload="metadata"></audio><div class="voice-take-actions"><button type="button" id="voiceAnother" onclick="prepareVoiceRetake()" hidden>Preparar otra toma</button><a id="voiceDownload" download>Descargar</a><button type="button" class="voice-secondary" onclick="removeVoiceDraft()">Borrar audio</button></div></div>
@@ -1830,6 +1859,37 @@ function practiceView(){
    <details class="study-disclosure"><summary>Historial de cantes</summary><div id="practiceHistory"></div></details>
    </details>
   </section>
+  <dialog id="docEditor" class="cante-edit doc-editor" aria-labelledby="docEditTitle" onclose="clearDocEditor(this)" oncancel="cancelDocEditor(event)">
+   <header><h2 id="docEditTitle" tabindex="-1"></h2><p id="docEditPart"></p>
+    <div id="docEditSwitch" class="doc-edit-switch" role="group" aria-label="Vista del editor">
+     <button type="button" data-panel="draft" onclick="setDocPanel('draft')">Mi texto</button>
+     <button type="button" data-panel="source" onclick="setDocPanel('source')">Apuntes</button>
+     <button type="button" data-panel="image" onclick="setDocPanel('image')">Imagen</button>
+    </div>
+   </header>
+   <div class="doc-edit-body">
+    <div id="docEditDraftPane" class="doc-edit-pane">
+     <h3 id="docEditDraftTitle" tabindex="-1"><label for="docEditValue">Mi texto</label></h3>
+     <textarea id="docEditValue" oninput="docEditInput()" placeholder="Corrige, dicta con el teclado o pega tu texto"></textarea>
+     <button id="docEditCheck" type="button" onclick="checkDocDifferences()">Buscar posibles erratas</button>
+     <div id="docEditHints"></div>
+    </div>
+    <div id="docEditSourcePane" class="doc-edit-pane">
+     <h3>Mis apuntes</h3><p class="doc-note" id="docEditSourceKind"></p>
+     <div class="row"><button id="docEditBack" type="button" onclick="flipDocParagraph(-1)" aria-label="Párrafo anterior">←</button><span id="docEditSourceCount" aria-live="polite"></span><button id="docEditForward" type="button" onclick="flipDocParagraph(1)" aria-label="Párrafo siguiente">→</button></div>
+     <div id="docEditSourceText" class="doc-edit-source" tabindex="0" aria-label="Texto de los apuntes"></div>
+     <button id="docEditMatch" type="button" onclick="findDocParagraph()">Buscar el párrafo más parecido</button>
+     <p class="doc-note">Consultar los apuntes no añade nada a tu referencia automáticamente.</p>
+    </div>
+    <div id="docEditImagePane" class="doc-edit-pane">
+     <h3>Una página de tus apuntes</h3>
+     <p>Úsala para comprobar un número o palabra que el OCR haya leído mal. La imagen no se analiza automáticamente.</p>
+     <label>Elegir una imagen desde este dispositivo<input id="docEditFile" type="file" accept="image/*,.heic,.heif" onchange="pickDocImage(this)"></label>
+     <p id="docEditImageStatus" role="status"></p><img id="docEditImage" alt="Página de apuntes seleccionada" onerror="if(this.hasAttribute('src')){$('docEditImageStatus').textContent='No pude mostrar este formato. Prueba con una imagen JPG o PNG.';this.hidden=true}" hidden>
+    </div>
+   </div>
+   <footer><p id="docEditFeedback" role="status" aria-live="polite"></p><div class="row"><button type="button" class="primary" onclick="commitDocEditor()">Guardar cambios</button><button type="button" onclick="$('docEditor').close()">Salir sin guardar</button></div></footer>
+  </dialog>
   <dialog id="guideCoachDialog" class="cante-edit guide-coach" aria-labelledby="coachTitle" onclose="if(!this.open){clearCoachSpeech();guidedCoach=null}">
    <div class="coach-top"><h2 id="coachTitle" tabindex="-1">Repaso con la lechuza</h2><button type="button" onclick="closeGuidedCoach()">Volver</button></div>
    <p class="coach-progress" id="coachProgress"></p><div id="coachContent"></div>
@@ -1987,6 +2047,7 @@ function voiceButtons(){
  if($('voicePrivacy'))$('voicePrivacy').textContent=guidedActive?'El dictado puede procesar tu voz en línea.':readingMode?'Solo se guarda texto. El dictado puede procesar tu voz en línea.':'El audio se guarda en tu dispositivo. El dictado puede procesar tu voz en línea; «Solo audio» no usa ese servicio.';
  const compare=$('transcriptOCR');if(compare){if(own&&compare.open)compare.open=false;compare.hidden=!!own;}
  if($('voicePrivacy'))$('voicePrivacy').hidden=!VoiceRecognition||!!own||exists;
+ if($('docEditorOpen'))$('docEditorOpen').hidden=!!s||!!mentalMode;
  if($('voiceLive'))$('voiceLive').hidden=!own;
  if($('voiceAnother'))$('voiceAnother').hidden=!voiceDraft()||!voiceRow;
  tickVoiceClock();paintCanteEvalButton();
@@ -2554,13 +2615,145 @@ function practiceDraftId(){
  return topic?(readingMode?'lectura:':'')+topic+':'+(activeReadingPart()):'';
 }
 function keepPracticeDraft(value){
- const key=practiceDraftId();if(!key)return;
- db.practiceDrafts??={};
+ const key=practiceDraftId();if(!key)return false;
+ db.practiceDrafts??={};const before=db.practiceDrafts[key];
  if(value.trim())db.practiceDrafts[key]=value;else delete db.practiceDrafts[key];
- save();paintCanteEvalButton();guidedInvalidate();
+ if(!save()){if(before===undefined)delete db.practiceDrafts[key];else db.practiceDrafts[key]=before;return false}
+ paintCanteEvalButton();guidedInvalidate();
  if(mentalMode==='build')paintMentalDraftSteps();
  if(mentalMode==='recall'){const r=$('mentalResult');if(r)r.textContent='Si corregiste la transcripción, vuelve a comparar.';}
+ return true;
 }
+/* Editor only edits the active draft. Source text and local page images stay read-only. */
+let docEdit=null;
+function openDocEditor(){
+ const box=$('transcript'),dlg=$('docEditor');
+ if(!box||!dlg||dlg.open||voiceSession||mentalMode)return;
+ const topic=$('ct')?.value,key=practiceDraftId(), part=currentSection();
+ const scan=ocrForActiveScope();
+ const source=scan.text?(isGuidedIntro()?'Apuntes de esta introducción':'OCR vinculado a este apartado'):(part?.text||!part&&db.texts?.[topic]?'Apuntes guardados':'Sin apuntes vinculados');
+ const sourceText=scan.text||part?.text||(!part?db.texts?.[topic]:'')||'';
+ const rows=oralParagraphs(sourceText).map(x=>x.text);
+ docEdit={key,initial:box.value,sourceText,source,rows:rows.length?rows:sourceText?[sourceText]:[],page:0,panel:'draft',url:'',suggestions:[],spot:null};
+ $('docEditTitle').textContent=readingMode?'Editar mi referencia':'Editar mi transcripción';
+ $('docEditPart').textContent=part?.label||'Tema completo';
+ $('docEditSourceKind').textContent=source;
+ const edit=$('docEditValue');edit.value=box.value;edit.scrollTop=0;edit.setSelectionRange(box.selectionStart||0,box.selectionEnd||0);
+ $('docEditFeedback').textContent='';$('docEditHints').replaceChildren();
+ $('docEditImageStatus').textContent='';
+ $('docEditFile').value='';
+ if(edit.value.trim()&&docEdit.rows.length)findDocParagraph(false);
+ setDocPanel('draft',false);paintDocParagraph();
+ dlg.showModal();$('docEditTitle').focus({preventScroll:true});
+}
+function paintDocParagraph(){
+ const d=docEdit;if(!d)return;
+ const n=d.rows.length, box=$('docEditSourceText');
+ box.textContent=n?d.rows[d.page]:'No hay texto OCR vinculado a este apartado. Puedes consultar una imagen de tus apuntes o importar el OCR en Ajustes.';
+ box.scrollTop=0;
+ $('docEditSourceCount').textContent=n?(d.page+1)+' de '+n:'';
+ $('docEditBack').disabled=!n||d.page===0;
+ $('docEditForward').disabled=!n||d.page>=n-1;
+ $('docEditMatch').disabled=!n;
+ $('docEditCheck').disabled=!n;
+}
+function flipDocParagraph(by){
+ if(!docEdit)return;
+ docEdit.page=Math.max(0,Math.min(docEdit.rows.length-1,docEdit.page+by));paintDocParagraph();
+}
+function setDocPanel(panel,moveFocus=true){
+ const d=docEdit;if(!d||!['draft','source','image'].includes(panel))return;
+ d.panel=panel;$('docEditor').dataset.panel=panel;
+ for(const b of $('docEditSwitch').querySelectorAll('button')){
+  const on=b.dataset.panel===panel;
+  b.setAttribute('aria-pressed',String(on));
+ }
+ if(moveFocus&&panel==='draft')$('docEditDraftTitle').focus({preventScroll:true});
+}
+function docEditInput(){
+ if(!docEdit)return;
+ docEdit.suggestions=[];
+ $('docEditHints').replaceChildren();
+ $('docEditFeedback').textContent='';
+}
+function findDocParagraph(announce=true){
+ const d=docEdit, box=$('docEditValue');if(!d||!box||!d.rows.length)return false;
+ const a=box.selectionStart,b=box.selectionEnd,v=box.value;
+ const start=v.lastIndexOf('\n\n',Math.max(0,a-1))+2;
+ const end=v.indexOf('\n\n',Math.max(a,b));
+ const piece=(a!==b?v.slice(a,b):v.slice(Math.max(0,start===1?0:start),end<0?v.length:end)).trim()||v.trim();
+ const f=oralFeatures(piece.slice(0,1800),true);
+ let best=-1,score=0;
+ d.rows.forEach((s,i)=>{
+  const row=oralFeatures(s,true);
+  const hits=[...f.terms].filter(x=>row.terms.has(x)).length;
+  if(hits<3)return;
+  const weight=hits/(Math.sqrt(Math.max(f.terms.size,1)*Math.max(row.terms.size,1)))+Math.min(.2,[...f.refs].filter(x=>row.refs.has(x)).length*.1);
+  if(weight>score){best=i;score=weight}
+ });
+ if(best<0||score<.27){
+  if(announce)$('docEditFeedback').textContent='No encontré un párrafo suficientemente parecido. Puedes recorrer los apuntes con las flechas.';
+  return false;
+ }
+ d.page=best;paintDocParagraph();
+ if(announce)$('docEditFeedback').textContent='Párrafo parecido, no necesariamente idéntico: '+(best+1)+' de '+d.rows.length+'.';
+ return true;
+}
+function checkDocDifferences(){
+ const d=docEdit,box=$('docEditValue');if(!d||!box||!d.sourceText)return;
+ if(!box.value.trim()){$('docEditFeedback').textContent='Escribe o pega tu texto para buscar posibles erratas.';return}
+ d.spot=box.value;d.suggestions=ocrCorrections(box.value,d.sourceText);
+ const target=$('docEditHints');
+ target.innerHTML=d.suggestions.map((q,i)=>`<div class="doc-edit-suggestion"><span><strong>${esc(q.old)} → ${esc(q.next)}</strong>${q.number?'<small>Revisa este número en el original.</small>':''}</span><button type="button" aria-label="Cambiar ${esc(q.old)} por ${esc(q.next)}" onclick="applyDocDifference(${i})">Aplicar</button></div>`).join('');
+ $('docEditFeedback').textContent=d.suggestions.length?'Son sugerencias; compruébalas antes de aplicar.':'No encontré erratas claras de una palabra. No se ha cambiado nada.';
+}
+function applyDocDifference(index){
+ const d=docEdit, box=$('docEditValue'),q=d?.suggestions?.[index];
+ if(!q||d.spot!==box.value||box.value.slice(q.at,q.at+q.old.length)!==q.old)return;
+ box.setRangeText(q.next,q.at,q.at+q.old.length,'end');
+ checkDocDifferences();
+ $('docEditFeedback').textContent='Cambio aplicado al borrador: «'+q.old+'» → «'+q.next+'».';
+ $('docEditValue').focus({preventScroll:true});
+}
+function pickDocImage(input){
+ const f=input.files?.[0],d=docEdit;if(!f||!d)return;
+ if(f.size>32*1024*1024||!/^image\/(?:png|jpe?g|webp|gif|heic|heif|avif|bmp|tiff)$/i.test(f.type)&&!(!f.type&&/\.(?:png|jpe?g|webp|heic|heif|gif|avif|bmp|tiff)$/i.test(f.name))){
+  $('docEditImageStatus').textContent='Elige una imagen de hasta 32 MB, por ejemplo JPG o PNG. Aquí no se abren ZIP ni PDF.';return;
+ }
+ if(d.url)URL.revokeObjectURL(d.url);
+ d.url=URL.createObjectURL(f);
+ const picture=$('docEditImage');
+ picture.hidden=false;picture.src=d.url;
+ $('docEditImageStatus').textContent='Imagen abierta solo en este dispositivo. No se guarda al cerrar.';
+}
+function clearDocEditor(dialog){
+ if(dialog.open)return;
+ if(docEdit?.url)URL.revokeObjectURL(docEdit.url);
+ const img=$('docEditImage');if(img){img.removeAttribute('src');img.hidden=true;}
+ docEdit=null;
+}
+function cancelDocEditor(e){
+ const d=docEdit;
+ if(d&&$('docEditValue')?.value!==d.initial){
+  e.preventDefault();$('docEditFeedback').textContent='Tienes cambios sin guardar. Elige Guardar cambios o Salir sin guardar.';
+ }
+}
+function commitDocEditor(){
+ const d=docEdit,edit=$('docEditValue'),box=$('transcript');
+ if(!d||!edit||!box||voiceSession||d.key!==practiceDraftId())return;
+ const value=edit.value, old=box.value;
+ if(value!==d.initial){
+  box.value=value;
+  if(!keepPracticeDraft(value)){
+   box.value=old;$('docEditFeedback').textContent='No pude guardar el borrador. Tu texto sigue abierto aquí.';return;
+  }
+ }
+ box.setSelectionRange(edit.selectionStart,edit.selectionEnd);
+ $('docEditor').close();
+ if(guidedActive&&!readingMode&&guidedHasTake(guidedState())&&value.trim()&&value!==d.initial)evaluateGuided();
+ if(readingMode&&$('result'))$('result').textContent='Borrador guardado. Guarda la referencia cuando esté lista.';
+}
+
 function paintCanteStep(){
  $('practiceCard').hidden=!practiceOpen;
  $('canteBrowse').hidden=practiceOpen||guidedActive||!!mentalMode;
@@ -3338,7 +3531,7 @@ function advanceGuidedCoach(){
 function coachEditOriginal(){
  closeGuidedCoach();
  if(!$('practiceCard')?.hasAttribute('data-guide-details'))toggleGuidedVoiceDetails();
- $('transcript')?.focus();
+ openDocEditor();
 }
 function closeGuidedCoach(){
  clearCoachSpeech();
@@ -3387,7 +3580,7 @@ function guidedNext(pending=false,skipIntro=false){
  if(saveGuided(planned))guidedPresent(true);
 }
 function studyOwl(){
- const src=`<svg class="owl-figure" viewBox="0 0 90 76" aria-hidden="true" focusable="false" stroke="var(--owl-ink)" stroke-width="2.18" stroke-linecap="round" stroke-linejoin="round">
+ const src=`<svg class="owl-figure" viewBox="0 0 90 76" aria-hidden="true" focusable="false" stroke="var(--owl-ink)" stroke-width="2.19" stroke-linecap="round" stroke-linejoin="round">
  <path fill="var(--owl-feather)" d="M25 25 21 9l15 8c5-2 12-2 18 0l15-8-4 16c7 7 11 15 11 24 0 15-12 22-31 22S14 64 14 49c0-9 4-17 11-24Z"/>
  <path fill="var(--owl-chest)" stroke="none" d="M20 38c0-12 14-18 25-8 12-10 25-4 25 8 0 9-7 12-12 16-6 5-18 5-24 0-5-4-14-7-14-16Z"/>
  <path fill="none" d="M19 48c7 1 11 5 12 11m40-11c-7 1-11 5-12 11"/>
