@@ -1218,7 +1218,12 @@ html[data-theme] .schema-paragraph[data-read-full]>span,html[data-theme] .schema
 @media(min-width:740px) and (max-width:899px){
  html[data-theme] #view[data-page=Ajustes]>section{max-width:55rem;margin-inline:auto}
 }
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.51</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+
+#docSubheadingAction{display:flex;align-items:center;gap:.45rem .7rem;flex-wrap:wrap;margin:.1rem 0 .7rem}
+#docSubheadingAction[hidden]{display:none}
+#docSubheadingAction button{min-height:44px;margin:0}
+#docSubheadingNote{color:var(--studio-subtle);font-size:.85em}
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.52</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -3310,6 +3315,7 @@ function docEditorDialog(){return `
      <div class="row"><button id="docSourceEditButton" class="primary" type="button" onclick="openDocSourceEdit()">Editar este párrafo</button><button id="docSourceRestore" type="button" onclick="restoreDocSourceOCR()" hidden>Restaurar texto del OCR</button></div>
      <div id="docSourcePad" hidden>
       <label>Texto del párrafo<textarea id="docSourceInput" oninput="captureDocSourceEdit()"></textarea></label>
+      <div id="docSubheadingAction" hidden><button type="button" onpointerdown="keepDocInputFocused(event)" onclick="createDocSubheading()">Crear subepígrafe</button><small id="docSubheadingNote" aria-live="polite"></small></div>
       <label>Tipo de párrafo<select id="docSourceRole" onchange="captureDocSourceEdit()"><option value="">Automático</option><option value="heading">Título</option><option value="epigraph">Epígrafe</option><option value="subhead">Subepígrafe</option><option value="normal">Contenido</option><option value="list">Enumeración</option><option value="article">Artículo (literal)</option></select></label>
       <label id="docSourceUseLabel" hidden>Para el cante<select id="docSourceUse" onchange="captureDocSourceEdit()"><option value="keep">Incluir</option><option value="omit">Dejar fuera</option></select></label>
       <div class="row"><button class="primary" type="button" onclick="saveDocSourceEdit()">Guardar corrección</button><button type="button" onclick="cancelDocSourceEdit()">Cancelar edición</button></div>
@@ -4444,6 +4450,7 @@ function docSourcePatchInfo(d,i=d?.page){
    rec={before,after,scope,offset,hash,role:''};
   }
  }
+ if(!rec&&d.fragmentMeta)rec={before,after:before,...d.fragmentMeta};
  return {topic:d.topic,key,scope,before,offset,local:d.sourceOffsets?.[i],sourceHash:outlineHash(d.sourceText),hash,proof,rec};
 }
 function docCorrectedBody(base,topic=$('ct')?.value,scope=docWorkingSourceScope()){
@@ -4536,10 +4543,50 @@ function openDocSourceEdit(){
  d.sourceEdit={index:d.page,value,role,omit,start:value,startRole:role,startOmit:omit};
  $('docSourceUseLabel').hidden=!d.schema;$('docSourceUse').value=omit?'omit':'keep';
  $('docSourceInput').value=value;$('docSourceRole').value=role;
+ $('docSubheadingAction').hidden=!d.schema;
+ $('docSubheadingNote').textContent='Selecciona el título. Si no seleccionas nada, se usa la primera línea.';
  $('docSourceRole').options[0].textContent='Automático ('+docRoleLabels[guessDocRole(d)]+')';
  paintDocParagraph();
  $('docSourceInput').focus({preventScroll:true});
 }
+function splitSelectedSubheading(value,start,end){
+ if(typeof value!=='string')return null;
+ if(end===start){
+  const firstLine=/^[\t ]*\S[^\r\n]*\r?\n(?=\s*\S)/.exec(value);
+  if(!firstLine)return null;
+  start=0;end=firstLine[0].trimEnd().length;
+ }
+ const label=value.slice(start,end).trim().replace(/[\t ]+/g,' ');
+ if(!label||label.length>170||/[\r\n]/.test(label)||!/[\p{L}]/u.test(label))return null;
+ return {label,prefix:value.slice(0,start).trim(),suffix:value.slice(end).trim()};
+}
+function createDocSubheading(){
+ const d=docEdit,t=$('docSourceInput'),status=$('docSubheadingNote');
+ if(!d?.schema||!d.sourceEdit||!t||!touchTopicReady()||d.topic!==schemaTopic())return;
+ const parts=splitSelectedSubheading(t.value,t.selectionStart,t.selectionEnd);
+ if(!parts){status.textContent='Selecciona solo las palabras del título, sin incluir el desarrollo.';return}
+ captureDocSourceEdit();
+ const i=d.sourceEdit.index,owner=d.section,info=docSourcePatchInfo(d,i);
+ if(!info||!owner||i!==d.page)return;
+ const src=pickedOutlinePart(d.topic,{dataset:{node:owner,index:String(i)}});
+ if(!src||src.key!==info.key||src.before!==info.before){
+  status.textContent='Ese párrafo ha cambiado. Cierra y vuelve a abrirlo.';return;
+ }
+ const prior=info.rec||{}, e=d.sourceEdit;
+ const literal=e.role==='article'?true:e.startRole==='article'&&e.role!==e.startRole?false:prior.literal;
+ const split={prefix:parts.prefix,suffix:parts.suffix,role:e.role||'',omit:e.omit,literal};
+ const plan={topic:d.topic,src:{...src,label:parts.label,split},kind:'subhead',intent:'subhead'};
+ const dest=promotionParent(plan);
+ if(!dest){status.textContent='Aquí no hay un epígrafe donde colocar el subepígrafe.';return}
+ finishSchemaTouch();touchPlan=plan;
+ if(!applyTouchPlacement(dest)){
+  finishSchemaTouch();status.textContent='No se ha podido crear. Tu texto sigue abierto.';return;
+ }
+ d.sourceEdit=null;
+ d.createdSubheading='touch-'+outlineHash(src.row+':'+src.before);
+ $('docEditor').close();
+}
+
 function captureDocSourceEdit(){
  if(!docEdit?.sourceEdit)return;
  docEdit.sourceEdit.value=$('docSourceInput').value;
@@ -5137,7 +5184,10 @@ function clearDocEditor(dialog){
  docEdit=null;
  if(source&&$('guideOutlineDialog')?.open&&schemaView?.topic===source.topic){
   paintGuideOutlineEdit();
-  [...$('guideOutlineRows').querySelectorAll('.schema-paragraph')].find(x=>x.dataset.node===source.section&&+x.dataset.index===source.page)?.focus({preventScroll:true});
+  if(source.createdSubheading){
+   const b=[...$('guideOutlineRows').querySelectorAll('[data-part]')].find(x=>x.dataset.part===source.createdSubheading);
+   b?.focus({preventScroll:true});b?.scrollIntoView?.({block:'nearest'});
+  }else [...$('guideOutlineRows').querySelectorAll('.schema-paragraph')].find(x=>x.dataset.node===source.section&&+x.dataset.index===source.page)?.focus({preventScroll:true});
  }
 }
 function cancelDocEditor(e){
@@ -5957,7 +6007,7 @@ function touchedBody(topic,node,base){
   if(m.host!==node.id||m.heading)continue;
   const from=all.find(n=>n.id===m.from);
   if(m.fromTitle){
-   const d={topic,scopeOverride:'relocated:'+m.from,sourceText:m.before,rows:[m.before],sourceOffsets:[0],paraKeys:docParaKeys([m.before]),page:0};
+   const d={topic,scopeOverride:'relocated:'+(m.fragment?key:m.from),sourceText:m.before,rows:[m.before],sourceOffsets:[0],paraKeys:docParaKeys([m.before]),page:0,fragmentMeta:m.fragment};
    const at=m.after?rows.findIndex(x=>x.row===m.after):-1;
    rows.splice(at>=0?at+1:m.first?0:rows.length,0,{v:m.before,d,i:0,owner:m.from,row:key});continue;
   }
@@ -6153,7 +6203,7 @@ function applyTouchPlacement(dest){
  if(dest.parent&&!parent)return false;
  const source=byId.get(src.id);
  if(src.id&&(!source||dest.parent===src.id||outlineDescendants(all,src.id).some(n=>n.id===dest.parent))){touchStatus('No se puede meter un grupo dentro de sí mismo.');return false}
- let entity='', tail=[], promotionId='';
+ let entity='', tail=[], promotionId='', splitPrefix='';
  const owner=src.row?byId.get(src.owner):null;
  if(p.kind!=='normal'&&src.row){
   tail=pendingPromotionTail();
@@ -6171,7 +6221,7 @@ function applyTouchPlacement(dest){
   if(!parent){touchStatus('Suelta el contenido dentro de un apartado.');return false}
   if(src.row){
    entity='p:'+src.row;
-   next.rows[src.row]={from:src.from,host:parent.id,before:src.before,after:dest.anchor?.startsWith('p:')&&!dest.before?dest.anchor.slice(2):'',first:!dest.anchor};
+   next.rows[src.row]={...state.rows?.[src.row],from:src.from,host:parent.id,before:src.before,after:dest.anchor?.startsWith('p:')&&!dest.before?dest.anchor.slice(2):'',first:!dest.anchor};
   }else{
    // Do not turn a practiced section into a paragraph or discard its children.
    const own=baseOutlineBodyDoc(topic,source,all);
@@ -6194,12 +6244,16 @@ function applyTouchPlacement(dest){
   if(!source){
    if(!src.label||src.label.length>170){touchStatus('Para convertirlo en título, acorta primero el texto del bocadillo.');return false}
    if(byId.has(id)||manual.some(v=>v.id===id)){touchStatus('Ese bocadillo ya tiene su propio grupo.');return false}
-   manual.push({id,label:src.label,text:'',parent:parent?.id||null});
+   manual.push({id,label:src.label,text:'',parent:parent?.id||null,...(src.split?{localSplit:true}:{})});
    promotionId=id;
    const earlier=state.rows?.[src.row];
    next.rows[src.row]={...earlier,from:src.from,host:id,before:src.before,heading:true};
    for(const a of tail)next.rows[a.key]={...state.rows?.[a.key],from:a.from,host:id,before:a.before,heading:false,after:'',first:false};
-   if(tail.length)next.lanes[id]=tail.map(x=>x.entity);
+   const suffix=src.split?.suffix?src.row+'|desarrollo:'+id:'';
+   splitPrefix=src.split?.prefix?src.row+'|inicio:'+id:'';
+   if(suffix)next.rows[suffix]={from:src.from,host:id,before:src.split.suffix,fromTitle:true,first:true,fragment:{role:src.split.role,omit:src.split.omit,literal:src.split.literal}};
+   if(splitPrefix&&owner)next.rows[splitPrefix]={from:src.from,host:owner.id,before:src.split.prefix,fromTitle:true,fragment:{role:src.split.role,omit:src.split.omit,literal:src.split.literal}};
+   if(tail.length||suffix)next.lanes[id]=[...(suffix?['p:'+suffix]:[]),...tail.map(x=>x.entity)];
   }
   parents[id]=parent?.id||null;
   next.groups[id]={kind:p.kind,promoted:!source||!!state.groups?.[id]?.promoted};
@@ -6223,12 +6277,21 @@ function applyTouchPlacement(dest){
   const names=lane.filter(k=>k.startsWith('n:')).map(k=>k.slice(2));
   if(names.length)next.order[parent.id]=names;
  }
+ if(splitPrefix&&owner){
+  const prefix='p:'+splitPrefix, erased='p:'+src.row;
+  if(parent?.id===owner.id){
+   const lane=next.lanes[owner.id];lane.splice(lane.indexOf(entity),0,prefix);
+  }else{
+   const removed=new Set(tail.map(x=>x.entity));
+   next.lanes[owner.id]=outlineLane(topic,owner).map(x=>x.entity===erased?prefix:x.entity).filter(x=>!removed.has(x));
+  }
+ }
  db.outlineTouch??={};db.outlineParents??={};db.epigrafes??={};db.outlineHidden??={};
  db.outlineTouch[topic]=next;db.outlineParents[topic]=parents;db.epigrafes[topic]=manual;db.outlineHidden[topic]=hidden;
  if(!save()){restoreTouchState(topic,old);touchStatus('No se pudo guardar. No he movido el bocadillo.');return false}
- if(promotionId&&tail.length)schemaView?.hub?.groups.add(promotionId);
+ if(promotionId&&(tail.length||src.split?.suffix))schemaView?.hub?.groups.add(promotionId);
  finishSchemaTouch();paintGuideOutlineEdit();
- touchStatus(promotionId?(tail.length?'Encabezado convertido con '+tail.length+(tail.length===1?' párrafo de desarrollo.':' párrafos de desarrollo.'):'Encabezado convertido.'): 'Bocadillo colocado.');
+ touchStatus(src.split?'Subepígrafe creado: '+src.label+'. Puedes deshacerlo.':promotionId?(tail.length?'Encabezado convertido con '+tail.length+(tail.length===1?' párrafo de desarrollo.':' párrafos de desarrollo.'):'Encabezado convertido.'): 'Bocadillo colocado.');
  return true;
 }
 function restoreTouchState(topic,old){
@@ -8662,6 +8725,12 @@ function syncRows(entries){
 function syncSnapshot(source){
  const data={};
  for(const k of syncMapFields)data[k]=clone(syncDict(source[k]));
+ // Split titles depend on a local paragraph layout that sync never uploads.
+ for(const [topic,rows] of Object.entries(data.epigrafes)){
+  if(!Array.isArray(rows)||!rows.some(x=>x?.localSplit===true))continue;
+  const shared=rows.filter(x=>x?.localSplit!==true);
+  if(shared.length)data.epigrafes[topic]=shared;else delete data.epigrafes[topic];
+ }
  for(const k of syncListFields){
   data[k]={};
   for(const [id,entry] of syncRows(source[k]))data[k][id]=syncScrubRow(entry);
@@ -8684,6 +8753,15 @@ function syncValidate(x){
 function syncStage(source,data){
  const result={...source};
  for(const k of syncMapFields)if(Object.hasOwn(data,k))result[k]=clone(data[k]);
+ if(Object.hasOwn(data,'epigrafes')){
+  for(const [topic,rows] of Object.entries(syncDict(source.epigrafes))){
+   if(!Array.isArray(rows))continue;
+   const local=rows.filter(x=>x?.localSplit===true);
+   if(!local.length)continue;
+   const ids=new Set(local.map(x=>x.id)),incoming=result.epigrafes[topic];
+   result.epigrafes[topic]=[...(Array.isArray(incoming)?incoming.filter(x=>!ids.has(x?.id)):[]),...clone(local)];
+  }
+ }
  if(Object.hasOwn(data,'goals'))result.goals=clone(data.goals);
  if(Object.hasOwn(data,'scenarios'))result.scenarios=clone(data.scenarios);
  for(const k of syncListFields){
