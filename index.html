@@ -423,7 +423,25 @@ html[data-theme=eink] .cante-icon{width:49px}
 html[data-theme=eink] .cante-title{font-size:clamp(.95rem,2.25vw,1.22rem)}
 html[data-theme=eink] .cante-inline :is(button,input,select){min-height:46px}
 @media(max-width:390px){.cante-line{gap:4px}.cante-icon{width:38px}.cante-tree ul{margin-inline-start:.3rem;padding-inline-start:.28rem}.cante-inline #practiceCard{padding:7px}}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.9.1</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+.cante-scope-choice{display:grid;grid-template-columns:1fr;gap:4px;margin:.45rem 0 .65rem;font-size:.88rem;font-weight:650}
+.cante-scope-choice select{width:100%;margin:0;min-height:44px}
+.cante-scope-badge{margin:.5rem 0;font-weight:650;font-size:.87rem}
+.cante-capture{background:#fff;color:#203444;border:2px solid currentColor;border-radius:10px;padding:.7rem;max-width:740px}
+html[data-theme=dark] .cante-capture{background:#111c28;color:#f5f8fc}
+html[data-theme=eink] .cante-capture{background:#fff;color:#111;box-shadow:none}
+html:not([data-theme=eink]) .cante-capture{position:fixed;z-index:90;top:calc(.35rem + env(safe-area-inset-top,0px));left:max(.45rem,calc((100vw - 740px) / 2));right:max(.45rem,calc((100vw - 740px) / 2));box-shadow:0 6px 18px #0005}
+.cante-capture-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem;align-items:start}
+.cante-capture-copy{min-width:0;overflow-wrap:anywhere}
+.cante-capture-copy p{margin:0;font-size:.78rem;line-height:1.28}
+.cante-capture-copy strong{display:block;font-size:clamp(.98rem,4vw,1.24rem);line-height:1.2;margin:.2rem 0}
+.cante-capture .voice-live{display:grid;justify-items:end;gap:2px;background:none;color:inherit;padding:0;min-height:unset;border:0;border-radius:0;font-size:.73rem}
+.cante-capture .voice-live::before{display:none}
+.cante-capture #voiceElapsed{font-size:clamp(1.4rem,5.8vw,2.4rem);line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.cante-capture-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:.35rem}
+.cante-capture-actions button{margin:0;min-height:44px;padding:.38rem .55rem;font-size:.85rem}
+.cante-capture #voiceGuide{margin:.25rem 0 0;font-size:.8rem}
+@media(max-width:350px){.cante-capture{padding:.52rem}.cante-capture-head{gap:.3rem}}
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.10</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
 const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db));syncSchedule();return true}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.');return false}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return iso(new Date())}
 function offset(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
@@ -1279,12 +1297,22 @@ function practiceView(){
    <div class="cante-inline-head"><p id="canteInlineMode" class="study-kicker"></p>
     <button type="button" class="ink-only cante-read-short" onclick="openInkReader('current')">Leer apuntes</button>
     <button type="button" class="cante-return" onclick="showCantePicker()">Cerrar ficha</button></div>
+   <p id="canteScopeBadge" class="cante-scope-badge" hidden></p>
+   <label class="cante-scope-choice" id="canteScopeChoice" hidden>Qué vas a grabar
+    <select id="canteScopeVoice" onchange="changeVoiceScope(this)"></select>
+   </label>
    <div id="readingPracticeSetup" hidden>
     <details class="study-disclosure" id="readingOriginal" ontoggle="if(this.open)paintReadingOriginal()" hidden><summary>Leer el OCR de esta ficha</summary><div id="readingOriginalText" class="reading-preview"></div></details>
     <details class="study-disclosure" id="readingSavedAudio" hidden><summary>Grabaciones de referencia</summary><div id="readingSaved"></div></details>
    </div>
    <div class="cante-voice">
-    <div class="voice-controls"><button id="voiceStart" type="button" class="primary" onclick="startVoice(true)" hidden>Grabar y transcribir</button><button id="voiceAudioOnly" type="button" onclick="startVoice(false)" hidden>Solo audio</button><span class="voice-live" id="voiceLive" hidden><span id="voiceLiveLabel">Grabando</span> <span id="voiceElapsed" aria-label="Tiempo de grabación">00:00</span></span><button id="voicePause" type="button" onclick="pauseVoice()" hidden>Pausar</button><button id="voiceResume" type="button" class="primary" onclick="resumeVoice()" hidden>Reanudar</button><button id="voiceStop" type="button" class="primary" onclick="stopVoice()" hidden>Detener</button><button id="voiceRetry" type="button" onclick="retryVoiceSpeech()" hidden>Reanudar dictado</button></div>
+    <div class="voice-controls"><button id="voiceStart" type="button" class="primary" onclick="startVoice(true)" hidden>Grabar y transcribir</button><button id="voiceAudioOnly" type="button" onclick="startVoice(false)" hidden>Solo audio</button></div>
+    <div id="canteCapture" class="cante-capture" role="region" aria-label="Grabación en curso" hidden>
+     <div class="cante-capture-head"><div class="cante-capture-copy"><p id="captureContext"></p><strong id="captureTitle"></strong><p id="captureKind"></p></div>
+      <span class="voice-live" id="voiceLive"><span id="voiceLiveLabel" role="status">Grabando</span><span id="voiceElapsed" aria-label="Tiempo de grabación">00:00</span></span></div>
+     <div class="cante-capture-actions"><button id="voicePause" type="button" onclick="pauseVoice()" hidden>Pausar</button><button id="voiceResume" type="button" class="primary" onclick="resumeVoice()" hidden>Reanudar</button><button id="voiceStop" type="button" class="primary" onclick="stopVoice()" hidden>Detener</button><button id="voiceRetry" type="button" onclick="retryVoiceSpeech()" hidden>Reanudar dictado</button></div>
+     <p id="voiceGuide" hidden></p>
+    </div>
     <p class="study-helper" id="voicePrivacy">El audio se guarda en tu dispositivo. El dictado puede procesar tu voz en línea; «Solo audio» no usa ese servicio.</p>
     <p id="voiceSupport" class="study-helper" hidden>Si aquí no hay dictado automático, toca el micrófono del teclado en «Tu transcripción».</p>
     <p id="voiceStatus" class="study-helper" role="status"></p><p id="voiceInterim" class="study-helper" aria-hidden="true"></p>
@@ -1433,13 +1461,27 @@ function voiceButtons(){
  const pause=$('voicePause'),resume=$('voiceResume');
  if(pause)pause.hidden=!canPause||paused;
  if(resume){resume.hidden=!canPause||!paused;resume.disabled=!!own?.pauseClosing}
- const liveLabel=$('voiceLiveLabel');if(liveLabel)liveLabel.textContent=paused?'En pausa':'Grabando';
+ const liveLabel=$('voiceLiveLabel');
+ if(liveLabel)liveLabel.textContent=own?.stopping?'Guardando…':own?.pending?'Micrófono…':paused?'En pausa':'Grabando';
+ const dock=$('canteCapture'), select=$('canteScopeVoice');
+ if(dock){
+  dock.hidden=!own;
+  if(own){
+   const data=own.scope||captureScope();
+   $('captureContext').textContent=data.context;
+   $('captureTitle').textContent=data.title;
+   $('captureKind').textContent=data.kind+' · '+data.mode;
+  }
+ }
+ if(select)select.disabled=!!s;
+ const guide=$('voiceGuide');
+ if(guide){guide.hidden=!own?.pending;guide.textContent=own?.pending?'Permite el acceso al micrófono para empezar.':''}
  $('voiceLive')?.setAttribute?.('data-paused',String(paused));
  paintInkRecorder(own,canPause);
  start.disabled=audio.disabled=!!s;
  if($('voiceSupport'))$('voiceSupport').hidden=!!VoiceRecognition;
  if($('voicePrivacy'))$('voicePrivacy').hidden=!VoiceRecognition||!!own||exists;
- if($('voiceLive'))$('voiceLive').hidden=!own||!!own.pending||!!own.stopping;
+ if($('voiceLive'))$('voiceLive').hidden=!own;
  if($('voiceAnother'))$('voiceAnother').hidden=!voiceDraft()||!voiceRow;
  tickVoiceClock();paintCanteEvalButton();
 }
@@ -1492,7 +1534,7 @@ function paintInkRecorder(s,canPause){
 function tickVoiceClock(){
  const field=$('voiceElapsed'),s=voiceSession;
  if(!field||!s||s.key!==voiceKey())return;
- const secs=Math.floor(voiceActiveMs(s)/1000);
+ const secs=s.started?Math.floor(voiceActiveMs(s)/1000):0;
  const displayed=inkOn()&&!s.stopping?5*Math.floor(secs/5):secs;
  const time=String(Math.floor(displayed/60)).padStart(2,'0')+':'+String(displayed%60).padStart(2,'0');
  if(field.textContent!==time)field.textContent=time;
@@ -1593,7 +1635,7 @@ async function startVoice(wantWords){
  if(!key||voiceSession||voiceDraft(key)||voiceFailed.has(key))return;
  const canAudio=!!(navigator.mediaDevices?.getUserMedia&&globalThis.MediaRecorder);
  if((!canAudio&&!wantWords)||(wantWords&&!VoiceRecognition)){voiceMessage('Usa el micrófono del teclado para dictar en el cuadro.');return}
- const s={key,pending:canAudio,chunks:[],audioDone:!canAudio,requestedAt:Date.now(),wantWords,pausedAt:null,pausedMs:0,pauseClosing:false,
+ const s={key,scope:captureScope(),pending:canAudio,chunks:[],audioDone:!canAudio,requestedAt:Date.now(),wantWords,pausedAt:null,pausedMs:0,pauseClosing:false,
    speechStatus:canAudio?'Permite el acceso al micrófono para empezar.':''};
  voiceSession=s;voiceButtons();voiceSetStatus(s);
  if(!canAudio){
@@ -2137,6 +2179,37 @@ function paintPracticeHeading(){
  $('practiceCard').dataset??={};$('practiceCard').dataset.subject=topic?.i??0;
  $('practiceKind').textContent=topic?topic.m+' · Tema '+topic.n:'';
  $('practiceHeading').textContent=part?.label||'Tema completo';
+ paintVoiceScope();
+}
+
+function captureScope(){
+ const id=$('ct')?.value, topic=topics.find(t=>t.id===id), part=currentSection();
+ const children=part&&!part.parent?sectionList(id).filter(x=>x.parent===part.id):[];
+ const count=children.length;
+ return {
+  title:part?.label||'Tema completo',
+  context:topic?topic.m+' · Tema '+topic.n:'Oral LAJ',
+  kind:!part?'Tema completo':part.parent?'Solo este subepígrafe':count?'Epígrafe entero · '+count+(count===1?' subepígrafe':' subepígrafes'):'Epígrafe',
+  mode:readingMode?'Referencia':'De memoria'
+ };
+}
+function paintVoiceScope(){
+ const part=currentSection(),all=sectionList($('ct')?.value),root=part&&(part.parent?all.find(x=>x.id===part.parent):part);
+ const kids=root?orderOutlineSiblings(all.filter(x=>x.parent===root.id)):[];
+ const label=$('canteScopeChoice'),select=$('canteScopeVoice'),badge=$('canteScopeBadge');
+ if(!label||!select||!badge)return;
+ label.hidden=!kids.length;badge.hidden=!!kids.length;badge.textContent=captureScope().kind;
+ if(kids.length){
+  select.innerHTML=`<option value="${esc(root.id)}">Epígrafe entero (incluye ${kids.length===1?'1 subepígrafe':kids.length+' subepígrafes'})</option>`+
+   kids.map(s=>`<option value="${esc(s.id)}">Solo: ${esc(s.label)}</option>`).join('');
+  select.value=part.id;
+ }else select.innerHTML='';
+ select.disabled=!!voiceSession;
+}
+function changeVoiceScope(select){
+ if(voiceSession){select.value=practiceSection;return}
+ const id=select.value;
+ if(id!==practiceSection&&sectionList($('ct')?.value).some(x=>x.id===id))chooseOutline(id);
 }
 
 function sectionList(topic){
