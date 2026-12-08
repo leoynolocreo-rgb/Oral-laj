@@ -472,7 +472,18 @@ html[data-theme=dark] .guide-prompt{background:#1d344b;color:#eff8ff}
 html[data-theme=eink] .guide-prompt{background:#fff;color:#111}
 .guide-meter{display:flex;align-items:center;gap:.45rem;margin:.5rem 0;font-size:.81rem}
 .guide-meter progress{min-width:0;flex:1}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.12</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+body.mental-immersive>header,body.mental-immersive nav{display:none}
+body.mental-immersive main{padding-block-start:13px}
+body.mental-immersive #cantePicker{margin:0}
+#cantePicker[data-mental] :is(#outlineTree,.cante-notes-bottom,#readingPreview,.cante-legend,#autoSectionStatus,.cante-outline-head button,.guide-launch){display:none}
+#practiceCard[data-mental] :is(.cante-inline-head,#canteScopeChoice,#canteScopeBadge,#practiceOptions,#practiceFields,#practiceSave,#canteEvaluate,#canteAfterSave,#readingPracticeSetup,#voicePast,#transcriptOCR){display:none!important}
+#mentalPracticeSlot #practiceCard{margin:.5rem 0;padding:.58rem}
+#mentalPracticeSlot :is(#practiceKind,#practiceHeading){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mental-results li,.mental-steps li{margin:.35rem 0;overflow-wrap:anywhere}
+.mental-results li[data-state="found"]::marker{font-weight:750}
+.mental-results :is(details,summary){min-width:0}
+.mental-results summary{cursor:pointer;padding:.25rem 0}
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.13</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
 const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db));syncSchedule();return true}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.');return false}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return iso(new Date())}
 function offset(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
@@ -954,7 +965,7 @@ function rateTemario(id,key,control){
 }
 function practiceFromTemario(id){
  if(!topics.some(x=>x.id===id))return;
- practiceTopic=id;practiceSection='';practiceOpen=false;guidedActive=false;page='Cantes';render();
+ practiceTopic=id;practiceSection='';practiceOpen=false;guidedActive=false;mentalMode='';page='Cantes';render();
  $('view').scrollIntoView?.({block:'start'});
  $('ct')?.focus({preventScroll:true});
 }
@@ -980,7 +991,7 @@ function oralAppearance(){
  [['dark','Oscuro'],['light','Claro'],['eink','Tinta electrónica (BOOX)']].map(([m,l])=>'<button id="theme-'+m+'" aria-pressed="'+String(t===m)+'" onclick="setOralTheme(this.id.slice(6))">'+l+'</button>').join('')+
  '</div><small>El modo BOOX usa letra grande, blanco y negro y menos movimiento. Se guarda solo en este dispositivo.</small></section>';
 }
-function render(){if(page!=='Cantes')document.body?.classList?.remove('guided-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); $('nav').innerHTML=['Inicio','Temario','Planning','Objetivos','Cantes','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${localPackSettings()}${paceConfig()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}}let ocrDb;
+function render(){if(page!=='Cantes')document.body?.classList?.remove('guided-immersive','mental-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); $('nav').innerHTML=['Inicio','Temario','Planning','Objetivos','Cantes','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${localPackSettings()}${paceConfig()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}}let ocrDb;
 function openOcrDb(){
  if(ocrDb)return ocrDb;
  if(!('indexedDB' in window))return Promise.reject(Error('Almacenamiento no disponible'));
@@ -1188,7 +1199,7 @@ function resetAutoSection(){
 }
 
 const masteryNames=['Sin valorar','Mal','Regular','Bien','Muy bien'];
-let practiceTopic='', practiceSection='', practiceOpen=false, guidedActive=false;
+let practiceTopic='', practiceSection='', practiceOpen=false, guidedActive=false, mentalMode='', mentalFromGuide=false;
 let cantesMode='week',cantesRange=null,cantesSubject=0,cantesFilter='';
 function selectedCantesWeek(){return validDate(cantesRange)?cantesRange:actualWeekKey(today())}
 function cantesWeekEnd(key){return db.fixed?.[key]?.end||offset(key,6)}
@@ -1315,6 +1326,8 @@ function practiceView(){
   <select id="ct" aria-label="Tema activo" hidden onchange="changePracticeTopic()">${topics.map(t=>`<option value="${t.id}" ${t.id===active?'selected':''}>${t.m} · Tema ${t.n}</option>`).join('')}</select>
   <section class="outline-card" id="cantePicker">
    <div class="cante-outline-head"><h2 id="cwActiveHeading" tabindex="-1">${topic.m} · Tema ${topic.n}</h2><button type="button" onclick="openOutlineEdit('new','')">＋ Epígrafe</button></div>
+   <div class="guide-launch"><button type="button" onclick="openMentalRoute('auto')">Mi esquema mental</button></div>
+   <div id="mentalBoard" class="guide-board" hidden><div id="mentalHead"></div><div id="mentalPracticeSlot"></div><div id="mentalFooter" class="guide-footer"></div></div>
    <div class="guide-launch"><button id="guidedLaunch" class="primary" type="button" onclick="startGuidedStudy()">Comenzar sesión guiada</button><p class="study-helper" id="guidedLaunchStatus" role="status" hidden></p></div>
    <div id="guidedBoard" class="guide-board" hidden><div id="guidedProgress"></div><div id="guidedPracticeSlot"></div><div id="guidedFooter" class="guide-footer"></div></div>
    <p class="cante-legend">Toca un título para cantar de memoria. <span class="cante-mic-note">${outlineIcon('mic')}</span> sirve para preparar la referencia.</p>
@@ -1509,6 +1522,9 @@ function voiceButtons(){
   }
  }
  if(select)select.disabled=!!s;
+ const pendingComparison=$('mentalResult');
+ if(own&&mentalMode==='recall'&&pendingComparison?.textContent)pendingComparison.textContent='';
+ for(const control of [$('mentalEdit'),$('mentalCompare')])if(control)control.disabled=!!s;
  const optional=$('guidedFooter')?.querySelectorAll('button')||[];
  for(const b of optional)b.disabled=!!s;
  const guide=$('voiceGuide');
@@ -1635,7 +1651,7 @@ function replaceVoiceTake(key,take,rows){
  if($('evalReport'))$('evalReport').innerHTML='';
  if($('evalStatus'))$('evalStatus').textContent='';
  if($('evalAudio'))$('evalAudio').value='';
- paintVoiceDraft();guidedInvalidate(true);return true;
+ paintVoiceDraft();guidedInvalidate(true);if(mentalMode==='recall'&&$('mentalResult'))$('mentalResult').textContent='';return true;
 }
 function prepareVoiceRetake(){
  const key=voiceKey(), take=voiceCaptureTake();if(!key||voiceSession||!voiceRow||!take?.audio)return;
@@ -1748,7 +1764,7 @@ async function voiceMaybeFinish(s){
  if(voiceKey()===s.key&&$('voiceStatus')){
   if($('voiceInterim'))$('voiceInterim').textContent='';
   const field=$('minutes');if(field&&!field.value&&seconds>=1&&(s.blob||s.words))field.value=String(Math.max(.1,Math.round(seconds/6)/10));
-  await paintVoiceDraft(false);if(voiceKey()===s.key){voiceMessage(message);guidedCaptureDone(s);}
+  await paintVoiceDraft(false);if(voiceKey()===s.key){voiceMessage(message);guidedCaptureDone(s);if(mentalMode==='recall')evaluateMentalRoute(true);if(mentalMode==='build')paintMentalDraftSteps();}
  }else voiceButtons();
 }
 const voiceExtension=mime=>mime.includes('webm')?'webm':mime.includes('ogg')?'ogg':mime.includes('wav')?'wav':'m4a';
@@ -1846,6 +1862,7 @@ function startMemoryFromReading(){
 }
 function readingDraftText(){
  const key=practiceDraftId(), draft=db.practiceDrafts?.[key];
+ if(mentalMode)return typeof draft==='string'?draft:mentalMode==='build'?mentalMap()?.text||'':'';
  if(typeof draft==='string')return draft;
  if(!readingMode||voiceDraft(key)||voiceTakes(key).length)return '';
  return savedReading()?.text||'';
@@ -1867,6 +1884,7 @@ function readingCutText(value){
  return rows.join('\n\n');
 }
 function readingCommit(){
+ if(mentalMode==='build'){saveMentalMap();return}
  const res=$('result'),topic=$('ct')?.value,part=currentSection()?.id||readingWhole;
  const key=practiceDraftId();
  if(!readingMode||!topic)return;
@@ -2036,6 +2054,12 @@ function paintReadingUI(){
   saved.innerHTML=versions.map((v,i)=>`<div><button type="button" data-audio="${esc(v.audioId)}" onclick="openSavedReading(this)">${i===0?'Escuchar lectura guardada':'Escuchar lectura anterior '+i}</button><div class="voice-history-player"></div></div>`).join('');
  }
  paintCanteEvalButton();
+ if(mentalMode){
+  $('readingRecord').textContent='Guardar mi esquema y pasar a memoria';
+  $('transcriptCaption').textContent=mentalMode==='build'?'Mi esquema dictado (editable)':'Mi recorrido de memoria (editable)';
+  $('transcript').placeholder=mentalMode==='build'?'Ej. Primero, concepto. Después, artículos y características.':'Si falla el dictado, corrige o pega lo que dijiste.';
+ }
+ else $('readingRecord').textContent='Guardar como referencia';
  if($('readingPreview')?.open)paintReadingPreview();
 }
 function paintReadingPreview(){
@@ -2066,6 +2090,7 @@ async function openSavedReading(button){
 
 function practiceDraftId(){
  const topic=$('ct')?.value;
+ if(mentalMode&&topic)return 'esquema-'+mentalMode+':'+topic;
  return topic?(readingMode?'lectura:':'')+topic+':'+(currentSection()?.id||'completo'):'';
 }
 function keepPracticeDraft(value){
@@ -2073,11 +2098,13 @@ function keepPracticeDraft(value){
  db.practiceDrafts??={};
  if(value.trim())db.practiceDrafts[key]=value;else delete db.practiceDrafts[key];
  save();paintCanteEvalButton();guidedInvalidate();
+ if(mentalMode==='build')paintMentalDraftSteps();
+ if(mentalMode==='recall'){const r=$('mentalResult');if(r)r.textContent='Si corregiste la transcripción, vuelve a comparar.';}
 }
 function paintCanteStep(){
  $('practiceCard').hidden=!practiceOpen;
- $('canteBrowse').hidden=practiceOpen||guidedActive;
- paintGuidedPanel();
+ $('canteBrowse').hidden=practiceOpen||guidedActive||!!mentalMode;
+ paintGuidedPanel();paintMentalRoute();
 }
 function showCantePicker(){
  const row=outlineRow(practiceSection);
@@ -2133,7 +2160,7 @@ function paintOutline(){
  }
  const roots=all.filter(x=>!x.parent||!all.some(p=>p.id===x.parent&&!p.parent));
  el.innerHTML='<ul class="cante-tree">'+renderNode(null)+roots.map((x,i)=>renderNode(x,String(i+1))).join('')+'</ul>';
- const slot=guidedActive&&guidedState()&&practiceOpen?$('guidedPracticeSlot'):practiceOpen?outlineRow(practiceSection)?.querySelector('.cante-inline'):null;
+ const slot=mentalMode&&practiceOpen?$('mentalPracticeSlot'):guidedActive&&guidedState()&&practiceOpen?$('guidedPracticeSlot'):practiceOpen?outlineRow(practiceSection)?.querySelector('.cante-inline'):null;
  if(slot&&card.parentElement!==slot)slot.append(card);
  if(focusWasInCard&&oldSlot!==card.parentElement&&slot)activeElement.focus({preventScroll:true});
 }
@@ -2377,7 +2404,7 @@ function guidedNext(pending=false){
 function paintGuidedPanel(){
  const board=$('guidedBoard'),card=$('practiceCard'),picker=$('cantePicker'),launch=$('guidedLaunch');
  if(!board||!card||!picker||!launch)return;
- const g=guidedState(),active=!!(guidedActive&&g);
+ const g=guidedState(),active=!!(!mentalMode&&guidedActive&&g);
  document.body?.classList?.toggle('guided-immersive',active);
  launch.textContent=g?(g.step==='done'?'Ver sesión completada':'Continuar sesión guiada'):'Comenzar sesión guiada';
  board.hidden=!active;
@@ -2388,7 +2415,7 @@ function paintGuidedPanel(){
  ${g.step==='done'?'':`<p>Epígrafe ${g.index+1} de ${g.ids.length} · ${esc(label)}</p>`}</div><button type="button" onclick="leaveGuided()">${g.step==='done'?'Volver al esquema':'Salir y continuar luego'}</button></div>`;
  const progress=$('guidedProgress'), foot=$('guidedFooter');
  if(g.step==='done'){
-  progress.innerHTML=head+`<p>Has recorrido ${g.ids.length} epígrafes. ${passed} con cobertura suficiente${passed<g.ids.length?' y '+(g.ids.length-passed)+' pendientes de comprobar':''}.</p>${observedDifficultyHtml($('ct').value)}<button type="button" onclick="startGuidedStudy(true)">Empezar otra sesión</button>`;foot.innerHTML='';return;
+  progress.innerHTML=head+`<p>Has recorrido ${g.ids.length} epígrafes. ${passed} con cobertura suficiente${passed<g.ids.length?' y '+(g.ids.length-passed)+' pendientes de comprobar':''}.</p>${observedDifficultyHtml($('ct').value)}<p>Para cerrar, prueba a decir tu mapa mental del tema.</p><button class="primary" type="button" onclick="openMentalRoute('auto',true)">Mi esquema mental</button> <button type="button" onclick="startGuidedStudy(true)">Empezar otra sesión</button>`;foot.innerHTML='';return;
  }
  const step=['reading','repeat','attempt'].indexOf(g.step);
  const captions=['Leer y transcribir','Repetir sin mirar','Cante grabado'];
@@ -2415,8 +2442,128 @@ function paintGuidedPanel(){
 
 }
 
+function mentalMap(){return db.mentalRoutes?.[$('ct')?.value]||null;}
+function openMentalRoute(mode='auto',fromGuide=false){
+ if(voiceSession){voiceMessage('Detén la toma antes de cambiar de paso.');return}
+ if(!$('ct')?.value)return;
+ if(!mentalMode)mentalFromGuide=fromGuide;
+ guidedActive=false;
+ mentalMode=mode==='auto'?(mentalMap()?.text?'recall':'build'):mode;
+ readingMode=mentalMode==='build';practiceSection='';practiceOpen=true;
+ syncPractice();
+ $('mentalBoard')?.scrollIntoView?.({block:'start'});$('mentalTitle')?.focus?.({preventScroll:true});
+}
+function closeMentalRoute(){
+ if(voiceSession){voiceMessage('Detén la toma antes de salir.');return}
+ mentalMode='';practiceOpen=false;readingMode=false;
+ if(mentalFromGuide&&guidedState()?.step==='done'){guidedActive=true;guidedPresent(true);}
+ else{syncPractice();$('cwActiveHeading')?.scrollIntoView?.({block:'start'});}
+ mentalFromGuide=false;
+}
+function mentalSteps(text){
+ const raw=String(text||'').trim();
+ if(!raw)return [];
+ const lines=raw.split(/\r?\n+/).map(x=>x.trim()).filter(Boolean);
+ const units=lines.length>1?lines:raw.split(/(?<=[.!?;])\s+|,\s+(?=(?:luego|despu[eé]s|a continuaci[oó]n|por [uú]ltimo|para terminar|segundo|tercero)\b)|\s+(?=(?:luego|despu[eé]s|a continuaci[oó]n|por [uú]ltimo|para terminar)\b)/iu);
+ const parts=units.map(t=>t.trim()).filter(t=>spokenWords(t).length);
+ return parts.length>40?[...parts.slice(0,39),parts.slice(39).join(' ')]:parts;
+}
+function paintMentalDraftSteps(){
+ const list=$('mentalDraftSteps');if(!list||mentalMode!=='build')return;
+ const rows=mentalSteps($('transcript')?.value||'');
+ list.innerHTML=rows.length?'<ol class="mental-steps">'+rows.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>':'<p>Los pasos aparecerán aquí.</p>';
+}
+function saveMentalMap(){
+ const field=$('transcript'), result=$('result'), topic=$('ct')?.value;
+ if(!topic||mentalMode!=='build')return;
+ if(voiceSession){result.textContent='Detén el dictado antes de guardar.';return}
+ const text=field.value.trim();
+ if(!mentalSteps(text).length){result.textContent='Dicta o escribe al menos el primer punto.';field.focus();return}
+ if(text.length>10000){result.textContent='Hazlo breve: unas pocas frases con el orden que quieres seguir.';return}
+ db.mentalRoutes??={};const old=db.mentalRoutes[topic];
+ db.mentalRoutes[topic]={text,at:Date.now()};
+ if(!save()){if(old)db.mentalRoutes[topic]=old;else delete db.mentalRoutes[topic];return}
+ openMentalRoute('recall');
+}
+function paintMentalRoute(){
+ const panel=$('mentalBoard'), picker=$('cantePicker'),card=$('practiceCard');
+ if(!panel||!picker||!card)return;
+ document.body?.classList?.toggle('mental-immersive',!!mentalMode);panel.hidden=!mentalMode;
+ if(!mentalMode){delete picker.dataset.mental;delete card.dataset.mental;return}
+ picker.dataset.mental=mentalMode;card.dataset.mental=mentalMode;
+ const build=mentalMode==='build';
+ $('mentalHead').innerHTML=`<div class="guide-top"><div><h3 id="mentalTitle" tabindex="-1">Mi esquema mental</h3><p>${build?'1 de 2 · Dibuja el camino':'2 de 2 · Recorre el tema sin mirar'}</p></div><button type="button" onclick="closeMentalRoute()">Salir</button></div>
+  <p class="guide-prompt">${build?'<b>¿En qué orden lo contarías?</b> Dicta tu esquema en pocas frases. Di «primero», «luego» o «por último», o escribe un paso por línea.':'<b>Ahora, sin apuntes.</b> Graba el recorrido de memoria. No hace falta cantar el tema completo.'}</p>`;
+ $('mentalFooter').innerHTML=build?`<details class="study-disclosure"><summary>Ver los pasos que comparará la app</summary><div id="mentalDraftSteps"></div></details>`:
+  `<div class="row"><button id="mentalCompare" type="button" onclick="evaluateMentalRoute()">Comprobar el recorrido</button><button id="mentalEdit" type="button" onclick="openMentalRoute('build')">Editar mi esquema</button></div><div id="mentalResult" role="status"></div>`;
+ paintMentalDraftSteps();
+}
+const mentalIgnore=new Set(['vale','bueno','prim','primer','primeram','lueg','despue','continu','ultim','segund','tercer','habl','decir','dig','dich','dec','cosa','mism','aqui']);
+const mentalScaffolding=/\b(?:primero|primera|primero que nada|despu[eé]s|luego|a continuaci[oó]n|por [uú]ltimo|para terminar|comento|digo|menciono|explico|empiezo|acabo|cierro|arranco|habl[oa]|tengo que decir|va|vamos|suelo decir|se recoge|se contempla|incluye|consiste|tiene|est[aá]|dice|vale)\b/giu;
+function mentalKeyTerms(text){
+ return new Set([...oralFeatures(String(text).replace(mentalScaffolding,' ')).terms].filter(x=>!mentalIgnore.has(x)));
+}
+function mentalNumbers(s){
+ const normal=speechNorm(s).replace(/\b(cero|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\b/g,x=>({cero:'0',dos:'2',tres:'3',cuatro:'4',cinco:'5',seis:'6',siete:'7',ocho:'8',nueve:'9',diez:'10'})[x]);
+ return new Set(normal.match(/\b\d+\b/g)||[]);
+}
+function mentalAlign(reference,text){
+ const steps=mentalSteps(reference), clauses=oralClauses(text,13).slice(0,180);
+ const refs=steps.map(t=>({t,terms:mentalKeyTerms(t),numbers:mentalNumbers(t)}));
+ const clauseData=clauses.map(t=>({terms:mentalKeyTerms(t),numbers:mentalNumbers(t)}));
+ const frequencies=new Map();
+ refs.forEach(({terms})=>terms.forEach(term=>frequencies.set(term,(frequencies.get(term)||0)+1)));
+ const weight=term=>1+Math.log((1+refs.length)/(1+(frequencies.get(term)||0)));
+ function bestFor(ref){
+  const total=[...ref.terms].reduce((n,t)=>n+weight(t),0), required=ref.numbers.size;
+  let best=null;
+  for(let i=0;i<clauses.length;i++){
+   let matches=new Set(), numbers=new Set(), anchor=i, peak=0;
+   for(let j=i;j<Math.min(i+3,clauses.length);j++){
+    for(const n of ref.numbers)if(clauseData[j].numbers.has(n))numbers.add(n);
+    let sliceWeight=0;
+    for(const t of ref.terms)if(clauseData[j].terms.has(t)){matches.add(t);sliceWeight+=weight(t);}
+    for(const n of ref.numbers)if(clauseData[j].numbers.has(n))sliceWeight+=1.2;
+    if(sliceWeight>peak){anchor=j;peak=sliceWeight;}
+    const hit=[...matches].reduce((n,t)=>n+weight(t),0);
+    if(!hit&&!numbers.size)continue;
+    const relevance=(hit+numbers.size*1.6)/(total+required*1.6||1), value=relevance-(j-i)*.075;
+    if(!best||value>best.value){best={value,relevance,anchor,from:i,to:j,count:matches.size,missing:[...ref.numbers].filter(n=>!numbers.has(n))};}
+   }
+  }
+  if(!best)return {text:ref.t,state:'missed'};
+  const evidence=clauses.slice(best.from,best.to+1).join(' ');
+  const enough=best.count>=(ref.terms.size===0?0:ref.terms.size===1?1:2);
+  const state=(enough&&best.relevance>=.58&&!best.missing.length)?'found':best.relevance>=.25?'partial':'missed';
+  return {text:ref.t,state,anchor:best.anchor,evidence,missing:best.missing};
+ }
+ const rows=refs.map(bestFor), good=rows.map((entry,i)=>({...entry,step:i+1})).filter(x=>x.state==='found');
+ const flipped=new Set();let ties=false;
+ for(let i=0;i<good.length;i++)for(let j=i+1;j<good.length;j++){
+  const a=good[i],b=good[j];
+  if(a.anchor>b.anchor){flipped.add(a.step);flipped.add(b.step);}
+  else if(a.anchor===b.anchor)ties=true;
+ }
+ for(const i of flipped)rows[i-1].flipped=true;
+ const order=flipped.size?'Encontré pasos en un orden distinto.':good.length<2||ties?'No hay señal suficiente para confirmar el orden.':
+  good.length===rows.length?'Seguiste el orden de tu esquema.':'Los pasos que encontré siguen el orden de tu esquema.';
+ return {rows,found:good.length,order};
+}
+function evaluateMentalRoute(automatic=false){
+ const panel=$('mentalResult'), text=$('transcript')?.value?.trim(), map=mentalMap();
+ if(mentalMode!=='recall'||voiceSession||!panel||!map?.text)return;
+ if(!text){panel.textContent='Hace falta texto del intento. Si falló el dictado, puedes pegar lo que dijiste y volver a comprobar.';return}
+ const result=mentalAlign(map.text,text);
+ panel.innerHTML=`<p class="guide-prompt"><b>${result.found} de ${result.rows.length} pasos detectados.</b> ${result.order}</p><ol class="mental-results">${result.rows.map(x=>`<li data-state="${x.state}"><details><summary><b>${x.state==='found'?(x.flipped?'↕ Orden distinto':'✓ Detectado'):x.state==='partial'?'≈ Detectado en parte':'○ No detectado'}</b> · ${esc(x.text)}</summary>
+  ${x.evidence&&x.state!=='missed'?'<p><b>En tu intento:</b> '+esc(x.evidence)+'</p>':''}
+  ${x.missing?.length?'<p>Números no detectados en ese fragmento: '+esc(x.missing.join(', '))+'.</p>':''}
+  </details></li>`).join('')}</ol><small>La comparación es orientativa. Puede pasar por alto sinónimos o confundir ideas parecidas; no revisa si el contenido jurídico es correcto.</small>`;
+ panel.scrollIntoView?.({block:automatic?'start':'nearest'});
+}
+
 function captureScope(){
  const id=$('ct')?.value, topic=topics.find(t=>t.id===id), part=currentSection();
+ if(mentalMode)return {title:'Mi esquema mental',context:topic?topic.m+' · Tema '+topic.n:'Oral LAJ',kind:'Recorrido del tema',mode:mentalMode==='build'?'Dictado sin audio':'De memoria'};
  const children=part&&!part.parent?sectionList(id).filter(x=>x.parent===part.id):[];
  const count=children.length;
  return {
@@ -2477,7 +2624,7 @@ function syncPractice(){
  renderPracticeStats();loadText();if(!outlinesInMemory.has(id))fetchAutomaticSections(id);
  else {const item=outlinesInMemory.get(id);note.textContent=item?.mismatch?'Importa los originales OCR en Ajustes para recuperar el texto.':!sections.length?'Puedes añadir un epígrafe con el botón de arriba o importar tus fichas en Ajustes.':'';note.hidden=!note.textContent;}
 }
-function changePracticeTopic(){guidedActive=false;practiceOpen=false;practiceSection='';syncPractice()}
+function changePracticeTopic(){guidedActive=false;mentalMode='';practiceOpen=false;practiceSection='';syncPractice()}
 function pickPracticeSection(){chooseOutline($('practiceScope').value)}
 function saveSectionText(value){
  const current=currentSection();if(!current)return;
