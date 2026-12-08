@@ -470,6 +470,10 @@ html:not([data-theme=eink]) .cante-capture{position:fixed;z-index:90;top:calc(.3
 .guide-outline-list{padding-inline-start:1.15rem}.guide-outline-list ul{padding-inline-start:1.1rem}
 .guide-outline-list li{margin:.25rem 0;overflow-wrap:anywhere}
 .guide-outline-list button{min-height:44px;text-align:left;width:100%}
+.guide-outline-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:.25rem}
+.guide-outline-row button{overflow-wrap:anywhere}
+.guide-outline-row small{display:block;color:inherit;margin-top:.18rem}
+.guide-outline-row .guide-outline-pencil{text-align:center;padding:0}
 .guide-outline-list [aria-current]{font-weight:750;border:2px solid currentColor}
 .guide-badge{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;border:1.5px solid currentColor;border-radius:.65rem;padding:.55rem .65rem;margin:.5rem 0}
 .guide-badge span{font-size:.86rem}
@@ -519,7 +523,7 @@ html[data-theme=eink] .owl-clock{background:white;color:#111}
 html:not([data-theme=eink]) .owl-perch .owl-figure{animation:owl-arrives .28s ease-out both}
 @keyframes owl-arrives{from{transform:translateY(3px) rotate(-4deg);opacity:.8}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.owl-perch .owl-figure{animation:none!important}}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.16</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.16.1</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -1688,7 +1692,7 @@ function practiceView(){
    <div class="cante-outline-head"><h2 id="cwActiveHeading" tabindex="-1">${topic.m} · Tema ${topic.n}</h2><button type="button" onclick="openOutlineEdit('new','')">＋ Epígrafe</button></div>
    <div class="guide-launch"><button type="button" onclick="openMentalRoute('auto')">Mi esquema mental</button></div>
    <div id="mentalBoard" class="guide-board" hidden><div id="mentalHead"></div><div id="mentalPracticeSlot"></div><div id="mentalFooter" class="guide-footer"></div></div>
-   <div class="guide-launch"><button id="guidedLaunch" class="primary" type="button" onclick="startGuidedStudy()">Comenzar sesión guiada</button><p class="study-helper" id="guidedLaunchStatus" role="status" hidden></p></div>
+   <div class="guide-launch"><button id="guidedLaunch" class="primary" type="button" onclick="startGuidedStudy()">Comenzar sesión guiada</button> <button type="button" onclick="openGuideOutline()">Elegir por dónde empezar</button><p class="study-helper" id="guidedLaunchStatus" role="status" hidden></p></div>
    <div id="guidedBoard" class="guide-board" hidden><div id="guidedProgress"></div><div id="guidedPracticeSlot"></div><div id="guidedFooter" class="guide-footer"></div></div>
    <p class="cante-legend">Toca un título para cantar de memoria. <span class="cante-mic-note">${outlineIcon('mic')}</span> sirve para preparar la referencia.</p>
    <p hidden id="readingIntro"></p><p hidden id="readingInfo"></p>
@@ -1754,11 +1758,11 @@ function practiceView(){
    </details>
   </section>
   <dialog id="guideOutlineDialog" class="cante-edit" aria-labelledby="guideOutlineTitle">
-   <h2 id="guideOutlineTitle" tabindex="-1">Corregir esquema</h2>
-   <p>Toca un título para editarlo o quitarlo del esquema. El OCR original y tus grabaciones se conservan.</p>
+   <h2 id="guideOutlineTitle" tabindex="-1">Esquema de estudio</h2>
+   <p>Toca un apartado para ir a él, o el lápiz para corregirlo. El OCR original y tus grabaciones se conservan.</p>
    <div id="guideOutlineRows"></div>
    <p id="guideOutlineStatus" role="status"></p>
-   <div class="row"><button type="button" onclick="openOutlineEdit('new','',true)">＋ Epígrafe</button><button type="button" class="primary" onclick="$('guideOutlineDialog').close()">Volver al estudio</button></div>
+   <div class="row"><button type="button" onclick="openOutlineEdit('new','',true)">＋ Epígrafe</button><button id="guideOutlineClose" type="button" class="primary" onclick="$('guideOutlineDialog').close()">Cerrar esquema</button></div>
   </dialog>
   <dialog id="canteEdit" class="cante-edit" aria-labelledby="canteEditTitle">
    <form onsubmit="commitOutlineEdit(event)">
@@ -2648,37 +2652,70 @@ function guidedSequence(topic){
   return [...(hasIntro||!canInfer?[node.id]:[]),...children.map(k=>k.id)];
  });
 }
-function guidePlan(topic,ids,results,old=null){
- const prefix=ids.filter(id=>Object.hasOwn(results,id));
- const pending=ids.filter(id=>!Object.hasOwn(results,id)), current=old?.step!=='done'?old?.ids[old.index]:null;
- if(current&&pending.includes(current)){
-  const order=[...prefix,current,...pending.filter(id=>id!==current)];
-  return {...old,index:prefix.length,ids:order};
+function guideStash(g){
+ const bookmarks={...g?.bookmarks};
+ if(g&&g.step!=='done'){
+  const id=g.ids[g.index], {step,intro,reps,laps,round,captured,review,captureSignal,reviewSignal}=g;
+  bookmarks[id]={step,intro,reps,laps,round,captured,review,captureSignal,reviewSignal,repStarted:null,repCarry:step==='repeat'?guidedRepMs(g):0};
  }
- return newGuidedPart(prefix.length,[...prefix,...pending],results,topic);
+ return bookmarks;
+}
+function guidePlan(topic,ids,results,old=null,after=null,bookmarks=old?.bookmarks||{},selected=null){
+ const current=selected||(old?.step!=='done'?old?.ids[old.index]:null);
+ const stay=current&&ids.includes(current), pivot=ids.indexOf(stay?current:after);
+ // Keep the live draft, then follow the outline forward before returning to earlier unchecked entries.
+ const trail=pivot>=0?[...ids.slice(pivot+1),...ids.slice(0,pivot)]:ids;
+ const prefix=ids.filter(id=>(!stay||id!==current)&&Object.hasOwn(results,id));
+ const pending=trail.filter(id=>!Object.hasOwn(results,id));
+ const order=[...prefix,...(stay?[current]:[]),...pending], index=prefix.length;
+ if(stay&&old&&!selected)return {...old,index,ids:order,bookmarks};
+ const first=newGuidedPart(index,order,results,topic), saved=bookmarks[order[index]];
+ return {...first,...(saved||{}),bookmarks};
 }
 function refreshGuideOutline(){
  const topic=$('ct').value,g=guidedState(), ids=guidedSequence(topic);
- if(!ids.length){leaveGuided();return}
- if(g&&saveGuided(guidePlan(topic,ids,g.results||{},g)))guidedPresent();
+ if(!ids.length&&guidedActive){leaveGuided();return}
+ if(g&&guidedActive){
+  if(saveGuided(guidePlan(topic,ids,g.results||{},g,null,guideStash(g))))guidedPresent();
+ }else if(!guidedActive){syncPractice();}
  if($('guideOutlineDialog')?.open){paintGuideOutlineEdit();$('guideOutlineTitle').focus({preventScroll:true});}
  else $('guideEdit')?.focus?.({preventScroll:true});
 }
 function paintGuideOutlineEdit(){
- const topic=$('ct').value,all=sectionList(topic), current=guidedState()?.ids[guidedState()?.index];
- const node=s=>`<button type="button" data-part="${esc(s.id)}" ${s.id===current?'aria-current="true"':''} onclick="openOutlineEdit('edit',this.dataset.part,true)">${esc(s.label)} <span aria-hidden="true">✎</span></button>`;
+ const topic=$('ct').value,all=sectionList(topic), ids=guidedSequence(topic), g=guidedState(), current=guidedActive?g?.ids[g?.index]:null;
+ const node=(s,sub=false)=>{
+  const fallback=!ids.includes(s.id)?guidedChildren(all,s.id).find(k=>ids.includes(k.id)):null;
+  const kind=sub?'Subepígrafe':fallback?'Epígrafe · empieza en '+fallback.label:guidedChildren(all,s.id).length?'Introducción del epígrafe':'Epígrafe';
+  const hint=guidedActive&&Object.hasOwn(g?.results||{},s.id)?' · Recorrido':'';
+  return `<div class="guide-outline-row"><button type="button" data-part="${esc(s.id)}" ${s.id===current?'aria-current="true"':''} aria-label="Ir a: ${esc(s.label)}" onclick="goToGuidedPart(this.dataset.part)">${esc(s.label)}<small>${esc(kind+hint)}</small></button><button type="button" class="guide-outline-pencil" aria-label="Editar: ${esc(s.label)}" data-part="${esc(s.id)}" onclick="openOutlineEdit('edit',this.dataset.part,true)">✎</button></div>`;
+ };
  const visible='<ul class="guide-outline-list">'+orderedGuideRoots(all).map(parent=>{
   const kids=guidedChildren(all,parent.id);
-  return '<li>'+node(parent)+(kids.length?'<ul>'+kids.map(s=>'<li>'+node(s)+'</li>').join('')+'</ul>':'')+'</li>';
+  return '<li>'+node(parent)+(kids.length?'<ul>'+kids.map(s=>'<li>'+node(s,true)+'</li>').join('')+'</ul>':'')+'</li>';
  }).join('')+'</ul>';
  const off=db.outlineHidden?.[topic]||{}, allRaw=[...automaticSections(topic),...manualOnly(topic)];
  const hidden=allRaw.filter(s=>Object.hasOwn(off,s.id));
  $('guideOutlineRows').innerHTML=visible+(hidden.length?`<details><summary>Apartados quitados (${hidden.length})</summary><ul class="guide-outline-list">${hidden.map(s=>`<li><button type="button" data-part="${esc(s.id)}" onclick="setGuideOutlineHidden(this.dataset.part,false)">Restaurar: ${esc(s.label)}</button></li>`).join('')}</ul></details>`:'');
 }
-function openGuideOutline(){
- if(voiceSession){voiceMessage('Detén el dictado o la grabación antes de corregir el esquema.');return}
+async function openGuideOutline(){
+ if(voiceSession){voiceMessage('Detén el dictado o la grabación antes de abrir el esquema.');return}
+ const topic=$('ct')?.value,dialog=$('guideOutlineDialog');
+ if(!topic||!dialog||dialog.open)return;
+ if(!outlinesInMemory.has(topic))await fetchAutomaticSections(topic);
+ if(!dialog.isConnected||$('ct')?.value!==topic||voiceSession||dialog.open)return;
  paintGuideOutlineEdit();$('guideOutlineStatus').textContent='';
- $('guideOutlineDialog').showModal();$('guideOutlineTitle').focus({preventScroll:true});
+ $('guideOutlineClose').textContent=guidedActive?'Volver al estudio':'Cerrar esquema';
+ dialog.showModal();$('guideOutlineTitle').focus({preventScroll:true});
+}
+function goToGuidedPart(partId){
+ if(voiceSession)return;
+ const topic=$('ct')?.value, ids=guidedSequence(topic);
+ const target=ids.includes(partId)?partId:guidedChildren(sectionList(topic),partId).find(x=>ids.includes(x.id))?.id;
+ if(!target)return;
+ const g=guidedState();
+ $('guideOutlineDialog').close();
+ if(guidedActive&&g?.ids[g.index]===target)return;
+ startGuidedStudy(false,target);
 }
 function hideGuideOutline(){
  const st=outlineEditState;if(!st?.guide||st.kind!=='edit')return;
@@ -2687,7 +2724,7 @@ function hideGuideOutline(){
 }
 function setGuideOutlineHidden(id,hide){
  const topic=$('ct').value;
- if(!guidedActive||voiceSession||![...automaticSections(topic),...manualOnly(topic)].some(s=>s.id===id))return false;
+ if((!guidedActive&&!$('guideOutlineDialog')?.open)||voiceSession||![...automaticSections(topic),...manualOnly(topic)].some(s=>s.id===id))return false;
  db.outlineHidden??={};const before=db.outlineHidden[topic];
  const next={...before};
  if(hide)next[id]=true;else delete next[id];
@@ -2805,7 +2842,7 @@ function newGuidedPart(index,ids,results,topic=$('ct')?.value){
  const intro=!!ids[index]&&guidedChildren(sectionList(topic),ids[index]).length>0;
  return {index,ids,results,intro,step:index>=ids.length?'done':'reading',reps:0,laps:[],repStarted:null,repCarry:0,captured:false,review:null,round:Date.now()};
 }
-async function startGuidedStudy(fresh=false){
+async function startGuidedStudy(fresh=false,selected=null){
  const id=$('ct')?.value, note=$('guidedLaunchStatus');
  if(!id||voiceSession||!note)return;
  if(!outlinesInMemory.has(id))await fetchAutomaticSections(id);
@@ -2813,8 +2850,10 @@ async function startGuidedStudy(fresh=false){
  const ids=guidedSequence(id);
  if(!ids.length){note.hidden=false;note.textContent='Añade un epígrafe o importa tus fichas en Ajustes para empezar.';return}
  const g=guidedState();
- if(fresh||!g){
-  if(!saveGuided(newGuidedPart(0,ids,{}),true))return;
+ if(fresh||!g||selected&&g.step==='done'){
+  if(!saveGuided(guidePlan(id,ids,{},null,null,{},selected),true))return;
+ }else if(selected){
+  if(!saveGuided(guidePlan(id,ids,g.results||{},null,null,guideStash(g),selected)))return;
  }else if(g.step!=='done'&&!saveGuided(guidePlan(id,ids,g.results||{},g)))return;
  guidedActive=true;guidedPresent(true);
 }
@@ -2948,14 +2987,16 @@ function guidedNext(pending=false,skipIntro=false){
  const g=guidedState();
  if(!guidedActive||voiceSession||!(g?.step==='attempt'||(skipIntro&&g?.step==='reading'&&guidedChildren(sectionList($('ct').value),currentSection()?.id).length)))return;
  if(!pending&&(g.review?.version!==2||!g.review?.passed||!guidedHasTake(g)||g.review.signature!==guidedSignature()))return;
- const scores={...g.results,[g.ids[g.index]]:pending?null:g.review.grade};
- const planned=guidePlan($('ct').value,guidedSequence($('ct').value),scores);
+ const current=g.ids[g.index], former=g.results?.[current];
+ const scores={...g.results,[current]:pending?(former??null):Math.max(former??0,g.review.grade)};
+ const bookmarks={...g.bookmarks};delete bookmarks[current];
+ const planned=guidePlan($('ct').value,guidedSequence($('ct').value),scores,null,current,bookmarks);
  const mark=skipIntro?'no-intro':guidedHasTake(g)?'recorded':'pending';
- planned.work={...g.work,[g.ids[g.index]]:mark};
+ planned.work={...g.work,[current]:g.work?.[current]==='recorded'?'recorded':mark};
  if(saveGuided(planned))guidedPresent(true);
 }
 function studyOwl(){
- const src=`<svg class="owl-figure" viewBox="0 0 90 76" aria-hidden="true" focusable="false" stroke="var(--owl-ink)" stroke-width="2.16" stroke-linecap="round" stroke-linejoin="round">
+ const src=`<svg class="owl-figure" viewBox="0 0 90 76" aria-hidden="true" focusable="false" stroke="var(--owl-ink)" stroke-width="2.16.1" stroke-linecap="round" stroke-linejoin="round">
  <path fill="var(--owl-feather)" d="M25 25 21 9l15 8c5-2 12-2 18 0l15-8-4 16c7 7 11 15 11 24 0 15-12 22-31 22S14 64 14 49c0-9 4-17 11-24Z"/>
  <path fill="var(--owl-chest)" stroke="none" d="M20 38c0-12 14-18 25-8 12-10 25-4 25 8 0 9-7 12-12 16-6 5-18 5-24 0-5-4-14-7-14-16Z"/>
  <path fill="none" d="M19 48c7 1 11 5 12 11m40-11c-7 1-11 5-12 11"/>
@@ -2993,7 +3034,7 @@ function paintGuidedPanel(){
  const passed=g.ids.filter(id=>Number.isFinite(g.results?.[id])).length;
  card.toggleAttribute('data-guide-take',g.step==='attempt'&&!!(g.captured||voiceDraft()));
  const head=`<div class="guide-top"><div><h3 id="guidedTitle" tabindex="-1">${g.step==='done'?'Sesión terminada':'Estudio acompañado'}</h3>
- ${g.step==='done'?'':`<p>Apartado ${g.index+1} de ${g.ids.length}</p>`}</div><div class="guide-tools"><button id="guideEdit" type="button" onclick="openGuideOutline()">Corregir esquema</button><button type="button" onclick="leaveGuided()">${g.step==='done'?'Volver al esquema':'Salir y continuar luego'}</button></div></div>`;
+ ${g.step==='done'?'':`<p>Apartado ${g.index+1} de ${g.ids.length}</p>`}</div><div class="guide-tools"><button id="guideEdit" type="button" onclick="openGuideOutline()">Ver esquema</button><button type="button" onclick="leaveGuided()">${g.step==='done'?'Volver al esquema':'Salir y continuar luego'}</button></div></div>`;
  const progress=$('guidedProgress'), foot=$('guidedFooter');
  if(g.step==='done'){
   const award=guideAwardFor(g), best=db.guideBest?.[$('ct').value];
@@ -3005,8 +3046,8 @@ function paintGuidedPanel(){
  const step=['reading','repeat','attempt'].indexOf(g.step);
  const captions=['Lee y ajusta la referencia','Repite sin mirar','Graba de memoria'];
  progress.innerHTML=head+`<div class="guide-meter"><progress value="${g.index}" max="${g.ids.length}" aria-label="Apartados recorridos"></progress><span>Paso ${step+1}/3 · ${captions[step]}</span></div>
- <div class="guide-path">${parent?`<small>Dentro de: ${esc(parent.label)}</small>`:''}<strong id="guideCurrent">${kind}: ${esc(part?.label||'')}</strong>
- <small id="guideNext">Después: ${esc(upcoming)}</small>${g.intro?'<small>Solo lo que va antes de los subepígrafes.</small>':''}</div>`;
+ <div class="guide-path">${parent?`<small>Dentro de: ${esc(parent.label)}</small>`:''}${g.step==='attempt'?'':`<strong id="guideCurrent">${kind}: ${esc(part?.label||'')}</strong>
+ <small id="guideNext">Después: ${esc(upcoming)}</small>${g.intro?'<small>Solo lo que va antes de los subepígrafes.</small>':''}`}</div>`;
  if(g.step==='reading'){
   progress.innerHTML+=owlMessage('read','<b>Venga, lee lo que quieras contar.</b> Dicta o pega tu texto, ajústalo y guárdalo para pasar a repetir sin mirar.','live');
   foot.innerHTML=g.intro||guidedChildren(all,part?.id).length?`<button class="guide-link" type="button" onclick="guidedNext(true,true)">No hay introducción que cantar · Ir a ${esc(next?.label||'la siguiente ficha')}</button>`:'';
@@ -3018,7 +3059,8 @@ function paintGuidedPanel(){
    <div class="guide-checks guide-open-reps"><button id="guideRep" type="button" onclick="guidedMark()">✓ He repetido una vez más</button><button type="button" class="primary" onclick="guidedReady()">Ya estoy lista para grabar</button></div>
    ${g.laps?.length?`<details><summary>Tiempo de cada vuelta</summary><ol start="${Math.max(1,g.reps-g.laps.length+1)}">${g.laps.map(t=>`<li>${guidedTimeLabel(t)}</li>`).join('')}</ol>${observedDifficultyHtml($('ct').value)}</details>`:''}`;tickGuidedRep();return;
  }
- progress.innerHTML+=owlMessage('listen','<b>Ahora cuéntamelo.</b> Con tus palabras, como se lo contarías a Alfonso.','live');
+ const prompt=parent?'Ahora canta el subepígrafe':g.intro?'Ahora canta solo la introducción del epígrafe':'Ahora canta el epígrafe';
+ progress.innerHTML+=owlMessage('listen',`<strong id="guideCurrent">${prompt}: ${esc(part?.label||'')}</strong>`,'live')+`<div class="guide-path"><small id="guideNext">Después: ${esc(upcoming)}</small></div>`;
  const r=g.review?.version===2&&guidedHasTake(g)&&g.review?.signature===guidedSignature()?g.review:null;
  const captured=!!(g.captured||voiceDraft());
  const result=r?`${owlMessage(r.passed?'done':'retry',r.passed?'<b>Coincide en lo esencial.</b>':(r.citations?.length&&r.grade>=guidedPassGrade?'<b>Coincide en las ideas; revisa alguna cita.</b>':r.matched?'<b>Coincide en parte.</b> Puedes repetir o seguir.':'<b>No he detectado las ideas principales.</b> Puedes repetir o seguir.'),r.passed?'finish':'')}`:
