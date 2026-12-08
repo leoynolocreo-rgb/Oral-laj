@@ -490,6 +490,11 @@ html:not([data-theme=eink]) .cante-capture{position:fixed;z-index:90;top:calc(.3
 #schemaBulkTools select{width:auto;max-width:100%;margin:0}
 #schemaBulkTools label{display:flex;align-items:center;gap:.3rem}
 #schemaBulkTools button,#schemaEditTools button{min-height:44px}
+.schema-walk-step{margin:.65rem 0}.schema-walk-step h3{margin:.4rem 0}.schema-walk-step header{background:none;color:inherit;padding:0}
+.schema-walk-wording{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;border:1px solid currentColor;padding:.75rem;border-radius:.5rem}
+.schema-walk-decisions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6rem),1fr));gap:.35rem}
+.schema-walk-step small{display:block;margin:.4rem 0}.schema-walk-phase{font-size:.77rem;font-weight:700;letter-spacing:.045em;text-transform:uppercase}
+#schemaWalk [aria-pressed=true]{border:2px solid currentColor;font-weight:750}
 .schema-node-title{flex:1;padding:.55rem .35rem;font-weight:650;min-width:0;overflow-wrap:anywhere}
 .schema-node-title small{display:block;font-weight:400}
 .schema-paragraph[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px;font-weight:650}
@@ -653,7 +658,7 @@ html[data-theme=eink] .doc-editor :is(button,textarea,.doc-edit-source){backgrou
 #subnav button{font-size:clamp(.73rem,3.1vw,.86rem)}
 #subnav button:not(.active){border-style:dashed}
 #subnav[hidden],body.guided-immersive :is(#nav,#subnav),body.mental-immersive :is(#nav,#subnav){display:none!important}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.26</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.27</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -2018,7 +2023,7 @@ function outlineDialogs(){return `
     <div class="schema-tools-head"><h2 id="guideOutlineTitle" tabindex="-1">Esquema de estudio</h2><button id="guideOutlineClose" type="button" onclick="$('guideOutlineDialog').close()">Cerrar esquema</button></div>
     <p id="guideOutlineHelp"></p>
     <div id="schemaStartStudy" class="row" hidden><button id="schemaGoStudy" type="button" class="primary" onclick="startFromSchema()">Empezar estudio guiado</button></div>
-    <div id="schemaEditTools" class="row"><button id="schemaBulkStart" type="button" onclick="beginSchemaBulk()">Seleccionar varios</button><button type="button" onclick="openOutlineEdit('new','',true)">＋ Epígrafe</button></div>
+    <div id="schemaEditTools" class="row"><button id="schemaWalkStart" class="primary" type="button" onclick="beginSchemaWalk()">Revisar paso a paso</button><button id="schemaBulkStart" type="button" onclick="beginSchemaBulk()">Seleccionar varios</button><button type="button" onclick="openOutlineEdit('new','',true)">＋ Epígrafe</button></div>
     <div id="schemaBulkTools" class="row" hidden>
       <label>Marcar como <select id="schemaBulkRole"><optgroup label="Tipo"><option value="heading">Título</option><option value="epigraph">Epígrafe</option><option value="subhead">Subepígrafe</option><option value="normal">Contenido</option><option value="list">Enumeración</option><option value="article">Artículo (literal)</option></optgroup><optgroup label="Para el cante"><option value="keep">Incluir</option><option value="omit">Dejar fuera</option></optgroup></select></label>
       <button id="schemaBulkApply" type="button" class="primary" onclick="saveSchemaBulk()">Aplicar</button>
@@ -2026,7 +2031,7 @@ function outlineDialogs(){return `
     </div>
     <p id="guideOutlineStatus" role="status" hidden></p>
    </div>
-   <div id="guideOutlineRows"></div>
+   <div id="schemaWalk" hidden></div><div id="guideOutlineRows"></div>
   </dialog>
   <dialog id="canteEdit" class="cante-edit" aria-labelledby="canteEditTitle">
    <form onsubmit="commitOutlineEdit(event)">
@@ -2998,7 +3003,7 @@ function paintGuidedReadPreview(){
   const card=document.createElement('div');card.className='doc-edit-source guide-read-card';card.dataset.paraRole=role;
   card.dataset.paraIndex=String(j);
   if(selected){card.id='guideReadPrint';card.setAttribute('aria-current','true');}
-  const label=document.createElement('small');label.textContent='Párrafo '+(j+1)+(role!=='normal'?' · '+docRoleLabels[role]:'')+(omit?' · Fuera del cante':'');
+  const label=document.createElement('small');label.textContent='Párrafo '+(j+1)+(role!=='normal'?' · '+docRoleLabels[role]:'')+(omit?' · Fuera del cante':docIsLiteral(source)&&role!=='article'?' · Literal':'');
   const content=document.createElement('div');renderDocSourceCopy(content,source?.rec?.after??d.rows[j],role);
   card.append(label,content);frag.append(card);
  }
@@ -3139,10 +3144,11 @@ function docRowOmitted(d,i,info=docSourcePatchInfo(d,i)){
  if(!info)return false;
  return info.rec?.omit??Object.hasOwn(docParaScope(d.topic,info.scope).omitted||{},d.paraKeys[i]);
 }
-function writeDocSourcePatch(info,after,role,omit=info.rec?.omit){
+function docIsLiteral(info){return info?.rec?.literal??info?.rec?.role==='article'}
+function writeDocSourcePatch(info,after,role,omit=info.rec?.omit,literal=info.rec?.literal){
  const topicBefore=db.workOcrCorrections?.[info.topic], next={...topicBefore};
- if(after===info.before&&!role&&omit===undefined)delete next[info.key];
- else next[info.key]={before:info.before,after,scope:info.scope,offset:info.offset,local:info.local,sourceHash:info.sourceHash,hash:info.hash,role,...(omit===undefined?{}:{omit})};
+ if(after===info.before&&!role&&omit===undefined&&literal===undefined)delete next[info.key];
+ else next[info.key]={before:info.before,after,scope:info.scope,offset:info.offset,local:info.local,sourceHash:info.sourceHash,hash:info.hash,role,...(omit===undefined?{}:{omit}),...(literal===undefined?{}:{literal})};
  db.workOcrCorrections??={};db.workOcrCorrections[info.topic]=next;
  if(save())return true;
  if(topicBefore)db.workOcrCorrections[info.topic]=topicBefore;else delete db.workOcrCorrections[info.topic];
@@ -3155,7 +3161,7 @@ function saveDocSourceEdit(moving=false){
  if(!info||voiceSession)return false;
  const limit=Math.max(20000,info.before.length);
  if(e.value.length>limit){$('docEditFeedback').textContent='El texto es demasiado largo para un solo párrafo.';return false;}
- if(!writeDocSourcePatch(info,e.value.trim(),e.role,e.omit!==e.startOmit?e.omit:info.rec?.omit)){
+ if(!writeDocSourcePatch(info,e.value.trim(),e.role,e.omit!==e.startOmit?e.omit:info.rec?.omit,e.role!==e.startRole&&e.role==='article'?true:e.startRole==='article'&&e.role!=='article'?false:info.rec?.literal)){
   $('docEditFeedback').textContent='No pude guardar la corrección. Tu texto sigue abierto.';return false;
  }
  d.sourceEdit=null;d.suggestions=[];$('docEditHints').replaceChildren();if(!moving)paintDocParagraph();
@@ -3865,7 +3871,98 @@ function outlineBodyDoc(topic,nodeId){
  const b=outlineGroupBody(topic,node,all),parsed=oralParagraphs(b.text),rows=parsed.length?parsed.map(x=>x.text):b.text?[b.text]:[];
  return {topic,scopeOverride:b.scope,sourceText:b.text,rows,sourceOffsets:parsed.length?parsed.map(x=>x.off):b.text?[0]:[],paraKeys:docParaKeys(rows),page:0};
 }
-let schemaView=null,schemaBulk=null,schemaRequest=0;
+let schemaView=null,schemaBulk=null,schemaWalk=null,schemaRequest=0;
+function walkState(topic){
+ try{const d=JSON.parse(localStorage.getItem('oral-laj-prep:'+topic));return d&&Array.isArray(d.done)?d:{done:[],at:''};}
+ catch{return {done:[],at:''};}
+}
+function saveWalk(topic,next){
+ try{localStorage.setItem('oral-laj-prep:'+topic,JSON.stringify(next));return true;}catch{return false;}
+}
+function walkItems(topic){
+ const all=sectionList(topic),seen=new Set(),list=[];
+ function visit(n){
+  if(seen.has(n.id))return;seen.add(n.id);list.push(n);for(const child of guidedChildren(all,n.id))visit(child);
+ }
+ orderedGuideRoots(all).forEach(visit);
+ const titles=list.map(n=>({key:'n:'+n.id,node:n,title:true}));
+ const paragraphs=list.flatMap(node=>{
+  const d=outlineBodyDoc(topic,node.id);
+  return d?.rows.map((text,i)=>({key:'p:'+node.id+':'+d.paraKeys[i],node,d,i,text}))||[];
+ });
+ return {titles,paragraphs,items:[...titles,...paragraphs]};
+}
+function walkProgress(topic){
+ const state=walkState(topic),w=walkItems(topic),done=new Set(state.done);
+ const ready=w.items.length>0&&w.paragraphs.length>0&&w.items.every(x=>done.has(x.key));
+ return {...w,state,done,ready};
+}
+function walkIsReady(topic){
+ const state=walkState(topic);return !state.at&&state.done.length>0&&walkProgress(topic).ready;
+}
+function beginSchemaWalk(){
+ if(!schemaView?.edit||guidedActive||voiceSession||schemaBulk)return;
+ const topic=schemaTopic(),state=walkState(topic);
+ schemaWalk={at:state.at};paintGuideOutlineEdit();
+ $('guideOutlineDialog').scrollTop=0;$('schemaWalkStep')?.focus({preventScroll:true});
+}
+function finishSchemaWalk(){
+ if(!schemaWalk)return;
+ schemaWalk=null;paintGuideOutlineEdit();
+ $('guideOutlineHelp').hidden=false;
+ $('schemaWalkStart')?.focus({preventScroll:true});
+}
+function walkStepFocus(){
+ $('guideOutlineDialog').scrollTop=0;$('schemaWalkStep')?.focus({preventScroll:true});
+}
+function paintSchemaWalk(){
+ const topic=schemaTopic(),w=walkProgress(topic),root=$('schemaWalk');
+ $('schemaEditTools').hidden=true;$('schemaBulkTools').hidden=true;$('guideOutlineHelp').hidden=true;
+ $('schemaStartStudy').hidden=!w.ready;$('guideOutlineRows').hidden=true;root.hidden=false;
+ schemaStatus('');
+ const current=w.items.find(x=>x.key===schemaWalk.at)||w.items.find(x=>!w.done.has(x.key));
+ if(!current){
+  schemaWalk.at='';
+  root.innerHTML=`<section class="schema-walk-step"><h3 id="schemaWalkStep" tabindex="-1">${w.ready?'Referencia preparada':'No hay párrafos para revisar'}</h3><p>${w.ready?'Ya puedes repetir sin mirar. Solo se grabará el cante.':'Desde el esquema puedes añadir apartados o importar los apuntes en Ajustes.'}</p><button type="button" onclick="finishSchemaWalk()">Ver esquema completo</button></section>`;
+  return;
+ }
+ schemaWalk.at=current.key;
+ const group=current.title?w.titles:w.paragraphs,k=group.findIndex(x=>x.key===current.key),all=sectionList(topic);
+ const parent=all.find(x=>x.id===current.node.parent), label=outlineShownLabel(topic,current.node);
+ const controls=`<div class="row"><button type="button" onclick="backSchemaWalk()" ${w.items[0]?.key===current.key?'disabled':''}>← Anterior</button><button type="button" onclick="finishSchemaWalk()">Ver esquema completo</button></div>`;
+ const progress=`<small class="schema-walk-phase">${current.title?'Estructura':'Párrafos'} · ${k+1} de ${group.length}</small>`;
+ if(current.title){
+  root.innerHTML=`<section class="schema-walk-step">${progress}<small>${esc(outlineEditorialType(all,current.node,topic)+(parent?' · Dentro de '+parent.label:''))}</small><h3 id="schemaWalkStep" tabindex="-1">${esc(label)}</h3><div class="row"><button class="primary" type="button" onclick="confirmSchemaWalk('title')">Confirmar y seguir</button><button type="button" data-part="${esc(current.node.id)}" onclick="openOutlineEdit('edit',this.dataset.part,true)">Editar título o nivel</button></div>${controls}</section>`;
+ }else{
+  const {d,i}=current,info=docSourcePatchInfo(d,i),omit=docRowOmitted(d,i,info),literal=docIsLiteral(info);
+  const choice=omit?'omit':literal?'literal':'words';
+  root.innerHTML=`<section class="schema-walk-step">${progress}<h3 id="schemaWalkStep" tabindex="-1">${esc(label)} · Párrafo ${i+1}</h3><div class="schema-walk-wording">${esc(info?.rec?.after??current.text)}</div><p>¿Cómo vas a decirlo?</p><div class="schema-walk-decisions" role="group" aria-label="Decidir cómo cantarlo"><button type="button" aria-pressed="${choice==='words'}" onclick="confirmSchemaWalk('words')">Con mis palabras</button><button type="button" aria-pressed="${choice==='literal'}" onclick="confirmSchemaWalk('literal')">Literal</button><button type="button" aria-pressed="${choice==='omit'}" onclick="confirmSchemaWalk('omit')">No lo diré</button></div><button type="button" data-part="${esc(current.node.id)}" data-index="${i}" onclick="editSchemaParagraph(this.dataset.part,+this.dataset.index,this)">Editar párrafo</button>${controls}</section>`;
+ }
+}
+function confirmSchemaWalk(choice){
+ if(!schemaView?.edit||!schemaWalk||guidedActive||voiceSession)return;
+ const topic=schemaTopic(),w=walkProgress(topic),at=w.items.findIndex(x=>x.key===schemaWalk.at),step=w.items[at];
+ if(!step||!!step.title!==(choice==='title'))return;
+ if(!step.title){
+  if(!['words','literal','omit'].includes(choice))return;
+  const info=docSourcePatchInfo(step.d,step.i);
+  const literal=choice==='omit'?info?.rec?.literal:choice==='literal';
+  if(!info||!writeDocSourcePatch(info,info.rec?.after??info.before,info.rec?.role||'',choice==='omit',literal)){
+   schemaStatus('No se guardó este párrafo. Puedes intentarlo otra vez.');return;
+  }
+ }
+ const done=new Set(w.done);done.add(step.key);
+ const ordered=[...w.items.slice(at+1),...w.items.slice(0,at+1)];
+ const next=ordered.find(x=>!done.has(x.key))?.key||'';
+ if(!saveWalk(topic,{at:next,done:[...done]})){schemaStatus('No se guardó el punto de revisión.');return;}
+ schemaWalk.at=next;paintGuideOutlineEdit();walkStepFocus();
+}
+function backSchemaWalk(){
+ if(!schemaWalk||!schemaView?.edit)return;
+ const topic=schemaTopic(),w=walkProgress(topic),i=w.items.findIndex(x=>x.key===schemaWalk.at);
+ if(i<=0)return;schemaWalk.at=w.items[i-1].key;
+ paintGuideOutlineEdit();walkStepFocus();
+}
 function schemaTopic(){return schemaView?.topic||$('ct')?.value}
 function schemaBodyKey(id){return schemaTopic()+':'+id}
 function schemaPickKey(id,i){return JSON.stringify([id,i])}
@@ -3877,7 +3974,7 @@ function outlineBodyPanel(topic,node){
   <div class="schema-body-rows">${d.rows.map((row,i)=>{
    const info=docSourcePatchInfo(d,i),rec=info?.rec,role=rec?.role||guessDocRole(d,i),copy=rec?.after??row;
    const checked=schemaBulk?.selected.has(schemaPickKey(node.id,i)),omit=docRowOmitted(d,i,info);
-   return `<button type="button" class="schema-paragraph" data-role="${esc(role)}" data-node="${esc(node.id)}" data-index="${i}" onclick="chooseSchemaParagraph(this)" aria-label="${schemaBulk?'Seleccionar':'Editar'} párrafo ${i+1} de ${esc(node.label)}" ${schemaBulk?'aria-pressed="'+!!checked+'"':''}><small><span class="schema-check" aria-hidden="true">${checked?'✓ ':''}</span>Párrafo ${i+1} ${role!=='normal'?'· '+esc(docRoleLabels[role]):''}${omit?' · Fuera del cante':''}</small><span>${esc(copy||'Sin texto en tu copia')}</span></button>`;
+   return `<button type="button" class="schema-paragraph" data-role="${esc(role)}" data-node="${esc(node.id)}" data-index="${i}" onclick="chooseSchemaParagraph(this)" aria-label="${schemaBulk?'Seleccionar':'Editar'} párrafo ${i+1} de ${esc(node.label)}" ${schemaBulk?'aria-pressed="'+!!checked+'"':''}><small><span class="schema-check" aria-hidden="true">${checked?'✓ ':''}</span>Párrafo ${i+1} ${role!=='normal'?'· '+esc(docRoleLabels[role]):''}${omit?' · Fuera del cante':docIsLiteral(info)&&role!=='article'?' · Literal':''}</small><span>${esc(copy||'Sin texto en tu copia')}</span></button>`;
   }).join('')}</div>
  </details>`;
 }
@@ -3943,7 +4040,7 @@ function saveSchemaBulk(){
  const prior=db.workOcrCorrections,next={...prior?.[topic]};
  for(const [key,info] of rows){
   const omit=use?role==='omit':info.rec?.omit;
-  next[key]={before:info.before,after:info.rec?.after??info.before,scope:info.scope,offset:info.offset,local:info.local,sourceHash:info.sourceHash,hash:info.hash,role:use?info.rec?.role||'':role,...(omit===undefined?{}:{omit})};
+  next[key]={before:info.before,after:info.rec?.after??info.before,scope:info.scope,offset:info.offset,local:info.local,sourceHash:info.sourceHash,hash:info.hash,role:use?info.rec?.role||'':role,...(omit===undefined?{}:{omit}),literal:!use&&role==='article'?true:info.rec?.literal};
  }
  db.workOcrCorrections={...prior,[topic]:next};
  if(!save()){
@@ -3973,7 +4070,7 @@ function closeSchemaView(dialog){
   for(const key of openSchemaBodies)if(key.startsWith(prefix)&&!schemaBulk.openBefore.has(key))openSchemaBodies.delete(key);
   for(const key of schemaBulk.openBefore)if(key.startsWith(prefix))openSchemaBodies.add(key);
  }
- schemaBulk=null;schemaView=null;
+ schemaBulk=null;schemaWalk=null;schemaView=null;
 }
 function openOutlineEdit(kind,id,guide=false){
  if(voiceSession){voiceMessage('Detén la grabación antes de editar el esquema.');return}
@@ -4136,6 +4233,8 @@ function refreshGuideOutline(){
  else $('guideEdit')?.focus?.({preventScroll:true});
 }
 function paintGuideOutlineEdit(){
+ if(schemaWalk&&schemaView?.edit){paintSchemaWalk();return;}
+ $('schemaWalk').hidden=true;$('guideOutlineRows').hidden=false;$('guideOutlineHelp').hidden=false;
  const topic=schemaTopic(),all=sectionList(topic), edit=!!schemaView?.edit;
  const ids=edit?[]:guidedSequence(topic), g=guidedState(), current=guidedActive?g?.ids[g?.index]:null;
  const node=(s)=>{
@@ -4150,11 +4249,16 @@ function paintGuideOutlineEdit(){
  const off=db.outlineHidden?.[topic]||{}, allRaw=edit&&!schemaBulk?[...automaticSections(topic),...manualOnly(topic)]:[];
  const hidden=allRaw.filter(s=>Object.hasOwn(off,s.id));
  $('guideOutlineRows').innerHTML=visible+(hidden.length?`<details><summary>Apartados quitados (${hidden.length})</summary><ul class="guide-outline-list">${hidden.map(s=>`<li><button type="button" data-part="${esc(s.id)}" onclick="setGuideOutlineHidden(this.dataset.part,false)">Restaurar: ${esc(s.label)}</button></li>`).join('')}</ul></details>`:'');
- if(edit)updateSchemaBulk();
+ if(edit){
+  $('schemaEditTools').hidden=false;
+  $('schemaWalkStart').hidden=!all.length||!!schemaBulk;
+  const p=walkState(topic);$('schemaWalkStart').textContent=p.at?'Continuar revisión':'Revisar paso a paso';
+  updateSchemaBulk();
+ }
 }
 function openTemarioOutline(topic){return openGuideOutline(true,topic)}
 function launchGuidedFromCante(){
- return guidedState()?startGuidedStudy():openGuideOutline(true);
+ return guidedState()?startGuidedStudy():openGuideOutline(true,$('ct')?.value,true);
 }
 function startFromSchema(){
  const view=schemaView,dlg=$('guideOutlineDialog');
@@ -4164,14 +4268,14 @@ function startFromSchema(){
  if(page==='Temario')practiceFromTemario(topic);
  return startGuidedStudy();
 }
-async function openGuideOutline(edit=false,topic=$('ct')?.value){
+async function openGuideOutline(edit=false,topic=$('ct')?.value,walk=false){
  if(voiceSession){voiceMessage('Detén el dictado o la grabación antes de abrir el esquema.');return}
  if(edit&&page==='Cantes'&&guidedActive)return;
  const dialog=$('guideOutlineDialog'), t=topics.find(x=>x.id===topic), origin=page, request=++schemaRequest;
  if(!t||!dialog||dialog.open)return;
  if(!outlinesInMemory.has(topic))await fetchAutomaticSections(topic);
  if(!dialog.isConnected||page!==origin||request!==schemaRequest||voiceSession||dialog.open||origin==='Cantes'&&$('ct')?.value!==topic)return;
- schemaView={topic,edit};schemaBulk=null;
+ schemaView={topic,edit};schemaBulk=null;schemaWalk=null;
  $('guideOutlineTitle').textContent=edit?t.m+' · Tema '+t.n:'Esquema de estudio';
  const state=db.guided?.[topic];
  $('guideOutlineHelp').textContent=edit?(state?'Revisa el esquema antes de volver al estudio.':'Primera pasada: revisa el esquema y corrige solo lo que haga falta. Si ya está bien, puedes empezar directamente.'):'Toca el apartado por el que quieras seguir.';
@@ -4180,7 +4284,8 @@ async function openGuideOutline(edit=false,topic=$('ct')?.value){
  schemaStatus('');
  paintGuideOutlineEdit();
  $('guideOutlineClose').textContent=guidedActive&&origin==='Cantes'?'Volver al estudio':'Cerrar esquema';
- dialog.scrollTop=0;dialog.showModal();$('guideOutlineTitle').focus({preventScroll:true});
+ dialog.scrollTop=0;dialog.showModal();
+ if(walk&&sectionList(topic).length){beginSchemaWalk();}else $('guideOutlineTitle').focus({preventScroll:true});
 }
 function goToGuidedPart(partId){
  if(voiceSession)return;
@@ -4341,6 +4446,10 @@ function guidedPresent(scroll=false){
  if(g.step!=='done')guideClockStart();
  if(g.step==='repeat'&&!g.repStarted&&!document.hidden){saveGuided({...g,repStarted:Date.now()});g=guidedState();}
  practiceSection=g.ids[g.index]||'';readingMode=g.step==='reading';
+ if(g.step==='reading'&&guidedOCRBody()&&walkIsReady($('ct').value)){
+  const next={...g,step:'repeat',reps:0,laps:[],repCarry:0,repStarted:Date.now()};
+  if(saveGuided(next)){g=next;readingMode=false;}
+ }
  $('practiceCard')?.removeAttribute('data-guide-details');
  if($('guidedVoiceDetails')){$('guidedVoiceDetails').setAttribute('aria-expanded','false');$('guidedVoiceDetails').textContent='Ver transcripción y audio';}
  practiceOpen=g.step==='reading'||g.step==='attempt';
@@ -4362,6 +4471,7 @@ function guidedOCRBody(){
 }
 function guidedReferenceMode(){
  const own=savedReading()?.text;
+ if(walkIsReady($('ct').value)&&guidedOCRBody())return 'ocr';
  const value=db.guideSources?.[$('ct')?.value]?.[activeReadingPart()];
  if(!guidedOCRBody())return 'reading';
  return value||(!own||guidedState()?.step==='reading'?'ocr':'reading');
@@ -4470,7 +4580,7 @@ function guidedMarkedParagraphs(){
  const parsed=oralParagraphs(raw), rows=parsed.map(x=>x.text);
  const d={topic,scopeOverride:scope,sourceText:raw,rows,sourceOffsets:parsed.map(x=>x.off),paraKeys:docParaKeys(rows)};
  return rows.flatMap((_,i)=>{
-  const info=docSourcePatchInfo(d,i), omitted=docRowOmitted(d,i,info),article=info?.rec?.role==='article';
+  const info=docSourcePatchInfo(d,i), omitted=docRowOmitted(d,i,info),article=docIsLiteral(info);
   return omitted||article||info?.rec?.omit===false?[{raw:info.before,text:info.rec?.after??info.before,offset:parsed[i].off,n:i+1,omitted,article,key:d.paraKeys[i],explicit:info.rec?.omit===false}]:[];
  });
 }
@@ -4896,6 +5006,11 @@ function guidedNext(pending=false,skipIntro=false){
  planned.work={...g.work,[current]:g.work?.[current]==='recorded'?'recorded':mark};
  if(saveGuided(planned))guidedPresent(true);
 }
+function fullCanteFromGuide(){
+ if(voiceSession||guidedState()?.step!=='done')return;
+ leaveGuided();readingMode=false;chooseOutline('');
+ $('practiceHeading')?.scrollIntoView?.({block:'start'});$('practiceHeading')?.focus?.({preventScroll:true});
+}
 function studyOwl(){
  const src=`<svg class="owl-figure" viewBox="0 0 90 76" aria-hidden="true" focusable="false" stroke="var(--owl-ink)" stroke-width="2.23" stroke-linecap="round" stroke-linejoin="round">
  <path fill="var(--owl-feather)" d="M25 25 21 9l15 8c5-2 12-2 18 0l15-8-4 16c7 7 11 15 11 24 0 15-12 22-31 22S14 64 14 49c0-9 4-17 11-24Z"/>
@@ -4946,7 +5061,7 @@ function paintGuidedPanel(){
   const time=Number.isFinite(g.elapsed)&&g.timed?oralDuration(Math.ceil(g.elapsed/1000)):'';
   const celebration=award?`<p class="guide-badge"><b>★ ${esc(award.label)}</b><span>${esc(award.target)} de estudio · ${esc(time)}</span></p>`:
    time?`<p>Tiempo de estudio con la sesión abierta: ${esc(time)}.</p>`:'';
-  progress.innerHTML=head+`${owlMessage('done','<b>¡Tema recorrido!</b> ¿Cerramos con tu esquema mental?', 'finish')}${celebration}<p>Has recorrido ${g.ids.length} apartados. ${passed} con cobertura suficiente${passed<g.ids.length?' y '+(g.ids.length-passed)+' sin confirmar':''}.</p><button class="primary" type="button" onclick="openMentalRoute('auto',true)">Mi esquema mental</button> <details><summary>Más opciones</summary><button type="button" onclick="startGuidedStudy(true)">Empezar otra sesión</button>${best&&best.ms!==award?.ms?`<p>Tu mejor insignia en este tema: <b>${esc(best.label)}</b> · ${esc(oralDuration(Math.ceil(best.ms/1000)))}</p>`:''}${observedDifficultyHtml($('ct').value)}</details>`;foot.innerHTML='';return;
+  progress.innerHTML=head+`${owlMessage('done','<b>¡Tema recorrido!</b> Puedes cerrar con el tema completo o con tu esquema mental.', 'finish')}${celebration}<p>Has recorrido ${g.ids.length} apartados. ${passed} con cobertura suficiente${passed<g.ids.length?' y '+(g.ids.length-passed)+' sin confirmar':''}.</p><div class="row"><button class="primary" type="button" onclick="fullCanteFromGuide()">Cantar el tema completo</button><button type="button" onclick="openMentalRoute('auto',true)">Mi esquema mental</button></div><details><summary>Más opciones</summary><button type="button" onclick="startGuidedStudy(true)">Empezar otra sesión</button>${best&&best.ms!==award?.ms?`<p>Tu mejor insignia en este tema: <b>${esc(best.label)}</b> · ${esc(oralDuration(Math.ceil(best.ms/1000)))}</p>`:''}${observedDifficultyHtml($('ct').value)}</details>`;foot.innerHTML='';return;
  }
  const r=g.step==='attempt'&&g.review?.version===2&&guidedHasTake(g)&&g.review?.signature===guidedSignature()?g.review:null;
  const captured=g.step==='attempt'&&!!(g.captured||voiceDraft());
@@ -4968,13 +5083,13 @@ function paintGuidedPanel(){
  }
  const prompt=parent?'Ahora canta el subepígrafe':g.intro?'Ahora canta solo la introducción del epígrafe':'Ahora canta el epígrafe';
  const result=r?.noCriteria?'No quedan ideas evaluables en esta referencia.':
-  r?(r.passed?'Coincide en lo esencial.':r.missedArticles?.length?'Revisa la cita literal marcada.':r.citations?.length&&r.grade>=guidedPassGrade?'Coincide en las ideas; revisa alguna cita.':r.matched?'Coincide en parte.':'No he detectado las ideas principales.'):'';
+  r?(r.passed?'Coincide en lo esencial.':r.missedArticles?.length?'Revisa el fragmento literal marcado.':r.citations?.length&&r.grade>=guidedPassGrade?'Coincide en las ideas; revisa alguna cita.':r.matched?'Coincide en parte.':'No he detectado las ideas principales.'):'';
  const label=`<strong id="guideCurrent">${prompt}: ${esc(part?.label||'')}</strong>`;
  progress.innerHTML+=owlMessage(r?(r.passed?'done':'retry'):'listen',label+(result?`<br><span id="guideSummary" role="status">${esc(result)}</span>${r?.missedParagraphs?.length?'<br><small>Párrafos a revisar: '+esc(r.missedParagraphs.slice(0,8).join(', '))+'</small>':''}`:''),r?.passed?'finish':r?'':'live');
  const details=r?`<p><b>${r.grade.toLocaleString('es-ES',{maximumFractionDigits:2})}/10</b> · ${r.covered}/${r.total} ideas detectadas.</p>
   ${r.personal?`<p>${r.personal} con tus variantes guardadas.</p>`:''}${r.excluded?`<p>${r.excluded} fuera por decisión tuya.</p>`:''}
   ${r.missing?.length?`<p>Ideas parciales o no detectadas:</p><ul>${r.missing.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
-  ${r.articles?`<p><b>Artículos comprobados palabra por palabra:</b> ${r.articles-r.missedArticles.length}/${r.articles}. ${r.missedArticles.length?'Revisa '+(r.missedArticles.length===1?'el párrafo ':'los párrafos ')+esc(r.missedArticles.join(', '))+'. Si el dictado cambió alguna palabra, corrige la transcripción del cante.':''}</p>`:''}
+  ${r.articles?`<p><b>Fragmentos comprobados palabra por palabra:</b> ${r.articles-r.missedArticles.length}/${r.articles}. ${r.missedArticles.length?'Revisa '+(r.missedArticles.length===1?'el párrafo ':'los párrafos ')+esc(r.missedArticles.join(', '))+'. Si el dictado cambió alguna palabra, corrige la transcripción del cante.':''}</p>`:''}
   ${r.citations?.length?`<p>Citas de tu lectura no detectadas: ${esc(r.citations.join(', '))}. Comprueba el dictado.</p>`:''}
   <small>Comparación orientativa, no palabra por palabra. Puede pasar por alto paráfrasis y no comprueba el contenido jurídico.</small>${referenceContextDetails('guided')}`:'';
  const canRetake=captured&&!!voiceDraft();
@@ -5699,6 +5814,27 @@ function evaluationReport(text, source, sourceLabel){
  return out.join('');
 }
 let oralEvalSeq=0;
+function confirmedFullReference(topic){
+ if(!walkIsReady(topic))return null;
+ const all=sectionList(topic),byId=new Map(all.map(x=>[x.id,x])),spans=[],articles=[];
+ let text='';
+ for(const id of guidedSequence(topic)){
+  const node=byId.get(id),d=outlineBodyDoc(topic,id);
+  if(!d?.rows.length)continue;
+  const parts=d.rows.flatMap((row,i)=>{
+   const info=docSourcePatchInfo(d,i),used=info?.rec?.after??row;
+   if(!used.trim()||docRowOmitted(d,i,info))return [];
+   if(docIsLiteral(info))articles.push({label:node.label,n:i+1,text:used});
+   return [used];
+  });
+  if(!parts.length)continue;
+  let p=node;while(p.parent&&byId.has(p.parent))p=byId.get(p.parent);
+  if(text)text+='\n\n';
+  const at=text.length;text+=parts.join('\n\n');
+  spans.push([id,node.label,at,text.length,p===node?null:p.id]);
+ }
+ return {text,articles,item:{original:text,outline:[text.length,outlineHash(text),spans]}};
+}
 async function evaluateCante(){
  const status=$('evalStatus'),report=$('evalReport'),btn=$('evalButton');
  if(readingMode){status.textContent='Pasa a Cantar de memoria para evaluar.';return}
@@ -5706,9 +5842,10 @@ async function evaluateCante(){
  const text=$('transcript').value.trim(), alt=$('evalSource').value.trim(), section=currentSection();
  const base=section?$('sectionText').value.trim():$('original').value.trim();
  const prefer=$('evalReferenceMode')?.value!=='base'&&!alt;
- const prepared=prefer?practiceReadingModel(section):null;
- const reference=alt||(prefer?prepared?.text||'':base);
- const label=alt?'texto alternativo':prefer?readingDescription(prepared):section?'texto de este epígrafe':'texto del tema (OCR o versión editada)';
+ const confirmed=prefer&&!section?confirmedFullReference($('ct').value):null;
+ const prepared=prefer&&!confirmed?practiceReadingModel(section):null;
+ const reference=alt||(prefer?confirmed?.text??prepared?.text??'':base);
+ const label=alt?'texto alternativo':confirmed?'tu primera pasada confirmada':prefer?readingDescription(prepared):section?'texto de este epígrafe':'texto del tema (OCR o versión editada)';
  const file=$('evalAudio').files?.[0]||(voiceRow&&voiceRow.id===voiceDraft()?.id?voiceRow.blob:null);
  status.textContent='';report.innerHTML='';
  if(!text&&!file){status.textContent='Pega la transcripción o añade un audio.';return}
@@ -5716,13 +5853,15 @@ async function evaluateCante(){
  if(text&&!prefer&&!alt&&!section&&$('original').disabled){status.textContent='Espera a que termine de cargar la referencia o pega una versión alternativa.';return}
  const topic=$('ct').value, key=practiceDraftId(), take=voiceDraft()?.id;
  const current=()=>serial===oralEvalSeq&&report.isConnected&&key===practiceDraftId()&&take===voiceDraft()?.id;
- const data=text&&reference?oralEvalData(text,reference,section,prepared?.used.length?prepared.item:outlinesInMemory.get(topic),db.autoSectionLabels?.[topic]):null;
+ const data=text&&reference?oralEvalData(text,reference,section,confirmed?.item||(prepared?.used.length?prepared.item:outlinesInMemory.get(topic)),db.autoSectionLabels?.[topic]):null;
  const extra=text?`<details class="oe-panel"><summary>Artículos, sentencias y posibles muletillas</summary>${evaluationReport(text,reference,label)}</details>`:'';
+ const pendingLiteral=text&&confirmed?.articles?.length?confirmed.articles.filter(x=>!orderedArticleMatch(x.text,text)):null;
+ const literalSummary=pendingLiteral?`<section class="oe-panel"><h3>Fragmentos marcados como literales</h3><p>${confirmed.articles.length-pendingLiteral.length} de ${confirmed.articles.length} detectados palabra por palabra.</p>${pendingLiteral.length?`<ul>${pendingLiteral.map(x=>'<li>'+esc(x.label)+' · Párrafo '+x.n+'</li>').join('')}</ul><small>Revisa si fue el dictado antes de volver a grabar.</small>`:''}</section>`:'';
  function renderOral(a){
   const missing=!text?'<p class="oe-note">Sin transcripción solo se puede estimar el ritmo. No se asigna nota.</p>':
    !data?'<p class="oe-note">'+(prefer&&!reference?'Aún no has guardado qué quieres que cuente. Prepara tu referencia o elige usar el OCR expresamente.':'Falta una referencia con suficiente contenido para dar nota.')+'</p>':'';
   report.innerHTML=(data?`<p class="oe-note">Referencia: ${esc(label)}.${prepared?.notes.length?' '+esc(prepared.notes.join(' ')):''}</p>`:'')+oralCoverageCard(data)+missing+oralAudioCard(a)+
-   oralSectionTimeline(data,a&&!a.unreliable?a:null)+oralLiteralCard(data)+oralParagraphCard(data,a)+extra+(prefer&&reference?referenceContextDetails('prepared'):'');
+   oralSectionTimeline(data,a&&!a.unreliable?a:null)+literalSummary+oralLiteralCard(data)+oralParagraphCard(data,a)+extra+(prefer&&reference&&!confirmed?referenceContextDetails('prepared'):'');
  }
  renderOral(null);
  if(!file){
