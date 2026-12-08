@@ -441,7 +441,24 @@ html:not([data-theme=eink]) .cante-capture{position:fixed;z-index:90;top:calc(.3
 .cante-capture-actions button{margin:0;min-height:44px;padding:.38rem .55rem;font-size:.85rem}
 .cante-capture #voiceGuide{margin:.25rem 0 0;font-size:.8rem}
 @media(max-width:350px){.cante-capture{padding:.52rem}.cante-capture-head{gap:.3rem}}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.10</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+.guide-launch{margin:.65rem 0}.guide-launch button{min-height:44px}
+.guide-board{margin:.55rem 0;border:1px solid currentColor;border-radius:8px;padding:.65rem}
+.guide-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:.45rem}
+.guide-top h3,.guide-top p{margin:0}.guide-top p{font-size:.84rem;margin-top:.2rem}
+.guide-board button{min-height:44px}.guide-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;list-style:none;padding:0;margin:.7rem 0}
+.guide-cards li{border:1px solid currentColor;border-radius:6px;padding:.32rem;font-size:.81rem;line-height:1.32}
+.guide-cards strong,.guide-cards small{display:block;color:inherit}
+.guide-cards li[aria-current=step]{outline:2px solid currentColor;outline-offset:-2px;font-weight:700}
+.guide-checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;margin:.5rem 0}
+.guide-checks button{min-width:0;padding:.28rem;overflow-wrap:anywhere}
+.guide-footer{margin:.55rem 0}.guide-footer .row{margin-top:.5rem}.guide-status{margin:.4rem 0}
+#guidedPracticeSlot #practiceCard{margin:.5rem 0}
+#cantePicker[data-guided] :is(#outlineTree,.cante-notes-bottom,#readingPreview,.cante-legend,#autoSectionStatus,.cante-outline-head button,.guide-launch){display:none}
+#practiceCard[data-guided] :is(.cante-return,#canteScopeChoice,#canteScopeBadge,#canteInlineMode,#practiceOptions,#practiceFields,#practiceSave,#canteEvaluate,#canteAfterSave){display:none}
+#practiceCard[data-guided=attempt] .ink-open,#practiceCard[data-guided=attempt] .cante-read-short{display:none!important}
+#practiceCard[data-guided] #practiceHeading{font-size:clamp(1.02rem,4vw,1.3rem);margin:.12rem 0 .4rem}
+@media(max-width:350px){.guide-cards li{font-size:.73rem}}
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.11</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
 const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db));syncSchedule();return true}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.');return false}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return iso(new Date())}
 function offset(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
@@ -922,7 +939,7 @@ function rateTemario(id,key,control){
 }
 function practiceFromTemario(id){
  if(!topics.some(x=>x.id===id))return;
- practiceTopic=id;practiceSection='';practiceOpen=false;page='Cantes';render();
+ practiceTopic=id;practiceSection='';practiceOpen=false;guidedActive=false;page='Cantes';render();
  $('view').scrollIntoView?.({block:'start'});
  $('ct')?.focus({preventScroll:true});
 }
@@ -1135,7 +1152,7 @@ async function fetchAutomaticSections(id){
  const count=item?.outline?.[2].length||0;
  state.textContent=item?.mismatch?'Los títulos están disponibles. Para recuperar el texto, importa los originales OCR en Ajustes.':!count&&!manualOnly(id).length?'Aún no hay epígrafes. Puedes importar las fichas en Ajustes.':'';
  state.hidden=!state.textContent;
- renderPracticeStats();paintReadingUI();if($('readingOriginal')?.open)paintReadingOriginal();
+ renderPracticeStats();paintReadingUI();paintGuidedPanel();if($('readingOriginal')?.open)paintReadingOriginal();
 }
 function renameAutoSection(){
  const current=currentSection(),topic=$('ct').value;if(!current?.auto)return;
@@ -1156,7 +1173,7 @@ function resetAutoSection(){
 }
 
 const masteryNames=['Sin valorar','Mal','Regular','Bien','Muy bien'];
-let practiceTopic='', practiceSection='', practiceOpen=false;
+let practiceTopic='', practiceSection='', practiceOpen=false, guidedActive=false;
 let cantesMode='week',cantesRange=null,cantesSubject=0,cantesFilter='';
 function selectedCantesWeek(){return validDate(cantesRange)?cantesRange:actualWeekKey(today())}
 function cantesWeekEnd(key){return db.fixed?.[key]?.end||offset(key,6)}
@@ -1283,6 +1300,8 @@ function practiceView(){
   <select id="ct" aria-label="Tema activo" hidden onchange="changePracticeTopic()">${topics.map(t=>`<option value="${t.id}" ${t.id===active?'selected':''}>${t.m} · Tema ${t.n}</option>`).join('')}</select>
   <section class="outline-card" id="cantePicker">
    <div class="cante-outline-head"><h2 id="cwActiveHeading" tabindex="-1">${topic.m} · Tema ${topic.n}</h2><button type="button" onclick="openOutlineEdit('new','')">＋ Epígrafe</button></div>
+   <div class="guide-launch"><button id="guidedLaunch" class="primary" type="button" onclick="startGuidedStudy()">Comenzar sesión guiada</button><p class="study-helper" id="guidedLaunchStatus" role="status" hidden></p></div>
+   <div id="guidedBoard" class="guide-board" hidden><div id="guidedProgress"></div><div id="guidedPracticeSlot"></div><div id="guidedFooter" class="guide-footer"></div></div>
    <p class="cante-legend">Toca un título para cantar de memoria. <span class="cante-mic-note">${outlineIcon('mic')}</span> sirve para preparar la referencia.</p>
    <p hidden id="readingIntro"></p><p hidden id="readingInfo"></p>
    <span hidden id="readingModeRead"></span><span hidden id="readingModeCante"></span>
@@ -1596,7 +1615,7 @@ function replaceVoiceTake(key,take,rows){
  if($('evalReport'))$('evalReport').innerHTML='';
  if($('evalStatus'))$('evalStatus').textContent='';
  if($('evalAudio'))$('evalAudio').value='';
- paintVoiceDraft();return true;
+ paintVoiceDraft();guidedInvalidate(true);return true;
 }
 function prepareVoiceRetake(){
  const key=voiceKey(), take=voiceCaptureTake();if(!key||voiceSession||!voiceRow||!take?.audio)return;
@@ -1635,7 +1654,7 @@ async function startVoice(wantWords){
  if(!key||voiceSession||voiceDraft(key)||voiceFailed.has(key))return;
  const canAudio=!!(navigator.mediaDevices?.getUserMedia&&globalThis.MediaRecorder);
  if((!canAudio&&!wantWords)||(wantWords&&!VoiceRecognition)){voiceMessage('Usa el micrófono del teclado para dictar en el cuadro.');return}
- const s={key,scope:captureScope(),pending:canAudio,chunks:[],audioDone:!canAudio,requestedAt:Date.now(),wantWords,pausedAt:null,pausedMs:0,pauseClosing:false,
+ const s={key,scope:captureScope(),guided:guidedCaptureTicket(),pending:canAudio,chunks:[],audioDone:!canAudio,requestedAt:Date.now(),wantWords,pausedAt:null,pausedMs:0,pauseClosing:false,
    speechStatus:canAudio?'Permite el acceso al micrófono para empezar.':''};
  voiceSession=s;voiceButtons();voiceSetStatus(s);
  if(!canAudio){
@@ -1708,7 +1727,7 @@ async function voiceMaybeFinish(s){
  if(voiceKey()===s.key&&$('voiceStatus')){
   if($('voiceInterim'))$('voiceInterim').textContent='';
   const field=$('minutes');if(field&&!field.value&&seconds>=1&&(s.blob||s.words))field.value=String(Math.max(.1,Math.round(seconds/6)/10));
-  await paintVoiceDraft(false);if(voiceKey()===s.key)voiceMessage(message);
+  await paintVoiceDraft(false);if(voiceKey()===s.key){voiceMessage(message);guidedCaptureDone(s);}
  }else voiceButtons();
 }
 const voiceExtension=mime=>mime.includes('webm')?'webm':mime.includes('ogg')?'ogg':mime.includes('wav')?'wav':'m4a';
@@ -1748,7 +1767,7 @@ async function removeVoiceDraft(){
  try{if(meta)await voiceStore('delete',meta.id);}
  catch{voiceMessage('No se pudo borrar el audio.');return}
  if(db.voiceDrafts)delete db.voiceDrafts[key];voiceFailed.delete(key);save();
- if(key===voiceKey())paintVoiceDraft();
+ if(key===voiceKey()){paintVoiceDraft();guidedInvalidate(true);}
 }
 async function openSavedVoice(button){
  const id=button.dataset.audio, p=button.parentElement.querySelector('.voice-history-player');
@@ -1849,6 +1868,7 @@ function readingCommit(){
  $('transcript').value=text;
  res.textContent='Referencia guardada. No cuenta como cante.';
  paintVoiceDraft();paintOutline();paintReadingUI();
+ if(guidedReadingDone())return;
  if($('canteAfterSave'))$('canteAfterSave').hidden=false;
  const next=nextCantePart(),nextButton=$('canteNextPart');
  if(nextButton){nextButton.hidden=!next;if(next)nextButton.textContent=next.parent?'Siguiente subepígrafe':'Siguiente epígrafe'}
@@ -2048,11 +2068,12 @@ function keepPracticeDraft(value){
  const key=practiceDraftId();if(!key)return;
  db.practiceDrafts??={};
  if(value.trim())db.practiceDrafts[key]=value;else delete db.practiceDrafts[key];
- save();paintCanteEvalButton();
+ save();paintCanteEvalButton();guidedInvalidate();
 }
 function paintCanteStep(){
  $('practiceCard').hidden=!practiceOpen;
- $('canteBrowse').hidden=practiceOpen;
+ $('canteBrowse').hidden=practiceOpen||guidedActive;
+ paintGuidedPanel();
 }
 function showCantePicker(){
  const row=outlineRow(practiceSection);
@@ -2108,8 +2129,8 @@ function paintOutline(){
  }
  const roots=all.filter(x=>!x.parent||!all.some(p=>p.id===x.parent&&!p.parent));
  el.innerHTML='<ul class="cante-tree">'+renderNode(null)+roots.map((x,i)=>renderNode(x,String(i+1))).join('')+'</ul>';
- const slot=practiceOpen?outlineRow(practiceSection)?.querySelector('.cante-inline'):null;
- if(slot)slot.append(card);
+ const slot=guidedActive&&guidedState()&&practiceOpen?$('guidedPracticeSlot'):practiceOpen?outlineRow(practiceSection)?.querySelector('.cante-inline'):null;
+ if(slot&&card.parentElement!==slot)slot.append(card);
  if(focusWasInCard&&oldSlot!==card.parentElement&&slot)activeElement.focus({preventScroll:true});
 }
 let outlineEditState;
@@ -2182,6 +2203,157 @@ function paintPracticeHeading(){
  paintVoiceScope();
 }
 
+const guidedPassGrade=7.5;
+function guidedState(){
+ const id=$('ct')?.value,g=db.guided?.[id];
+ return g&&Array.isArray(g.ids)&&g.ids.length&&Number.isInteger(g.index)&&g.index>=0&&g.index<=g.ids.length&&['reading','repeat','attempt','done'].includes(g.step)?g:null;
+}
+function saveGuided(update){
+ const id=$('ct')?.value,old=guidedState(),g=typeof update==='function'?update(old):update;
+ if(!id||!g)return false;
+ db.guided??={};db.guided[id]=g;
+ if(save())return true;
+ if(old)db.guided[id]=old;else delete db.guided[id];return false;
+}
+function newGuidedPart(index,ids,results){
+ return {index,ids,results,step:index>=ids.length?'done':'reading',reps:0,captured:false,review:null,round:Date.now()};
+}
+async function startGuidedStudy(fresh=false){
+ const id=$('ct')?.value, note=$('guidedLaunchStatus');
+ if(!id||voiceSession||!note)return;
+ if(!outlinesInMemory.has(id))await fetchAutomaticSections(id);
+ if(!note.isConnected||$('ct')?.value!==id)return;
+ const ids=sectionList(id).filter(x=>!x.parent).map(x=>x.id);
+ if(!ids.length){note.hidden=false;note.textContent='Añade un epígrafe o importa tus fichas en Ajustes para empezar.';return}
+ if((fresh||!guidedState())&&!saveGuided(newGuidedPart(0,ids,{})))return;
+ guidedActive=true;guidedPresent(true);
+}
+function guidedPresent(scroll=false){
+ const g=guidedState();if(!guidedActive||!g)return;
+ if(g.step!=='done'&&!sectionList($('ct')?.value).some(x=>x.id===g.ids[g.index])){
+  guidedActive=false;practiceOpen=false;syncPractice();
+  const note=$('guidedLaunchStatus');note.hidden=false;note.textContent='Falta el epígrafe de esta sesión. Importa sus fichas en este dispositivo para retomarla.';return;
+ }
+ practiceSection=g.ids[g.index]||'';readingMode=g.step==='reading';
+ practiceOpen=g.step==='reading'||g.step==='attempt';
+ syncPractice();
+ if(scroll){$('guidedBoard')?.scrollIntoView?.({block:'start'});$('guidedTitle')?.focus?.({preventScroll:true});}
+}
+function leaveGuided(){
+ if(voiceSession){voiceMessage('Detén la grabación antes de cerrar la sesión.');return}
+ guidedActive=false;practiceOpen=false;practiceSection='';readingMode=false;syncPractice();
+ $('guidedLaunch')?.scrollIntoView?.({block:'nearest'});$('guidedLaunch')?.focus?.({preventScroll:true});
+}
+function guidedReadingDone(){
+ const g=guidedState(), id=currentSection()?.id;
+ if(!guidedActive||g?.step!=='reading'||g.ids[g.index]!==id||!savedReading()?.text)return false;
+ if(!saveGuided({...g,step:'repeat',reps:0}))return false;
+ guidedPresent(true);return true;
+}
+function guidedMark(n){
+ const g=guidedState();
+ if(!guidedActive||g?.step!=='repeat'||n!==g.reps+1||n>3)return;
+ if(!saveGuided({...g,reps:n,step:n===3?'attempt':'repeat',round:n===3?Date.now():g.round}))return;
+ if(n===3)guidedPresent(true);else{paintGuidedPanel();$('guideRep'+(n+1))?.focus?.({preventScroll:true});}
+}
+function guidedCaptureTicket(){
+ const g=guidedState();
+ return guidedActive&&g?.step==='attempt'&&!readingMode&&g.ids[g.index]===currentSection()?.id?g.round:null;
+}
+function guidedCaptureDone(s){
+ const g=guidedState();
+ if(!guidedActive||s.guided==null||g?.step!=='attempt'||s.guided!==g.round||!(s.words||s.blob&&voiceDraft(s.key)))return;
+ if(!saveGuided({...g,captured:voiceDraft(s.key)?.id||'speech',review:null}))return;
+ if($('transcript')?.value?.trim())evaluateGuided(true);
+ else paintGuidedPanel();
+}
+function guidedInvalidate(reset=false){
+ const g=guidedState();
+ if(!guidedActive||g?.step!=='attempt'||!g.review&&!(reset&&g.captured))return;
+ if(saveGuided({...g,review:null,captured:reset?false:g.captured}))paintGuidedPanel();
+}
+function guidedReferenceForScore(text){
+ // Give each substantial idea a separate coverage check, even for one dictated paragraph.
+ const groups=[];
+ for(const raw of String(text).split(/\n\s*\n/)){
+  const clauses=oralClauses(raw,42);
+  let fragment='';
+  for(const clause of clauses){
+   fragment+=(fragment?' ':'')+clause;
+   if(spokenWords(fragment).length>=8){groups.push(fragment);fragment='';}
+  }
+  if(fragment){
+   if(groups.length&&spokenWords(fragment).length<8)groups[groups.length-1]+=' '+fragment;
+   else groups.push(fragment);
+  }
+ }
+ return groups.join('\n\n');
+}
+function guidedHasTake(g){
+ return !!g?.captured&&(g.captured==='speech'?!voiceDraft():g.captured===voiceDraft()?.id);
+}
+function guidedSignature(words=$('transcript')?.value?.trim()||'',ref=savedReading()?.text?.trim()||''){
+ return outlineHash(words)+':'+outlineHash(ref);
+}
+function evaluateGuided(automatic=false){
+ const g=guidedState(), node=currentSection();
+ if(!guidedActive||g?.step!=='attempt'||g.ids[g.index]!==node?.id||voiceSession)return;
+ const status=$('guidedResult'), words=$('transcript').value.trim(), ref=savedReading()?.text?.trim();
+ if(!guidedHasTake(g)){if(status)status.textContent='Graba un intento nuevo para poder evaluarlo.';return}
+ if(!ref||!words||words.length>55000||ref.length>55000){
+  if(status)status.textContent=!ref?'Falta la lectura de referencia de este epígrafe.':!words?'No hay transcripción. Puedes corregirla o pegarla antes de evaluar.':'El texto es demasiado largo para la evaluación.';
+  return;
+ }
+ const data=oralEvalData(words,guidedReferenceForScore(ref),node,null);
+ if(!data){if(status)status.textContent='No hay suficiente contenido para dar una nota. Revisa la transcripción.';return}
+ const grade=data.grade, passed=grade>=guidedPassGrade;
+ const missing=data.all.filter(p=>p.state!=='covered').slice(0,5).map(p=>p.text.slice(0,145));
+ const review={grade,passed,missing,covered:data.counts.covered,total:data.all.length,signature:guidedSignature(words,ref)};
+ if(!saveGuided({...g,review}))return;
+ paintGuidedPanel();
+ if(!automatic)$('guidedResult')?.scrollIntoView?.({block:'nearest'});
+}
+function guidedNext(){
+ const g=guidedState();
+ if(!guidedActive||g?.step!=='attempt'||!g.review?.passed||!guidedHasTake(g)||g.review.signature!==guidedSignature()||voiceSession)return;
+ const scores={...g.results,[g.ids[g.index]]:g.review.grade};
+ if(saveGuided(newGuidedPart(g.index+1,g.ids,scores)))guidedPresent(true);
+}
+function paintGuidedPanel(){
+ const board=$('guidedBoard'),card=$('practiceCard'),picker=$('cantePicker'),launch=$('guidedLaunch');
+ if(!board||!card||!picker||!launch)return;
+ const g=guidedState(),active=!!(guidedActive&&g);
+ launch.textContent=g?(g.step==='done'?'Ver sesión completada':'Continuar sesión guiada'):'Comenzar sesión guiada';
+ board.hidden=!active;
+ if(!active){delete picker.dataset.guided;delete card.dataset.guided;return}
+ picker.dataset.guided=g.step;card.dataset.guided=g.step;
+ const label=currentSection()?.label||'';
+ const head=`<div class="guide-top"><div><h3 id="guidedTitle" tabindex="-1">${g.step==='done'?'Sesión completada':'Epígrafe '+(g.index+1)+' de '+g.ids.length}</h3>
+ ${g.step==='done'?'':`<p>${esc(label)}</p>`}</div><button type="button" onclick="leaveGuided()">${g.step==='done'?'Volver al esquema':'Salir y continuar luego'}</button></div>`;
+ const progress=$('guidedProgress'), foot=$('guidedFooter');
+ if(g.step==='done'){
+  progress.innerHTML=head+`<p>Has superado los ${g.ids.length} epígrafes.</p><button type="button" onclick="startGuidedStudy(true)">Empezar otra sesión</button>`;foot.innerHTML='';return;
+ }
+ const step=['reading','repeat','attempt'].indexOf(g.step);
+ const captions=['Lectura literal','3 repeticiones','Intento grabado'];
+ progress.innerHTML=head+'<ol class="guide-cards">'+captions.map((text,i)=>`<li ${i===step?'aria-current="step"':''}><strong>${i+1}. ${text}</strong><small>${i<step?'✓ Hecho':i===step?'Ahora':'Pendiente'}</small></li>`).join('')+'</ol>';
+ if(g.step==='reading'){
+  progress.innerHTML+='<p>Lee el epígrafe entero. Graba, corrige el dictado si hace falta y toca <b>Guardar como referencia</b>.</p>';
+  foot.innerHTML='';return;
+ }
+ if(g.step==='repeat'){
+  const names=['Primera','Segunda','Tercera'];
+  foot.innerHTML='<p>Repite el epígrafe en voz alta <b>sin mirar</b>. Marca cada vuelta al terminar.</p><div class="guide-checks">'+
+   names.map((name,i)=>`<button id="guideRep${i+1}" type="button" ${i!==g.reps?'disabled':'class="primary"'} onclick="guidedMark(${i+1})">${i<g.reps?'✓ ':''}${name} repetición</button>`).join('')+'</div>';return;
+ }
+ progress.innerHTML+='<p>Ahora grábalo de memoria. El resultado compara la cobertura con tu lectura, no exige decirlo palabra por palabra.</p>';
+ const r=guidedHasTake(g)&&g.review?.signature===guidedSignature()?g.review:null;
+ const result=r?`<p><b>${r.grade.toLocaleString('es-ES',{maximumFractionDigits:2})}/10</b> · ${r.covered}/${r.total} fragmentos aludidos por completo.</p><p>${r.passed?'Listo para pasar al siguiente.':'Sigue en este epígrafe. Repasa lo que faltó y prueba otra toma.'}</p>`+
+  (r.missing?.length?`<details ${r.passed?'':'open'}><summary>Fragmentos parciales o no detectados</summary><ul>${r.missing.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:''):
+  '<p>La nota aparece al detener un intento con transcripción. Si el dictado falla, corrígelo y toca Evaluar intento.</p>';
+ foot.innerHTML=`<div id="guidedResult" class="guide-status" aria-live="polite">${result}</div><div class="row"><button type="button" onclick="evaluateGuided()">Evaluar intento</button><button type="button" class="primary" onclick="guidedNext()" ${r?.passed&&g.captured?'':'disabled'}>${g.index+1===g.ids.length?'Terminar sesión':'Siguiente epígrafe'}</button></div><p><small>Para avanzar: al menos 7,5/10 de cobertura orientativa. No comprueba la corrección jurídica.</small></p>`;
+}
+
 function captureScope(){
  const id=$('ct')?.value, topic=topics.find(t=>t.id===id), part=currentSection();
  const children=part&&!part.parent?sectionList(id).filter(x=>x.parent===part.id):[];
@@ -2243,7 +2415,7 @@ function syncPractice(){
  renderPracticeStats();loadText();if(!outlinesInMemory.has(id))fetchAutomaticSections(id);
  else {const item=outlinesInMemory.get(id);note.textContent=item?.mismatch?'Importa los originales OCR en Ajustes para recuperar el texto.':!sections.length?'Puedes añadir un epígrafe con el botón de arriba o importar tus fichas en Ajustes.':'';note.hidden=!note.textContent;}
 }
-function changePracticeTopic(){practiceOpen=false;practiceSection='';syncPractice()}
+function changePracticeTopic(){guidedActive=false;practiceOpen=false;practiceSection='';syncPractice()}
 function pickPracticeSection(){chooseOutline($('practiceScope').value)}
 function saveSectionText(value){
  const current=currentSection();if(!current)return;
