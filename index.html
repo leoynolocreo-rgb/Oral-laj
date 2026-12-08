@@ -597,6 +597,7 @@ html[data-theme=eink] #scanOverlay .scan-word-active{background:transparent;outl
 .doc-edit-pane .row{margin:.4rem 0}
 .doc-edit-pane textarea{box-sizing:border-box;width:100%;min-height:180px;height:40dvh;resize:vertical;font:inherit;font-size:clamp(16px,3vw,20px);line-height:1.55;padding:.6rem;margin-top:.35rem}
 .doc-edit-source[data-para-role=heading]{font-size:clamp(18px,4vw,25px);font-weight:780}
+.doc-edit-source[data-para-role=epigraph]{font-size:clamp(17px,3.8vw,22px);font-weight:750;border-inline-start:5px solid currentColor}
 .doc-edit-source[data-para-role=subhead]{font-weight:700;border-inline-start:4px solid currentColor}
 .doc-edit-source[data-para-role=list]{border-inline-start:3px solid currentColor}
 .doc-authored-list{list-style:none;padding-inline-start:.55rem;margin:.1rem 0}
@@ -606,6 +607,14 @@ html[data-theme=eink] #scanOverlay .scan-word-active{background:transparent;outl
 #guideReadCards{position:relative;max-height:48dvh;min-height:6rem;overflow:auto;display:grid;gap:.45rem;padding:.1rem}
 #guideReadCards .guide-read-card{min-height:0;max-height:none;overflow:visible;cursor:pointer}
 #guideReadCards .guide-read-card[aria-current=true]{outline:2px solid currentColor;outline-offset:-2px}
+#guideReadCards[data-bulk] .guide-read-card[aria-current=true]:not([aria-pressed=true]){outline:none}
+#guideReadCards[data-bulk] .guide-read-card[aria-pressed=true]{border:2px solid currentColor;box-shadow:inset 4px 0 currentColor}
+#guideReadCards[data-bulk] .guide-read-card:focus-visible{outline:2px dashed currentColor;outline-offset:-4px}
+.guide-bulk-tools{margin:.35rem 0 .45rem}
+.guide-bulk-tools button,.guide-bulk-tools select{min-height:44px}
+.guide-bulk-tools [role=status]{min-height:1em;font-size:.81rem}
+.guide-bulk-tools label{margin:.25rem 0;font-size:.81rem}
+.guide-bulk-tools :is(button,select){max-width:100%}
 #guideReadCards .guide-read-card small{display:block;color:inherit;font-size:.79rem;margin-bottom:.3rem;font-weight:650}
 #practiceCard[data-plain-reading] :is(#readingSetupHelp,#readingOriginal,#docEditorOpen,#docEditorScanOpen,#transcriptOCR){display:none!important}
 #practiceCard[data-plain-reading]:not([data-reading-input]) .study-transcript{display:none!important}
@@ -618,7 +627,10 @@ html[data-theme=eink] #scanOverlay .scan-word-active{background:transparent;outl
 .doc-edit-suggestion{display:flex;justify-content:space-between;align-items:center;gap:.45rem;padding:.3rem 0}
 .doc-edit-suggestion small{display:block;color:inherit;font-size:.74rem}
 .doc-editor footer{border-top:1px solid currentColor;padding-bottom:max(.45rem,env(safe-area-inset-bottom))}
-#docEditFeedback:not(:empty){font-size:.82rem;margin-bottom:.3rem}
+#docEditFeedback:not(:empty){font-size:.82rem;margin-top:.32rem}
+.doc-edit-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.45rem}
+.doc-edit-actions button{flex:0 1 auto;padding:.4rem .65rem}
+#docEditor[data-compact-paragraph] #docEditorFooter:not(:has(#docReturnCoach:not([hidden]))){display:none}
 #docEditImage{display:block;max-width:100%;height:auto;margin:.65rem auto}
 .doc-editor:not([data-panel=source]) #docEditSourcePane,.doc-editor:not([data-panel=draft]) #docEditDraftPane,.doc-editor:not([data-panel=image]) #docEditImagePane{display:none}
 @media(min-width:650px){
@@ -636,7 +648,7 @@ html[data-theme=eink] .doc-editor :is(button,textarea,.doc-edit-source){backgrou
 #subnav button{font-size:clamp(.73rem,3.1vw,.86rem)}
 #subnav button:not(.active){border-style:dashed}
 #subnav[hidden],body.guided-immersive :is(#nav,#subnav),body.mental-immersive :is(#nav,#subnav){display:none!important}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.22</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.23</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -1936,6 +1948,15 @@ function practiceView(){
    <div id="readingPracticeSetup" hidden>
     <div id="guidedReadPreview" hidden>
      <div class="guide-read-head"><strong id="guideReadNumber" aria-live="polite"></strong><div><button id="guideReadPrev" type="button" aria-label="Párrafo anterior" onclick="moveGuidedReadParagraph(-1)">←</button><button id="guideReadNext" type="button" aria-label="Párrafo siguiente" onclick="moveGuidedReadParagraph(1)">→</button></div></div>
+     <div class="guide-bulk-tools">
+      <button id="guideBulkStart" type="button" class="guide-link" aria-controls="guideBulkActions" aria-expanded="false" onclick="beginGuideBulkSelection()">Seleccionar varios</button>
+      <div id="guideBulkActions" class="row" hidden>
+       <label>Tipo de párrafo <select id="guideBulkRole"><option value="list">Enumeración</option><option value="normal">Desarrollo</option><option value="heading">Encabezado</option><option value="epigraph">Epígrafe</option><option value="subhead">Subepígrafe</option></select></label>
+       <button id="guideBulkSave" type="button" class="primary" onclick="saveGuideBulkRoles()">Aplicar a seleccionados</button>
+       <button type="button" onclick="endGuideBulkSelection()">Salir de selección</button>
+      </div>
+      <p id="guideBulkStatus" role="status" hidden></p>
+     </div>
      <div id="guideReadCards" role="group" aria-label="Párrafos del epígrafe"></div>
     </div>
     <p id="readingSetupHelp" class="study-helper">Dicta, pega o escribe solo lo que quieres que cuente. La app guarda el texto, no un audio.</p>
@@ -1992,6 +2013,11 @@ function practiceView(){
      <button type="button" data-panel="source" onclick="setDocPanel('source')">Apuntes</button>
      <button type="button" data-panel="image" onclick="setDocPanel('image')" >Escaneo</button>
     </div>
+    <div id="docEditorActions" class="doc-edit-actions" hidden>
+     <button id="docNextParagraph" type="button" class="primary" onpointerdown="keepDocInputFocused(event)" onclick="nextDocEditorParagraph()">Siguiente párrafo →</button>
+     <button id="docEditorCloseTop" type="button" onclick="commitDocEditor()">Cerrar</button>
+    </div>
+    <p id="docEditFeedback" role="status" aria-live="polite"></p>
    </header>
    <div class="doc-edit-body">
     <div id="docEditDraftPane" class="doc-edit-pane">
@@ -2007,7 +2033,7 @@ function practiceView(){
      <div class="row"><button id="docSourceEditButton" class="primary" type="button" onclick="openDocSourceEdit()">Editar este párrafo</button><button id="docSourceRestore" type="button" onclick="restoreDocSourceOCR()" hidden>Restaurar texto del OCR</button></div>
      <div id="docSourcePad" hidden>
       <label>Texto del párrafo<textarea id="docSourceInput" oninput="captureDocSourceEdit()"></textarea></label>
-      <label>Tipo de párrafo<select id="docSourceRole" onchange="captureDocSourceEdit()"><option value="">Automático</option><option value="normal">Párrafo normal</option><option value="heading">Encabezado</option><option value="subhead">Subepígrafe</option><option value="list">Enumeración</option></select></label>
+      <label>Tipo de párrafo<select id="docSourceRole" onchange="captureDocSourceEdit()"><option value="">Automático</option><option value="normal">Desarrollo</option><option value="heading">Encabezado</option><option value="epigraph">Epígrafe</option><option value="subhead">Subepígrafe</option><option value="list">Enumeración</option></select></label>
       <div class="row"><button class="primary" type="button" onclick="saveDocSourceEdit()">Guardar corrección</button><button type="button" onclick="cancelDocSourceEdit()">Cancelar edición</button></div>
      </div>
      <label id="docParaPickLabel">Ir al párrafo <select id="docParaPick" onchange="jumpDocPara(this)"></select></label>
@@ -2038,7 +2064,7 @@ function practiceView(){
      <p id="docEditImageStatus" role="status"></p><img id="docEditImage" alt="Página de apuntes seleccionada" onerror="if(this.hasAttribute('src')){$('docEditImageStatus').textContent='No pude mostrar este formato. Prueba con una imagen JPG o PNG.';this.hidden=true}" hidden></details>
     </div>
    </div>
-   <footer><p id="docEditFeedback" role="status" aria-live="polite"></p><div class="row"><button id="docEditCommit" type="button" class="primary" onclick="commitDocEditor()">Guardar cambios</button><button id="docReturnCoach" type="button" onclick="docEditorBackCoach()" hidden>Volver a la lechuza</button><button type="button" onclick="$('docEditor').close()">Salir sin guardar</button></div></footer>
+   <footer id="docEditorFooter"><div class="row"><button id="docEditCommit" type="button" class="primary" onclick="commitDocEditor()">Cerrar</button><button id="docReturnCoach" type="button" onclick="docEditorBackCoach()" hidden>Volver a la lechuza</button></div></footer>
   </dialog>
   <dialog id="guideCoachDialog" class="cante-edit guide-coach" aria-labelledby="coachTitle" onclose="if(!this.open){clearCoachSpeech();guidedCoach=null}">
    <div class="coach-top"><h2 id="coachTitle" tabindex="-1">Repaso con la lechuza</h2><button type="button" onclick="closeGuidedCoach()">Volver</button></div>
@@ -2054,7 +2080,7 @@ function practiceView(){
   <dialog id="schemaParagraphDialog" class="cante-edit" aria-labelledby="schemaParagraphTitle">
    <h2 id="schemaParagraphTitle">Editar desarrollo</h2><p id="schemaParagraphName"></p>
    <label>Texto del párrafo<textarea id="schemaParagraphText" rows="7"></textarea></label>
-   <label>Tipo de párrafo<select id="schemaParagraphType"><option value="">Automático</option><option value="normal">Párrafo normal</option><option value="heading">Encabezado</option><option value="subhead">Subepígrafe</option><option value="list">Enumeración</option></select></label>
+   <label>Tipo de párrafo<select id="schemaParagraphType"><option value="">Automático</option><option value="normal">Desarrollo</option><option value="heading">Encabezado</option><option value="epigraph">Epígrafe</option><option value="subhead">Subepígrafe</option><option value="list">Enumeración</option></select></label>
    <p role="status" id="schemaParagraphStatus"></p>
    <div class="row"><button type="button" class="primary" onclick="finishSchemaParagraph()">Guardar párrafo</button><button type="button" onclick="$('schemaParagraphDialog').close()">Cancelar</button><button id="schemaParagraphRestore" type="button" onclick="finishSchemaParagraph(true)" hidden>Restaurar texto del OCR</button></div>
   </dialog>
@@ -2950,26 +2976,80 @@ function moveGuidedReadParagraph(by){
  if(d.rows.length)inlineDocPositions.set(practiceDraftId(),d.paraKeys[i]);
  paintGuidedReadPreview();
 }
+let guideBulkChoice=null;
+function beginGuideBulkSelection(){
+ if(!shouldShowGuidedRead()||voiceSession)return;
+ if(sourceRowsForPreview().rows.length<2)return;
+ guideBulkChoice={scope:practiceDraftId(),selected:new Set()};
+ $('guideBulkRole').value='list';
+ paintGuidedReadPreview();
+ $('guideReadCards')?.querySelector('[data-para-index="'+activeInlineDocPosition(sourceRowsForPreview())+'"]')?.focus({preventScroll:true});
+}
+function endGuideBulkSelection(){
+ guideBulkChoice=null;paintGuidedReadPreview();$('guideBulkStart')?.focus({preventScroll:true});
+}
+function toggleGuideBulkParagraph(key,i){
+ if(!guideBulkChoice||voiceSession)return;
+ const chosen=guideBulkChoice.selected;
+ if(chosen.has(key))chosen.delete(key);else chosen.add(key);
+ paintGuidedReadPreview();
+ $('guideReadCards').querySelector('[data-para-index="'+i+'"]')?.focus({preventScroll:true});
+}
+function paintGuideBulkTools(n){
+ const d=guideBulkChoice, start=$('guideBulkStart'),status=$('guideBulkStatus');
+ start.hidden=n<2||!!d;start.setAttribute('aria-expanded',String(!!d));
+ $('guideBulkActions').hidden=!d;
+ $('guideBulkSave').disabled=!d?.selected.size||!!voiceSession;
+ status.hidden=!d;status.textContent=d?(d.selected.size===1?'1 párrafo seleccionado':d.selected.size+' párrafos seleccionados'):'';
+}
+function saveGuideBulkRoles(){
+ if(!shouldShowGuidedRead()||voiceSession||guideBulkChoice?.scope!==practiceDraftId()||!guideBulkChoice.selected.size)return;
+ const d=sourceRowsForPreview(), role=$('guideBulkRole').value,status=$('guideBulkStatus');
+ if(!Object.hasOwn(docRoleLabels,role))return;
+ const indexes=d.paraKeys.map((key,i)=>guideBulkChoice.selected.has(key)?i:-1).filter(i=>i>=0);
+ const rows=indexes.map(i=>docSourcePatchInfo(d,i));
+ if(rows.length!==guideBulkChoice.selected.size||rows.some(info=>!info||info.topic!==d.topic)||new Set(rows.map(info=>info.key)).size!==rows.length){
+  status.textContent='Los párrafos han cambiado. Cancela y vuelve a seleccionarlos.';return;
+ }
+ const prior=db.workOcrCorrections, topicBefore=prior?.[d.topic], next={...topicBefore};
+ for(const info of rows){
+  next[info.key]={before:info.before,after:info.rec?.after??info.before,scope:info.scope,offset:info.offset,local:info.local,sourceHash:info.sourceHash,hash:info.hash,role};
+ }
+ db.workOcrCorrections={...prior,[d.topic]:next};
+ if(!save()){
+  if(prior===undefined)delete db.workOcrCorrections;else db.workOcrCorrections=prior;
+  status.textContent='No he podido guardar el cambio. Tus correcciones siguen como estaban.';return;
+ }
+ guideBulkChoice.selected.clear();paintGuidedReadPreview();
+ status.hidden=false;status.textContent=(rows.length===1?'Tipo aplicado a 1 párrafo.':'Tipo aplicado a '+rows.length+' párrafos.')+' Elige otro grupo o sal de la selección.';
+ $('guideBulkRole')?.focus({preventScroll:true});
+}
 function paintGuidedReadPreview(){
  const root=$('guidedReadPreview');if(!root)return;
  const active=shouldShowGuidedRead();root.hidden=!active;
- if(!active)return;
+ if(!active){guideBulkChoice=null;return;}
  const d=sourceRowsForPreview(),n=d.rows.length,i=activeInlineDocPosition(d), info=n?docSourcePatchInfo(d,i):null;
+ if(guideBulkChoice&&guideBulkChoice.scope!==practiceDraftId())guideBulkChoice=null;
+ if(guideBulkChoice)guideBulkChoice.selected=new Set([...guideBulkChoice.selected].filter(key=>d.paraKeys.includes(key)));
+ paintGuideBulkTools(n);
  $('guideReadNumber').textContent=n?'Párrafo '+(i+1)+' de '+n:'Apuntes de este apartado';
  $('guideReadPrev').disabled=i===0||!n;$('guideReadNext').disabled=i>=n-1||!n;
  const deck=$('guideReadCards'), previous=deck.scrollTop, old=deck.dataset.active;
- deck.dataset.active=String(i);
+ deck.dataset.active=String(i);deck.toggleAttribute('data-bulk',!!guideBulkChoice);
  deck.replaceChildren();
  if(!n){const empty=document.createElement('p');empty.textContent='Todavía no hay apuntes para este apartado. Puedes leerlo desde el libro.';deck.append(empty);return;}
  const frag=document.createDocumentFragment();
  for(let j=0;j<n;j++){
   const source=docSourcePatchInfo(d,j),role=source?.rec?.role||guessDocRole(d,j), selected=j===i;
   const card=document.createElement('div');card.className='doc-edit-source guide-read-card';card.dataset.paraRole=role;
-  card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label',selected?'Editar párrafo mostrado':'Editar párrafo '+(j+1));
+  card.tabIndex=0;card.dataset.paraIndex=String(j);card.setAttribute('role','button');
+  card.setAttribute('aria-label',guideBulkChoice?'Seleccionar párrafo '+(j+1):selected?'Editar párrafo mostrado':'Editar párrafo '+(j+1));
+  if(guideBulkChoice)card.setAttribute('aria-pressed',String(guideBulkChoice.selected.has(d.paraKeys[j])));
   if(selected){card.id='guideReadPrint';card.setAttribute('aria-current','true');}
-  card.onclick=()=>openInlineSourceEdit(j);
-  card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openInlineSourceEdit(j)}};
-  const label=document.createElement('small');label.textContent='Párrafo '+(j+1)+(role!=='normal'?' · '+docRoleLabels[role]:'');
+  const action=()=>guideBulkChoice?toggleGuideBulkParagraph(d.paraKeys[j],j):openInlineSourceEdit(j);
+  card.onclick=action;
+  card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action()}};
+  const label=document.createElement('small');label.textContent=(guideBulkChoice?.selected.has(d.paraKeys[j])?'✓ ':'')+'Párrafo '+(j+1)+(role!=='normal'?' · '+docRoleLabels[role]:'');
   const content=document.createElement('div');renderDocSourceCopy(content,source?.rec?.after??d.rows[j],role);
   card.append(label,content);frag.append(card);
  }
@@ -3014,7 +3094,7 @@ function updateGuideReadingInput(){
  }
 }
 
-const docRoleLabels={normal:'Párrafo normal',heading:'Encabezado',subhead:'Subepígrafe',list:'Enumeración'};
+const docRoleLabels={normal:'Desarrollo',heading:'Encabezado',epigraph:'Epígrafe',subhead:'Subepígrafe',list:'Enumeración'};
 function docWorkingSourceScope(){return activeReadingPart()||readingWhole}
 function docSourceRawOffset(d,i,raw=originalOcrForScan(d.topic)){
  const t=d?.rows?.[i];if(!t||!raw)return -1;
@@ -3104,6 +3184,7 @@ function captureDocSourceEdit(){
  if(!docEdit?.sourceEdit)return;
  docEdit.sourceEdit.value=$('docSourceInput').value;
  docEdit.sourceEdit.role=$('docSourceRole').value;
+ paintDocEditorActions();
 }
 function dirtyDocSource(){
  const p=docEdit?.sourceEdit;return !!p&&(p.value!==p.start||p.role!==p.startRole)
@@ -3122,7 +3203,7 @@ function writeDocSourcePatch(info,after,role){
  if(topicBefore)db.workOcrCorrections[info.topic]=topicBefore;else delete db.workOcrCorrections[info.topic];
  return false;
 }
-function saveDocSourceEdit(){
+function saveDocSourceEdit(moving=false){
  const d=docEdit,e=d?.sourceEdit;if(!e)return true;
  captureDocSourceEdit();
  const info=docSourcePatchInfo(d,e.index);
@@ -3132,10 +3213,10 @@ function saveDocSourceEdit(){
  if(!writeDocSourcePatch(info,e.value.trim(),e.role)){
   $('docEditFeedback').textContent='No pude guardar la corrección. Tu texto sigue abierto.';return false;
  }
- d.sourceEdit=null;d.suggestions=[];$('docEditHints').replaceChildren();paintDocParagraph();
- $('docEditFeedback').textContent='Párrafo '+(d.page+1)+' guardado en tus apuntes. El escaneo no se ha modificado.';
+ d.sourceEdit=null;d.suggestions=[];$('docEditHints').replaceChildren();if(!moving)paintDocParagraph();
+ $('docEditFeedback').textContent='Párrafo '+(d.page+1)+' guardado en tus apuntes.';
  if(guidedActive&&!readingMode)syncCoachReview();
- $('docSourceEditButton')?.focus({preventScroll:true});
+ if(!moving)$('docSourceEditButton')?.focus({preventScroll:true});
  return true;
 }
 function cancelDocSourceEdit(){
@@ -3160,7 +3241,7 @@ function paintDocParagraph(){
  $('docEditForward').disabled=!n||d.page>=n-1;
  $('docEditMatch').disabled=!n;
  $('docEditCheck').disabled=!n;
- docParaPaint();
+ docParaPaint();paintDocEditorActions();
  if(shouldShowGuidedRead()&&n){inlineDocPositions.set(d.key,d.paraKeys[d.page]);paintGuidedReadPreview();}
 }
 function flipDocParagraph(by){
@@ -3171,6 +3252,7 @@ function setDocPanel(panel,moveFocus=true){
  const d=docEdit;if(!d||!['draft','source','image'].includes(panel))return;
  d.panel=panel;$('docEditor').dataset.panel=panel;
  if(d.compact)$('docCompactScan').textContent=panel==='image'?'Volver al párrafo':'Ver escaneo';
+ paintDocEditorActions();
  for(const b of $('docEditSwitch').querySelectorAll('button')){
   const on=b.dataset.panel===panel;
   b.setAttribute('aria-pressed',String(on));
@@ -3178,10 +3260,36 @@ function setDocPanel(panel,moveFocus=true){
  if(panel==='image'){if(d.scan?.doc)syncScanToDocParagraph();else openScanPanel(d);}
  if(moveFocus&&panel==='draft')$('docEditDraftTitle').focus({preventScroll:true});
 }
+function docEditorDirty(){
+ const d=docEdit,t=$('docEditValue');return !!d&&(dirtyDocSource()||!!t&&t.value!==d.initial);
+}
+function paintDocEditorActions(){
+ const d=docEdit,bar=$('docEditorActions');if(!d||!bar)return;
+ const next=$('docNextParagraph'),close=$('docEditorCloseTop'),dirty=docEditorDirty();
+ bar.hidden=!d.compact&&d.panel!=='source';
+ next.hidden=d.panel!=='source'||!d.rows.length;
+ next.disabled=d.page>=d.rows.length-1||!!voiceSession;
+ next.textContent=dirtyDocSource()?'Guardar y siguiente →':'Siguiente párrafo →';
+ close.hidden=!d.compact;
+ close.textContent=dirty?'Guardar y cerrar':'Cerrar';
+ $('docEditCommit').textContent=dirty?'Guardar y cerrar':'Cerrar';
+}
+function keepDocInputFocused(event){
+ if(document.activeElement===$('docSourceInput'))event.preventDefault();
+}
+function nextDocEditorParagraph(){
+ const d=docEdit;if(!d||d.panel!=='source'||d.page>=d.rows.length-1||voiceSession)return;
+ const reopen=d.compact||!!d.sourceEdit;
+ const saved=dirtyDocSource();
+ if(saved&&!saveDocSourceEdit(true))return;
+ d.sourceEdit=null;d.page++;
+ if(reopen)openDocSourceEdit();else paintDocParagraph();
+ if(!saved)$('docEditFeedback').textContent='';
+}
 function docEditInput(){
  if(!docEdit)return;
  docEdit.suggestions=[];
- updateDocParaOutline();
+ updateDocParaOutline();paintDocEditorActions();
  $('docEditHints').replaceChildren();
  $('docEditFeedback').textContent='';
 }
@@ -3661,13 +3769,14 @@ function clearDocEditor(dialog){
 function cancelDocEditor(e){
  const d=docEdit;
  if(d&&(dirtyDocSource()||$('docEditValue')?.value!==d.initial)){
-  e.preventDefault();$('docEditFeedback').textContent='Tienes cambios sin guardar. Elige Guardar cambios o Salir sin guardar.';
+  e.preventDefault();$('docEditFeedback').textContent='Pulsa «Guardar y cerrar» para conservar tus cambios.';
  }
 }
 function commitDocEditor(){
  const d=docEdit,edit=$('docEditValue'),box=$('transcript');
  if(!d||!edit||!box||voiceSession||d.key!==practiceDraftId())return;
- if(dirtyDocSource()&&!saveDocSourceEdit())return;
+ const changedSource=dirtyDocSource();
+ if(changedSource&&!saveDocSourceEdit())return;
  const value=edit.value, old=box.value;
  if(value!==d.initial){
   box.value=value;
@@ -3678,7 +3787,7 @@ function commitDocEditor(){
  box.setSelectionRange(edit.selectionStart,edit.selectionEnd);
  $('docEditor').close();
  if(guidedActive&&!readingMode&&guidedHasTake(guidedState())&&value.trim()&&value!==d.initial)evaluateGuided();
- if(readingMode&&$('result'))$('result').textContent='Borrador guardado. Guarda la referencia cuando esté lista.';
+ if(readingMode&&$('result')&&value!==d.initial)$('result').textContent='Borrador guardado. Guarda la referencia cuando esté lista.';
  return true;
 }
 
@@ -4693,7 +4802,7 @@ function guidedNext(pending=false,skipIntro=false){
  if(saveGuided(planned))guidedPresent(true);
 }
 function studyOwl(){
- const src=`<svg class="owl-figure" viewBox="0 0 90 76" aria-hidden="true" focusable="false" stroke="var(--owl-ink)" stroke-width="2.22" stroke-linecap="round" stroke-linejoin="round">
+ const src=`<svg class="owl-figure" viewBox="0 0 90 76" aria-hidden="true" focusable="false" stroke="var(--owl-ink)" stroke-width="2.23" stroke-linecap="round" stroke-linejoin="round">
  <path fill="var(--owl-feather)" d="M25 25 21 9l15 8c5-2 12-2 18 0l15-8-4 16c7 7 11 15 11 24 0 15-12 22-31 22S14 64 14 49c0-9 4-17 11-24Z"/>
  <path fill="var(--owl-chest)" stroke="none" d="M20 38c0-12 14-18 25-8 12-10 25-4 25 8 0 9-7 12-12 16-6 5-18 5-24 0-5-4-14-7-14-16Z"/>
  <path fill="none" d="M19 48c7 1 11 5 12 11m40-11c-7 1-11 5-12 11"/>
