@@ -240,7 +240,44 @@ html[data-theme=dark] .voice-live::before{background:#ff8984}
 #canteAfterSave{margin-top:8px}
 #canteAfterSave button{min-height:44px}
 .voice-take-actions a{display:inline-flex;align-items:center}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.3</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+#evalReport{display:grid;gap:12px;margin:12px 0}
+.oe-panel{margin:0;padding:13px;border:1px solid var(--dark-line,#cbd9e6);border-radius:13px;background:var(--dark-raised,#f6f9fc);min-width:0}
+.oe-panel h3,.oe-panel h4,.oe-panel h5{margin:0 0 8px;line-height:1.26}
+.oe-panel p{margin:8px 0;overflow-wrap:anywhere}
+.oe-panel>small,.oe-note{display:block;margin-top:9px;color:var(--dark-muted,#41576d);line-height:1.45}
+.oe-score{display:flex;align-items:baseline;gap:8px 14px;flex-wrap:wrap;margin-bottom:12px}
+.oe-score>b{font-size:2.4em;line-height:1.12;font-variant-numeric:tabular-nums}
+.oe-score>b small{font-size:.46em;font-weight:650}
+.oe-score>span{font-size:.93em;font-weight:650}
+.oe-stack,.oe-timebars{display:flex;width:100%;height:22px;border-radius:6px;overflow:hidden;background:var(--dark-line,#cbd9e6)}
+.oe-stack i{display:block;height:100%}
+.oe-stack i+i{border-left:1px solid var(--dark-panel,#fff)}
+.oe-ticks{display:flex;justify-content:space-between;font-size:.81em;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.oe-legend{display:grid;gap:5px 11px;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));list-style:none;padding:0;margin:9px 0}
+.oe-legend li{display:flex;align-items:baseline;gap:7px;line-height:1.32;font-size:.84em;overflow-wrap:anywhere}
+.oe-legend i{width:12px;height:12px;flex:0 0 12px;border-radius:3px}
+.oe-legend b{white-space:nowrap;margin-inline-start:2px}
+.oe-covered{--oe:#45bf82}.oe-partial{--oe:#f0bd42}.oe-missed{--oe:#ee7773}.oe-omitted{--oe:#b38af4}
+.oe-close{--oe:#807cdf}.oe-mixed{--oe:#7ab4ed}.oe-different{--oe:#a8b7c8}
+.oe-activity{--oe:#4fbcc8}.oe-silence{--oe:#8998aa}.oe-track{--oe:#65768a}
+.oe-section0{--oe:#60c49c}.oe-section1{--oe:#efb16c}.oe-section2{--oe:#80aff3}
+.oe-section3{--oe:#eaa4bf}.oe-section4{--oe:#c9b1fa}.oe-section5{--oe:#f5d774}
+.oe-stack i,.oe-legend i{background:var(--oe)}
+.oe-timebars rect{fill:var(--oe)}
+.oe-section-band line{stroke:#192636;stroke-width:2}
+.oe-group{margin:8px 0;border:1px solid var(--dark-line,#d2deea);border-radius:9px;padding:8px}
+.oe-group>summary{cursor:pointer;min-height:44px;font-weight:700;overflow-wrap:anywhere}
+.oe-group>summary small{display:block;color:var(--dark-muted,#41576d);margin:2px 0}
+.oe-group>summary small.oe-omitted{border-left:4px solid var(--oe);padding-left:6px}
+.oe-group h5{margin:10px 0 5px}
+.oe-paragraph{border:1px solid var(--dark-line,#d2deea);border-left:5px solid var(--oe);border-radius:8px;margin:5px 0;background:var(--dark-panel,#fff)}
+.oe-paragraph>summary{display:flex;list-style:none;align-items:flex-start;gap:8px;min-height:44px;cursor:pointer;padding:7px;overflow-wrap:anywhere}
+.oe-paragraph>summary::-webkit-details-marker{display:none}
+.oe-paragraph>summary>span:first-child{min-width:19px;text-align:center;background:var(--oe);color:#152331;font-weight:800;border-radius:5px;font-size:.9em}
+.oe-paragraph>summary small{display:block;font-size:.76em;margin-top:2px}
+.oe-paragraph>div{padding:0 8px 8px;font-size:.89em}
+.oe-panel summary:focus-visible{outline:2px solid #3476c2;outline-offset:2px}
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.4</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
 const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db));return true}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.');return false}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return iso(new Date())}
 function offset(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
@@ -1038,7 +1075,7 @@ function practiceView(){
     </details>
    </details>
    <details class="study-disclosure"><summary>Cronómetro</summary><div id="clock">00:00</div><div class="row"><button onclick="start()">Iniciar</button><button onclick="pause()">Pausar</button><button onclick="reset()">Reiniciar</button><button onclick="usePracticeTimer()">Usar tiempo</button></div></details>
-   <details id="canteEvaluation" class="study-disclosure"><summary>Evaluar la transcripción o la grabación</summary>${evaluationView()}<button id="compareBtn" onclick="compare()">Comparar texto y registrar</button></details>
+   <details id="canteEvaluation" class="study-disclosure"><summary>Evaluar la transcripción o la grabación</summary>${evaluationView()}<button id="compareBtn" onclick="compare()" hidden>Comparar texto y registrar</button></details>
    <details class="study-disclosure"><summary>Tiempo y dominio de este tema</summary><div id="practiceSummary"></div></details>
    <details class="study-disclosure"><summary>Historial de cantes</summary><div id="practiceHistory"></div></details>
    </details>
@@ -1568,7 +1605,7 @@ function evaluationView(){
  <p>Usa la transcripción del cuadro de arriba. Para las pausas, se usa el audio de este cante o el archivo que elijas aquí.</p>
  <label>Grabación (opcional) <input id="evalAudio" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.mp4,.ogg,.webm"></label>
  <details><summary>Elegir otro texto de referencia</summary><label>Texto de referencia alternativo <textarea id="evalSource" placeholder="Pega aquí un fragmento o la versión que quieras usar. Si lo dejas vacío, uso el original editable de arriba."></textarea></label><small>La evaluación usa el texto exacto que esté en ese momento. Este texto alternativo no modifica tus apuntes.</small></details>
- <p><small>Para un epígrafe se usa solo su fragmento, nunca el tema entero. Las coincidencias no son una nota ni una comprobación jurídica.</small></p>
+ <p><small>Para un epígrafe se usa solo su fragmento. La nota orientativa mide cobertura, y el gráfico de literalidad se calcula por frases. No es una corrección jurídica.</small></p>
  <button id="evalButton" class="primary" onclick="evaluateCante()">Evaluar sin registrar</button>
  <div id="evalStatus" role="status"></div><div id="evalReport"></div>
  </section>`
@@ -1657,18 +1694,17 @@ function speechPauseSummary(buffer){
  }
  const sorted=level.slice().sort((a,b)=>a-b);
  const q=p=>sorted[Math.min(sorted.length-1,Math.floor(sorted.length*p))];
- const high=q(.85),low=q(.10);
- if(high<.00015||high/Math.max(low,.00001)<2.2)return {seconds,unreliable:true};
- const threshold=Math.max(.00005,high*.07,Math.min(low*2.5,high*.25));
- const first=level.findIndex(x=>x>threshold);
- let last=level.length-1;while(last>=0&&level[last]<=threshold)last--;
- if(first<0||last<=first)return {seconds,unreliable:true};
+ const high=q(.92),low=q(.15),peak=q(.99), step=windowN/buffer.sampleRate;
+ if(peak<.00015&&sorted.at(-1)<.0005)return {seconds,pauses:[{at:0,seconds}],unreliable:false};
+ const usableHigh=Math.max(high,peak*.38);
+ if(usableHigh<.00015||usableHigh/Math.max(low,.00001)<2.2)return {seconds,unreliable:true};
+ const threshold=Math.max(.00005,usableHigh*.07,Math.min(low*2.5,usableHigh*.25));
  const pauses=[];let begin=null;
- for(let i=first+1;i<=last;i++){
-  if(level[i]<=threshold){if(begin===null)begin=i;continue}
+ for(let i=0;i<=level.length;i++){
+  if(i<level.length&&level[i]<=threshold){if(begin===null)begin=i;continue}
   if(begin!==null){
-   const dt=(i-begin)*windowN/buffer.sampleRate;
-   if(dt>=.45)pauses.push({at:begin*windowN/buffer.sampleRate,seconds:dt});
+   const start=begin*step,end=i===level.length?seconds:i*step,len=end-start;
+   if(len>=.45)pauses.push({at:start,seconds:len,edge:begin===0?'inicio':i===level.length?'final':''});
    begin=null;
   }
  }
@@ -1693,33 +1729,316 @@ async function inspectSpeechAudio(file){
  }finally{if(context)try{await context.close()}catch{}}
 }
 function speakTime(s){const n=Math.max(0,Math.floor(s));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
-function outlineCoverageOnReference(reference,spokenText,scope){
- const active=$('ct')?.value,item=outlinesInMemory.get(active);
- if(!reference||!item?.original||!item.outline)return '';
- const parts=item.outline[2], byScope=scope?parts.filter(p=>p[4]===scope.id):parts;
- if(!byScope.length)return '';
- const original=scope?parts.find(p=>p[0]===scope.id):null;
- if(scope&&!original)return '';
- const base=original?item.original.slice(original[2],original[3]).trim():item.original.trim();
- const same=reference===base;
- const normParagraph=p=>speechNorm(p).replace(/\s+/g,' ').trim();
- const kept=same?null:new Set(reference.split(/\n\s*\n+/).map(normParagraph).filter(p=>p.length>30));
- const seen=new Set(spokenWords(spokenText).filter(t=>t.length>=4&&!evaluationStopWords.has(t)));
- const lines=[];
- for(const [id,title,start,end,parent] of byScope){
-  const fragment=item.original.slice(start,end).trim(), retained=same?fragment:fragment.split(/\n\s*\n+/).filter(p=>kept.has(normParagraph(p))).join('\n\n');
-  if(retained.length<100)continue;
-  const counts=new Map();
-  for(const w of spokenWords(retained))if(w.length>=4&&!evaluationStopWords.has(w)&&!/^[0-9]/.test(w))counts.set(w,(counts.get(w)||0)+1);
-  const keys=[...counts].sort((a,b)=>b[1]-a[1]||b[0].length-a[0].length).slice(0,20).map(p=>p[0]);
-  if(keys.length<4)continue;
-  const hits=keys.filter(w=>seen.has(w)).length;
-  const custom=db.autoSectionLabels?.[active]?.[id];
-  lines.push(`<li>${parent?'↳ ':''}<b>${esc(custom||title)}</b> · ${hits}/${keys.length} palabras clave${hits/keys.length<.23?' · revisar':''}</li>`);
+const oralEvalStates={
+ covered:['✓','Aludido'],partial:['◐','Parcial'],missed:['×','Sin alusión detectada'],omitted:['—','Epígrafe sin alusión'],unknown:['?','Sin evaluar']
+};
+const oralConceptFamilies={
+ iniciar:'inici empiez comenz inco',
+ terminar:'termin finaliz conclui acab',
+ presentar:'present interpon formul promov',
+ dar:'otorg conced',
+ rechazar:'deneg rechaz',
+ contestar:'contest respond',
+ veinte:'veinte',
+ permitir:'permit autoriz habilit',
+ plazo:'plaz termi',
+ esencial:'esencial imprescindible fundament',
+ reglas:'regl norm disposicion',
+ exigir:'exig requer precis',
+ suspend:'suspend suspens',
+ resolver:'resolv resolu decidi decid',
+ abonar:'abon pag satisf',
+ impugnar:'impugn recurr recurs',
+ notificar:'notific comunic',
+ previo:'previ anterior',
+ responsabilidad:'respons responsabil',
+ obligation:'obliga deber',
+ colegiado:'colegiad',
+ jurisdiccion:'jurisdiccion jurisdicc',
+ tribunal:'tribunal organojudicial juzgad',
+ propietario:'propietari duen titularid',
+ incumplir:'incumpl incumplim inobserv',
+ reclamacion:'reclam solicit peticion',
+ sustituir:'sustitu reemplaz',
+ constituir:'constitu establec',
+ prueba:'prueb acredit demostr',
+ penal:'penal delict'
+};
+const oralConceptAliases=Object.entries(oralConceptFamilies).flatMap(([k,v])=>v.split(' ').map(x=>[x,k])).sort((a,b)=>b[0].length-a[0].length);
+const oralNoise=new Set('efecto efectos forma manera caso casos mismo misma mismos mismas dicho dicha dichos dichas determinar determinadas corresponde correspondiente relacion materia diferente distintos distintas relativo relativa legal juridico juridica regulacion general especifico particular apartado epigrafe tema titulo principio articulos articulo art arts sentencia sentencias establecido prevista previsto poner hecho entiende entender conforme acuerdo hace hacer hacen aplicacion aplica efectos pueden pueda debe debera incluye incluir'.split(' '));
+function oralFeatures(text){
+ const plain=speechNorm(text).replace(/\borgano(?:s)?\s+judicial(?:es)?\b/g,'organojudicial');
+ const terms=new Set();
+ for(const w of plain.match(/[a-z]+/g)||[]){
+  if(w.length<4||evaluationStopWords.has(w)||oralNoise.has(w))continue;
+  const alias=oralConceptAliases.find(([prefix])=>w.startsWith(prefix));
+  const root=alias?alias[1]:w.replace(/(?:aciones|amientos|imientos|uciones|adoras?|adores?|idades|acion|amiento|imiento|uciones|uciones|mente|idad|osos?|osas?|ados?|adas?|idos?|idas?|ando|iendo|[aeo]s?|es)$/,'');
+  if(root.length>=3&&!oralNoise.has(root))terms.add(root);
  }
- if(!lines.length)return !same?'<p><small>La referencia está reescrita: se evalúan sus párrafos, sin dar por omitidas fichas que no se pudieron vincular.</small></p>':'';
- return `<details><summary>Epígrafes y subepígrafes: pistas de cobertura</summary><p>Señales por palabras clave, no una valoración de lo que entendiste ni del orden. ${same?'':'Solo figuran fichas con párrafos conservados literalmente en tu referencia editada.'}</p><ul>${lines.join('')}</ul></details>`;
+ const refs=speechReferences(text);
+ return {terms, refs:new Set([...refs.citations.map(n=>'a:'+n),...refs.rulings.map(n=>'s:'+n)])};
 }
+function oralClauses(text, maxWords=19){
+ const pieces=String(text||'').trim().match(/(?:[^.!?;:\n]|\.(?=\d)|[.!?;:](?!\s|$))+[.!?;:]?|[^\s]/g)||[];
+ const out=[];
+ for(const raw of pieces){
+  const words=raw.trim().split(/\s+/).filter(Boolean);
+  for(let i=0;i<words.length;i+=maxWords){
+   const part=words.slice(i,i+maxWords).join(' ');
+   if(spokenWords(part).length)out.push(part);
+  }
+ }
+ return out;
+}
+function oralParagraphs(text){
+ const rows=[];
+ const flat=String(text||'');
+ for(const m of flat.matchAll(/[^\r\n][\s\S]*?(?=(?:\r?\n)[ \t]*(?:\r?\n)|$)/g)){
+  const para=m[0].trim();
+  if(!para||spokenWords(para).length<3)continue;
+  let off=m.index+m[0].indexOf(para);
+  if(spokenWords(para).length>145){
+   const chunks=para.match(/[^\r\n]+/g)||[para];
+   const nonblank=chunks.filter(x=>spokenWords(x).length>=8);
+   if(nonblank.length>=3){
+    for(const c of chunks){const i=flat.indexOf(c,off);if(spokenWords(c).length>=5)rows.push({text:c.trim(),off:i});off=Math.max(off,i+c.length)}
+   }else{
+    const bits=para.match(/\S+(?:\s+\S+){0,89}/g)||[para];
+    for(const b of bits){const i=flat.indexOf(b,off);rows.push({text:b,off:i});off=Math.max(off,i+b.length)}
+   }
+  }else rows.push({text:para,off});
+ }
+ return rows.slice(0,480);
+}
+const oralNormLine=t=>speechNorm(t).replace(/\s+/g,' ').trim();
+function oralGroupParagraphs(reference,scope,item,labels={}){
+ const root=scope?'scope':'general', base=scope?.label||'Texto de referencia';
+ const active=item?.outline?.[2]||[], ocr=item?.original||'';
+ const chosen=scope&&active.find(p=>p[0]===scope.id);
+ const matches=ocr&&(scope?chosen&&reference.trim()===ocr.slice(chosen[2],chosen[3]).trim():reference.trim()===ocr.trim());
+ const parts=scope?(chosen?active.filter(p=>p[4]===chosen[0]):[]):active;
+ const topList=scope?parts:parts.filter(p=>!p[4]), byId=new Map(parts.map(p=>[p[0],p]));
+ const group=part=>{
+  const main=!scope&&part?.[4]?byId.get(part[4])||part:part;
+  return {id:main?.[0]||root,title:main?(labels[main[0]]||main[1]):base,
+   sub:part&&main&&part[0]!==main[0]?(labels[part[0]]||part[1]):'', structural:!!main};
+ };
+ function owner(off){
+  const hits=parts.filter(p=>p[2]<=off&&off<p[3]);
+  return hits.find(p=>p[4])||hits.at(-1);
+ }
+ const originalRows=new Map();
+ if(!matches&&ocr&&parts.length){
+  for(const p of oralParagraphs(ocr)){
+   const k=oralNormLine(p.text), e=owner(p.off);
+   if(originalRows.has(k))originalRows.set(k,null);
+   else originalRows.set(k,e||null);
+  }
+ }
+ const trimmed=reference.trim();
+ let globalStart=matches&&chosen?chosen[2]+ocr.slice(chosen[2],chosen[3]).indexOf(trimmed):matches?ocr.indexOf(trimmed):0;
+ let idx=0;
+ const ordered=new Map();
+ for(const p of oralParagraphs(trimmed)){
+  const found=matches?owner(globalStart+p.off):originalRows.get(oralNormLine(p.text));
+  // Do not grade OCR headings as if they were paragraphs.
+  if(found&&[found[1],labels[found[0]]].filter(Boolean).some(title=>oralNormLine(p.text).replace(/^\d+[.)\s]+/,'')===oralNormLine(title).replace(/^\d+[.)\s]+/,'')))continue;
+  const f=oralFeatures(p.text);
+  if(f.terms.size<2&&!f.refs.size)continue;
+  const g=group(found);
+  if(!ordered.has(g.id))ordered.set(g.id,{...g,rows:[]});
+  ordered.get(g.id).rows.push({...p,...f,sub:g.sub,index:++idx});
+ }
+ const groups=[...ordered.values()];
+ if(matches&&topList.length) groups.sort((a,b)=>{const ia=topList.findIndex(x=>x[0]===a.id), ib=topList.findIndex(x=>x[0]===b.id);return ia-ib});
+ return {groups,matches:!!matches,grouped:groups.some(g=>g.structural)};
+}
+function oralLiteralPhrases(reference,clauses){
+ const n=7, source=spokenWords(reference), grams=new Set();
+ for(let i=0;i+n<=source.length;i++)grams.add(source.slice(i,i+n).join(' '));
+ const results=[];
+ for(const clause of clauses){
+  const a=spokenWords(clause);
+  if(a.length<n)continue;
+  const found=new Set();
+  for(let i=0;i+n<=a.length;i++)if(grams.has(a.slice(i,i+n).join(' ')))for(let k=i;k<i+n;k++)found.add(k);
+  if(found.size>=Math.max(n,a.length*.68))results.push({clause,state:'close'});
+  else if(found.size>=n)results.push({clause,state:'mixed'});
+  else results.push({clause,state:'different'});
+ }
+ return results;
+}
+function oralAlign(groups,clauses){
+ const all=groups.flatMap(g=>g.rows);
+ const stats=new Map();
+ for(const p of all) for(const t of p.terms)stats.set(t,(stats.get(t)||0)+1);
+ const weight=t=>Math.max(.35,Math.log((1+all.length)/(1+(stats.get(t)||0)))+.65);
+ const spoken=clauses.map(oralFeatures), byTerm=new Map(), byRef=new Map();
+ const push=(map,t,k)=>{if(!map.has(t))map.set(t,[]);map.get(t).push(k)};
+ for(let i=0;i<spoken.length;i++){
+  for(const t of spoken[i].terms)push(byTerm,t,i);
+  for(const t of spoken[i].refs)push(byRef,t,i);
+ }
+ for(const p of all){
+  const hitCandidates=new Map();
+  for(const t of p.terms)for(const i of byTerm.get(t)||[])hitCandidates.set(i,(hitCandidates.get(i)||0)+weight(t));
+  for(const t of p.refs)for(const i of byRef.get(t)||[])hitCandidates.set(i,(hitCandidates.get(i)||0)+2.5);
+  const candidates=[...hitCandidates].sort((a,b)=>b[1]-a[1]).slice(0,42).map(([i])=>i);
+  const sum=[...p.terms].reduce((v,t)=>v+weight(t),0);
+  let best=null;
+  for(const anchor of candidates){
+   for(const [left,right] of [[anchor,anchor],[anchor-1,anchor],[anchor,anchor+1],[anchor-1,anchor+1],...(p.terms.size>20?[[anchor-2,anchor+1],[anchor-1,anchor+2],[anchor-2,anchor+2]]:[])]){
+    const from=Math.max(0,left),to=Math.min(spoken.length-1,right);
+    const terms=new Set(),refs=new Set();
+    for(let i=from;i<=to;i++){for(const t of spoken[i].terms)terms.add(t);for(const t of spoken[i].refs)refs.add(t)}
+    const hits=[...p.terms].filter(t=>terms.has(t));
+    const cite=[...p.refs].filter(t=>refs.has(t)).length;
+    const w=hits.reduce((v,t)=>v+weight(t),0);
+    const fraction=(w+Math.min(3,cite*1.6))/(sum+Math.min(3,p.refs.size*1.6)||1);
+    const locality=.72+.28*Math.min(1,hits.length/Math.max(3,terms.size*.30));
+    const s=fraction*locality-(to-from)*.018;
+    if(!best||s>best.s)best={s,hits:hits.length,cite,from,to,anchor};
+   }
+  }
+  if(best&&(best.hits>=2||best.cite)){
+   p.state=best.s>=.56&&best.hits>=Math.min(4,Math.max(2,Math.ceil(p.terms.size*.25)))?'covered':
+    best.s>=.23||best.cite?'partial':'missed';
+   if(best.cite&&p.state==='missed')p.state='partial';
+  }else p.state='missed';
+  if(p.state!=='missed')p.match=best;
+ }
+ for(const g of groups){
+  if(g.structural&&g.rows.length&&g.rows.every(p=>p.state==='missed')){
+   g.omitted=true;for(const p of g.rows)p.state='omitted';
+  }
+ }
+ return all;
+}
+function oralEvalData(text,source,scope,item,labels){
+ const clauses=oralClauses(text).slice(0,2600);
+ const model=oralGroupParagraphs(source,scope,item,labels);
+ if(!clauses.length||!model.groups.length)return null;
+ const all=oralAlign(model.groups,clauses);
+ const counts={covered:0,partial:0,missed:0,omitted:0};
+ for(const p of all)counts[p.state]++;
+ const different=oralLiteralPhrases(source,clauses);
+ const literal={close:0,mixed:0,different:0};
+ for(const c of different)literal[c.state]++;
+ return {...model,all,counts,clauses,phraseRows:different,literal,totalPhrases:different.length,
+  grade:10*(counts.covered+.5*counts.partial)/all.length};
+}
+function oralDuration(value){
+ const t=Math.max(0,Math.round(Number(value)||0)), minutes=Math.floor(t/60);
+ return minutes?minutes+' min '+String(t%60).padStart(2,'0')+' s':t+' s';
+}
+const oralPct=(n,total)=>total?Math.round(100*n/total):0;
+function oralStack(parts,label){
+ const total=parts.reduce((s,p)=>s+p[0],0);
+ if(!total)return '';
+ return `<div class="oe-stack" role="img" aria-label="${esc(label)}">${parts.filter(p=>p[0]>0).map(([v,state])=>`<i class="oe-${state}" style="flex:${v}" aria-hidden="true"></i>`).join('')}</div>`;
+}
+function oralLegend(parts){
+ return `<ul class="oe-legend">${parts.map(([cls,label,value])=>`<li><i class="oe-${cls}" aria-hidden="true"></i><span>${esc(label)}${value!==undefined?` <b>${esc(value)}</b>`:''}</span></li>`).join('')}</ul>`;
+}
+function oralAudioCard(a){
+ if(!a)return '';
+ const {seconds,pauses=[],unreliable}=a;
+ if(unreliable)return `<section class="oe-panel"><h3>Ritmo del audio</h3><p>Duración: <b>${oralDuration(seconds)}</b>. No se pudo separar la voz del ruido o del silencio con suficiente claridad.</p></section>`;
+ const silence=Math.min(seconds,pauses.reduce((sum,p)=>sum+p.seconds,0));
+ const spoken=Math.max(0,seconds-silence);
+ const timeBar=`<svg class="oe-timebars" viewBox="0 0 1000 22" preserveAspectRatio="none" role="img" aria-label="Línea temporal del audio: actividad y silencios">
+ <rect class="oe-activity" width="1000" height="22" />${pauses.map(p=>`<rect class="oe-silence" x="${Math.max(0,p.at/seconds*1000).toFixed(2)}" width="${Math.max(0,p.seconds/seconds*1000).toFixed(2)}" height="22" />`).join('')}</svg>`;
+ const long=pauses.slice().sort((x,y)=>y.seconds-x.seconds).slice(0,5);
+ return `<section class="oe-panel"><h3>Ritmo del audio</h3><p>Duración total <b>${oralDuration(seconds)}</b></p>
+ ${timeBar}<div class="oe-ticks"><span>0:00</span><span>${speakTime(seconds/2)}</span><span>${speakTime(seconds)}</span></div>
+ ${oralLegend([['activity','Voz o actividad estimada',oralDuration(spoken)],['silence','Silencio estimado',oralDuration(silence)]])}
+ ${long.length?`<details><summary>Pausas más largas</summary><ul>${long.map(p=>`<li>${speakTime(p.at)} · ${p.seconds.toFixed(1)} s${p.edge?' · '+esc(p.edge):''}</li>`).join('')}</ul></details>`:''}
+ <small>Se detectan tramos de volumen bajo de 0,45 s o más, incluidos los del inicio y el final. El ruido y las respiraciones pueden contar como actividad.</small></section>`;
+}
+function oralTimeAt(fraction,audio){
+ const percent=Math.max(0,Math.min(1,fraction));
+ if(!audio||audio.unreliable||!audio.pauses?.length)return percent*(audio?.seconds||1);
+ const length=audio.seconds;
+ const gaps=audio.pauses.slice().sort((a,b)=>a.at-b.at);
+ const active=length-gaps.reduce((s,x)=>s+x.seconds,0);
+ if(active<=0)return percent*length;
+ let target=percent*active,last=0;
+ for(const p of gaps){
+  const run=Math.max(0,p.at-last);
+  if(target<run)return last+target;
+  target-=run;last=p.at+p.seconds;
+ }
+ return Math.min(length,last+target);
+}
+function oralSectionTimeline(data,audio){
+ if(!data?.grouped)return '';
+ const words=[0];
+ for(const c of data.clauses)words.push(words.at(-1)+spokenWords(c).length);
+ const big=words.at(-1)||1, groups=data.groups.filter(g=>g.structural);
+ const markers=[];
+ for(let i=0;i<groups.length;i++){
+  const g=groups[i], found=g.rows.filter(p=>p.match).map(p=>p.match.anchor).sort((a,b)=>a-b);
+  if(found.length)markers.push({at:found[0],i,g});
+ }
+ markers.sort((a,b)=>a.at-b.at||a.i-b.i);
+ for(const m of markers)m.x=Math.min(999,Math.max(0,1000*oralTimeAt(words[m.at]/big,audio)/(audio?.seconds||1)));
+ const legend=markers.map(m=>[`section${m.i%6}`,`${m.i+1}. ${m.g.title}`,audio?'≈ '+speakTime(m.x/1000*audio.seconds):Math.round(m.x/10)+' % del texto']);
+ if(!markers.length)return '<p class="oe-note">No hay cambios de epígrafe detectables en la transcripción.</p>';
+ function block(m,i){
+  const stop=markers[i+1]?.x??1000;
+  return `<rect class="oe-section${m.i%6}" x="${m.x.toFixed(2)}" width="${Math.max(0,stop-m.x).toFixed(2)}" height="22"><title>${esc(m.g.title)}</title></rect><line x1="${m.x.toFixed(2)}" x2="${m.x.toFixed(2)}" y1="0" y2="22" />`;
+ }
+ return `<section class="oe-panel"><h3>Cambios de epígrafe</h3>
+ <svg class="oe-timebars oe-section-band" viewBox="0 0 1000 22" preserveAspectRatio="none" role="img" aria-label="Ubicación estimada de los cambios de epígrafe"><rect class="oe-track" width="1000" height="22" />${markers.map(block).join('')}</svg>
+ <div class="oe-ticks"><span>${audio?'0:00':'Inicio del texto'}</span><span>${audio?speakTime(audio.seconds):'Fin del texto'}</span></div>
+ ${oralLegend(legend)}<small>${audio?'Las marcas son aproximadas: se proyecta el orden de la transcripción sobre el audio, no son marcas exactas.':'Sin audio, la posición indica el avance en la transcripción, no minutos.'}</small></section>`;
+}
+function oralCoverageCard(data){
+ if(!data)return '';
+ const {counts,all,grade}=data, gradeStr=(Math.round(grade*10)/10).toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
+ const states=['covered','partial','missed','omitted'];
+ return `<section class="oe-panel oe-overview"><div class="oe-score"><b>${gradeStr}<small> / 10</small></b><span>Nota orientativa de cobertura</span></div>
+ ${oralStack(states.map(s=>[counts[s],s]),'Cobertura de los párrafos de referencia')}
+ ${oralLegend(states.map(s=>[s,oralEvalStates[s][1],counts[s]]))}
+ <small>Un párrafo aludido suma 1; uno parcial, ½. La nota mide cobertura detectada, no corrección jurídica, literalidad ni soltura oral.</small></section>`;
+}
+function oralLiteralCard(data){
+ if(!data)return '';
+ const {literal,totalPhrases,phraseRows}=data;
+ if(!totalPhrases)return '<section class="oe-panel"><h3>Literalidad por frases</h3><p>No hay frases suficientemente largas para estimarla.</p></section>';
+ const keys=['close','mixed','different'], labels=['Casi igual al OCR','Coincidencia parcial literal','Sin tramo literal detectado'];
+ const examples=phraseRows.filter(c=>c.state!=='different').slice(0,6);
+ return `<section class="oe-panel"><h3>Literalidad por frases</h3>
+ ${oralStack(keys.map(s=>[literal[s],s]),'Distribución de frases por grado de coincidencia literal')}
+ ${oralLegend(keys.map((s,i)=>[s,labels[i],oralPct(literal[s],totalPhrases)+' % · '+literal[s]]))}
+ ${examples.length?`<details><summary>Ver ejemplos de frases parecidas</summary><ul>${examples.map(x=>`<li>${esc(x.clause)}</li>`).join('')}</ul></details>`:''}
+ <small>Se detectan tramos seguidos de al menos siete palabras. Una cita o un precepto pueden ser literales sin que hayas leído. Una frase no literal puede estar bien explicada.</small></section>`;
+}
+function oralParagraphCard(data, audio){
+ if(!data)return '';
+ const marks=audio&&!audio.unreliable, words=[0];
+ for(const c of data.clauses)words.push(words.at(-1)+spokenWords(c).length);
+ return `<section class="oe-panel"><h3>Mapa de párrafos</h3><p>Toca un recuadro para ver el párrafo de referencia y, si se encontró, lo que dijiste.</p>
+ ${data.grouped&&!data.matches?'<p class="oe-note">La referencia ha sido editada. Se agrupan los párrafos que se pudieron vincular al OCR; los demás se muestran sin inventarles un epígrafe.</p>':''}
+ ${data.groups.map(g=>{
+   let sub='';
+   const rows=g.rows.map(p=>{
+    const [sign,label]=oralEvalStates[p.state];
+    const head=p.sub!==sub&&p.sub?`<h5>${esc(p.sub)}</h5>`:'';
+    sub=p.sub;
+    const matched=p.match?data.clauses.slice(p.match.from,p.match.to+1).join(' ').trim():'';
+    const stamp=marks&&p.match?' · ≈ '+speakTime(oralTimeAt(words[p.match.anchor]/(words.at(-1)||1),audio)):'';
+    const guide=p.text.replace(/\s+/g,' ').slice(0,92);
+    return head+`<details class="oe-paragraph oe-${p.state}">
+     <summary><span aria-hidden="true">${sign}</span><span><b>P${p.index} · ${label}${stamp}</b><small>${esc(guide)}${p.text.length>92?'…':''}</small></span></summary>
+     <div><p><b>Referencia</b><br>${esc(p.text)}</p>${matched?`<p><b>Fragmento parecido en tu cante</b><br>${esc(matched)}</p>`:'<p>No se encontró un fragmento comparable. Si lo explicaste con otras palabras, revisa antes de darlo por omitido.</p>'}</div>
+    </details>`;
+   }).join('');
+   return `<details class="oe-group" ${data.groups.length===1||g.omitted?'open':''}><summary><span>${esc(g.title)}</span><small class="${g.omitted?'oe-omitted':''}">${g.omitted?'Sin alusión · ':''}${g.rows.length} párrafos</small></summary>${rows}</details>`;
+ }).join('')}
+ <small>El análisis local compara ideas próximas dentro de fragmentos, expresiones parecidas y citas explícitas. Puede pasar por alto una paráfrasis o confundir ideas similares: toca el resultado para revisar la evidencia.</small></section>`;
+}
+
 function evaluationReport(text, source, sourceLabel){
  const t=spokenWords(text), fills=speechFillers(text), spoken=speechReferences(text);
  const notes=source?speechReferences(source):null, out=[];
@@ -1728,13 +2047,6 @@ function evaluationReport(text, source, sourceLabel){
   out.push(`<h3>Posibles muletillas</h3><ul>${fills.map(f=>`<li>${esc(f.label)}: ${f.count}${f.depends?' (según el contexto)':''}</li>`).join('')}</ul>`);
  }else out.push('<h3>Posibles muletillas</h3><p>No aparecen las expresiones que busca esta comprobación.</p>');
  out.push('<small>La transcripción automática puede omitir muletillas o confundir palabras. No se detectan las que no figuran en el texto.</small>');
- if(source){
-  const literal=speechLiteral(source,text), blocks=speechCoverage(source,text), pct=literal.words?Math.round(literal.matched/literal.words*100):0;
-  out.push(`<h3>Comparación con ${esc(sourceLabel)}</h3><p><b>${pct}%</b> de las palabras de la transcripción forman parte de secuencias de al menos seis palabras seguidas que también aparecen en la referencia.</p>`);
-  if(literal.examples.length)out.push(`<details><summary>Ver ejemplos de coincidencias literales</summary><ul>${literal.examples.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`);
-  out.push('<small>Una coincidencia no demuestra que estés leyendo. También puede ser una definición o una cita bien memorizada.</small>');
-  if(blocks.length)out.push(`<details open><summary>Cobertura aproximada por párrafo o bloque</summary><p>Busca palabras clave, no comprueba conceptos ni su orden. Una paráfrasis puede no coincidir.</p><ol>${blocks.map(k=>`<li><b>${k.total?k.hits+'/'+k.total+' palabras clave distintas':'Bloque corto'}</b> · ${esc(k.guide)}${k.guide.length>=104?'…':''}</li>`).join('')}</ol></details>`);
- }else out.push('<h3>Comparación con apuntes</h3><p>No hay referencia para este ámbito. Puedes pegarla arriba para comparar el contenido y las citas.</p>');
  out.push('<h3>Referencias jurídicas mencionadas</h3>');
  const refGroup=(title, mentions, inNotes)=>{
   if(!mentions.length)return `<p><b>${title}:</b> no se detectaron de forma explícita.</p>`;
@@ -1750,31 +2062,40 @@ function evaluationReport(text, source, sourceLabel){
  out.push('<small>Los números pueden corresponder a normas distintas. No se verifica la norma, la resolución ni si la cita es correcta; tampoco se detectan todos los formatos.</small>');
  return out.join('');
 }
+let oralEvalSeq=0;
 async function evaluateCante(){
- const status=$('evalStatus'), report=$('evalReport'), btn=$('evalButton');
+ const status=$('evalStatus'),report=$('evalReport'),btn=$('evalButton');
+ const serial=++oralEvalSeq;
  const text=$('transcript').value.trim(), alt=$('evalSource').value.trim(), section=currentSection();
  const reference=alt||(section?$('sectionText').value.trim():$('original').value.trim());
- const label=alt?'la referencia alternativa':section?'el fragmento del epígrafe':'el texto original editable';
+ const label=alt?'texto alternativo':section?'texto de este epígrafe':'texto del tema (OCR o versión editada)';
  const file=$('evalAudio').files?.[0]||(voiceRow&&voiceRow.id===voiceDraft()?.id?voiceRow.blob:null);
  status.textContent='';report.innerHTML='';
- if(!text&&!file){status.textContent='Pega la transcripción o elige una grabación para analizar las pausas.';return}
- if(text.length>55000||reference.length>280000){status.textContent='El texto es demasiado largo para evaluarlo de una vez. Prueba con un fragmento o un epígrafe.';return}
- if(text&&!alt&&!section&&$('original').disabled){status.textContent='Espera a que termine de cargar el original o pega otra referencia.';return}
- const originalSelection=$('ct').value, sectionId=section?.id;
- if(text)report.innerHTML=evaluationReport(text,reference,label)+outlineCoverageOnReference(reference,text,section);
- else report.innerHTML='<p>Sin transcripción solo se puede estimar el silencio del audio, no evaluar su contenido.</p>';
- if(!file)return;
+ if(!text&&!file){status.textContent='Pega la transcripción o añade un audio.';return}
+ if(text.length>55000||reference.length>280000){status.textContent='La evaluación admite hasta 55.000 caracteres de transcripción y 280.000 de referencia.';return}
+ if(text&&!alt&&!section&&$('original').disabled){status.textContent='Espera a que termine de cargar la referencia o pega una versión alternativa.';return}
+ const topic=$('ct').value, key=practiceDraftId(), take=voiceDraft()?.id;
+ const current=()=>serial===oralEvalSeq&&report.isConnected&&key===practiceDraftId()&&take===voiceDraft()?.id;
+ const data=text&&reference?oralEvalData(text,reference,section,outlinesInMemory.get(topic),db.autoSectionLabels?.[topic]):null;
+ const extra=text?`<details class="oe-panel"><summary>Artículos, sentencias y posibles muletillas</summary>${evaluationReport(text,reference,label)}</details>`:'';
+ function renderOral(a){
+  const missing=!text?'<p class="oe-note">Sin transcripción solo se puede estimar el ritmo. No se asigna nota.</p>':
+   !data?'<p class="oe-note">Falta una referencia con suficiente contenido. Importa el OCR o añade tu texto para obtener nota y cobertura.</p>':'';
+  report.innerHTML=(data?`<p class="oe-note">Referencia: ${esc(label)}.</p>`:'')+oralCoverageCard(data)+missing+oralAudioCard(a)+
+   oralSectionTimeline(data,a&&!a.unreliable?a:null)+oralLiteralCard(data)+oralParagraphCard(data,a)+extra;
+ }
+ renderOral(null);
+ if(!file){
+  status.textContent='Sin audio no se estima el tiempo hablado ni los silencios.';
+  return;
+ }
  btn.disabled=true;status.textContent='Analizando el audio en este dispositivo…';
  try{
   const a=await inspectSpeechAudio(file);
-  if(!report.isConnected||$('ct').value!==originalSelection||currentSection()?.id!==sectionId){if(status.isConnected)status.textContent='Ha cambiado el tema o epígrafe. Vuelve a evaluar para analizar esta selección.';return}
-  const n=a.pauses?.length||0,sum=a.pauses?.reduce((p,x)=>p+x.seconds,0)||0;
-  const pace=text&&a.seconds>0?' · '+Math.round(spokenWords(text).length/a.seconds*60)+' palabras/min aproximadas si este texto corresponde a la grabación':'';
-  report.insertAdjacentHTML('beforeend',`<h3>Audio: pausas estimadas</h3><p>Duración: ${speakTime(a.seconds)}${pace}.</p>`+(a.unreliable?'<p>No se pudo distinguir el silencio con suficiente claridad. No se ofrece un recuento.</p>':`<p>${n} ${n===1?'tramo interior':'tramos interiores'} de energía baja (≥ 0,45 s); ${sum.toFixed(1)} s en total.</p>${n?`<p>Tramos más largos, desde el inicio: ${a.pauses.slice().sort((x,y)=>y.seconds-x.seconds).slice(0,5).map(x=>speakTime(x.at)+' ('+x.seconds.toFixed(1)+' s)').join(' · ')}.</p>`:''}`)+
-  '<small>Se ignora el silencio inicial y final. Es una estimación por volumen, no una detección de voz: ruido, respiraciones o un cambio de volumen pueden alterar el resultado.</small>');
-  status.textContent='';
- }catch(e){if(status.isConnected)status.textContent=e.message||'No se pudo analizar el audio.'}
- finally{if(btn.isConnected)btn.disabled=false}
+  if(!current())return;
+  renderOral(a);status.textContent='';
+ }catch(e){if(current())status.textContent=e.message||'No se pudo analizar el audio.'}
+ finally{if(btn.isConnected&&serial===oralEvalSeq)btn.disabled=false}
 }
 
 function practiceTotal(rows){
