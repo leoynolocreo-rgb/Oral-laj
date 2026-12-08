@@ -327,8 +327,8 @@ html[data-theme=eink] .oe-paragraph.oe-omitted{border-inline-start-style:double}
 html[data-theme=eink] .oe-paragraph>summary>span:first-child{background:#fff;color:#111;border:1px solid #111}
 html[data-theme=eink] .voice-live::before{background:#111}
 html[data-theme=eink] :is(.study-node,.cw-topic,.oe-paragraph>summary,.oe-group>summary){min-height:48px}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.5</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
-const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db));return true}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.');return false}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.6</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db));syncSchedule();return true}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.');return false}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return iso(new Date())}
 function offset(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
 function nice(s){return new Date(s+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})}
@@ -773,7 +773,7 @@ function oralAppearance(){
  [['dark','Oscuro'],['light','Claro'],['eink','Tinta electrónica (BOOX)']].map(([m,l])=>'<button id="theme-'+m+'" aria-pressed="'+String(t===m)+'" onclick="setOralTheme(this.id.slice(6))">'+l+'</button>').join('')+
  '</div><small>El modo BOOX usa letra grande, blanco y negro y menos movimiento. Se guarda solo en este dispositivo.</small></section>';
 }
-function render(){if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); $('nav').innerHTML=['Inicio','Temario','Planning','Objetivos','Cantes','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${paceConfig()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" accept=".gz,.json,application/gzip,application/json" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" accept=".json,application/json" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}}let ocrDb;
+function render(){if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); $('nav').innerHTML=['Inicio','Temario','Planning','Objetivos','Cantes','Ajustes'].map(p=>`<button class="${page===p?'active':''}" onclick="page='${p}';render()">${p}</button>`).join('');let v=$('view'),plan=db.plans[week()]||[];if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}${paceConfig()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" accept=".gz,.json,application/gzip,application/json" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" accept=".json,application/json" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}}let ocrDb;
 function openOcrDb(){
  if(ocrDb)return ocrDb;
  if(!('indexedDB' in window))return Promise.reject(Error('Almacenamiento no disponible'));
@@ -2432,5 +2432,311 @@ function renderPracticeStats(){
  history.innerHTML=recent.length?recent.map(c=>`<p>${esc(c.date)} · ${esc(c.name)}${c.sectionLabel?' · '+esc(c.sectionLabel):''} · ${esc(c.minutes)} min${c.mastery&&Number.isInteger(c.mastery)&&masteryNames[c.mastery]?' · '+masteryNames[c.mastery]:''}${Number.isFinite(c.cover)?' · cobertura '+esc(c.cover)+'%':''}</p>`).join(''):'<p>Aún no hay prácticas registradas.</p>';
 }
 
-let elapsed=0,started=null;function tick(){tickVoiceClock();let s=Math.floor((elapsed+(started?Date.now()-started:0))/1000);if($('clock')){$('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('clock').style.color=s>=900?'var(--clock-danger,#b42318)':''}}function start(){if(!started)started=Date.now();tick()}function pause(){if(started){elapsed+=Date.now()-started;started=null}tick()}function reset(){elapsed=0;started=null;tick()}setInterval(tick,250);function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='oral-laj-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}async function restore(f){if(!f)return;try{let x=JSON.parse(await f.text());if(!x.r||!Array.isArray(x.logs)||!x.plans||!x.settings||!Array.isArray(x.cantes)||!x.texts||!Object.values(x.plans).every(p=>Array.isArray(p)&&p.every(e=>topics.some(t=>t.id===e?.id)))||x.fixed&&(!Object.values(x.fixed).every(w=>w&&typeof w.end==='string')))throw Error();if(confirm('¿Sustituir los datos actuales por la copia?')){db=x;db.fixed??={};selection=null;save();render()}}catch{alert('Copia no válida')}}render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+let elapsed=0,started=null;function tick(){tickVoiceClock();let s=Math.floor((elapsed+(started?Date.now()-started:0))/1000);if($('clock')){$('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('clock').style.color=s>=900?'var(--clock-danger,#b42318)':''}}function start(){if(!started)started=Date.now();tick()}function pause(){if(started){elapsed+=Date.now()-started;started=null}tick()}function reset(){elapsed=0;started=null;tick()}setInterval(tick,250);function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='oral-laj-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}async function restore(f){if(!f)return;try{let x=JSON.parse(await f.text());if(!x.r||!Array.isArray(x.logs)||!x.plans||!x.settings||!Array.isArray(x.cantes)||!x.texts||!Object.values(x.plans).every(p=>Array.isArray(p)&&p.every(e=>topics.some(t=>t.id===e?.id)))||x.fixed&&(!Object.values(x.fixed).every(w=>w&&typeof w.end==='string')))throw Error();if(confirm('¿Sustituir los datos actuales por la copia?')){db=x;db.fixed??={};selection=null;save();render()}}catch{alert('Copia no válida')}}
+const enc=new TextEncoder(), dec=new TextDecoder();
+const valid64=s=>typeof s==='string'&&/^[A-Za-z0-9_-]+$/.test(s);
+function to64(bytes){
+ let s='';
+ for(let i=0;i<bytes.length;i+=16000)s+=String.fromCharCode(...bytes.subarray(i,i+16000));
+ return btoa(s).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+}
+function from64(s){
+ if(!valid64(s))throw Error('Formato no válido.');
+ const x=atob(s.replaceAll('-','+').replaceAll('_','/'));
+ return Uint8Array.from(x,c=>c.charCodeAt(0));
+}
+const newPairCode=()=>to64(crypto.getRandomValues(new Uint8Array(32)));
+async function makeKeys(code){
+ const raw=from64(code.trim());
+ if(raw.length!==32)throw Error('Código de emparejamiento no válido.');
+ const derive=await crypto.subtle.importKey('raw',raw,'HKDF',false,['deriveBits','deriveKey']);
+ const params=label=>({name:'HKDF',hash:'SHA-256',salt:enc.encode('oral-laj-sync-v1'),info:enc.encode(label)});
+ const key=await crypto.subtle.deriveKey(params('cifrado'),derive,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ const access=to64(new Uint8Array(await crypto.subtle.deriveBits(params('acceso'),derive,256)));
+ return {key,access};
+}
+async function transformSync(bytes, mode){
+ const stream=new Blob([bytes]).stream().pipeThrough(mode);
+ const reader=stream.getReader(), chunks=[];
+ let total=0;
+ try{
+  while(true){const {value,done}=await reader.read();if(done)break;total+=value.byteLength;
+   if(total>6000000){await reader.cancel();throw Error('La copia es demasiado grande.');}
+   chunks.push(value);
+  }
+ }finally{reader.releaseLock()}
+ const out=new Uint8Array(total);let at=0;for(const c of chunks){out.set(c,at);at+=c.length}return out;
+}
+async function pack(state,key,version){
+ if(!Number.isSafeInteger(version)||version<1)throw Error('Versión no válida.');
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const raw=enc.encode(JSON.stringify(state));
+ if(raw.length>6000000)throw Error('La copia supera el límite local de sincronización.');
+ // Use interoperable uncompressed payloads for small copies.
+ const gz=raw.length>3000&&typeof CompressionStream!=='undefined'&&typeof DecompressionStream!=='undefined'?await transformSync(raw,new CompressionStream('gzip')):null;
+ const body=gz&&gz.length<raw.length?gz:raw, tagged=new Uint8Array(body.length+1);
+ tagged[0]=body===gz?1:0;tagged.set(body,1);
+ const payload=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode('oral-laj-sync-v1/'+version)},key,tagged);
+ return {v:version,iv:to64(iv),payload:to64(new Uint8Array(payload))};
+}
+async function unpack(packet,key){
+ if(!Number.isSafeInteger(packet?.v)||packet.v<1)throw Error('Sin versión válida.');
+ const iv=from64(packet.iv);
+ if(iv.length!==12)throw Error('Formato de cifrado no válido.');
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:enc.encode('oral-laj-sync-v1/'+packet.v)},key,from64(packet.payload));
+ const tagged=new Uint8Array(plain);
+ if(tagged[0]===0)return JSON.parse(dec.decode(tagged.subarray(1)));
+ if(tagged[0]===1&&typeof DecompressionStream!=='undefined')return JSON.parse(dec.decode(await transformSync(tagged.subarray(1),new DecompressionStream('gzip'))));
+ throw Error('Esta copia necesita un navegador que admita descomprimirla.');
+}
+const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const safeKey=k=>!['__proto__','constructor','prototype'].includes(k);
+const sorted=x=>Array.isArray(x)?x.map(sorted):isObject(x)?Object.fromEntries(Object.keys(x).filter(safeKey).sort().map(k=>[k,sorted(x[k])])):x;
+const fingerprint=x=>JSON.stringify(sorted(x));
+const equal=(x,y)=>fingerprint(x)===fingerprint(y);
+const same=JSON.parse;
+const clone=x=>x===undefined?undefined:same(JSON.stringify(x));
+function mergeSnapshots(base,local,remote,choices={}){
+ const conflicts=[];
+ function walk(b,l,r,path){
+  if(equal(l,r))return clone(l);
+  if(equal(l,b))return clone(r);
+  if(equal(r,b))return clone(l);
+  if(isObject(l)&&isObject(r)&&(isObject(b)||b===undefined)){
+   const out={};
+   for(const k of new Set([...Object.keys(l),...Object.keys(r),...Object.keys(b||{})])){
+    if(!safeKey(k))continue;
+    const value=walk(b?.[k],l[k],r[k],[...path,k]);
+    if(value!==undefined)out[k]=value;
+   }
+   return out;
+  }
+  const id=JSON.stringify(path);
+  if(choices[id]==='local')return clone(l);
+  if(choices[id]==='remote')return clone(r);
+  conflicts.push({path,local:clone(l),remote:clone(r)});
+  return clone(l); // caller must never commit a result with unresolved conflicts
+ }
+ const merged=walk(base||{},local||{},remote||{},[]);
+ return {merged,conflicts};
+}
+const syncCfgKey='oral-laj-sync-config-v1';
+const syncSetupKey='oral-laj-sync-setup-v1';
+const syncAddress='https://oral-laj-sync.leoynolocreo.workers.dev';
+const syncMapFields=['r','plans','fixed','practiceDrafts','epigrafes','autoSectionLabels'];
+const syncListFields=['logs','cantes'];
+const syncDict=x=>isObject(x)?x:{};
+let syncMetaDB,syncBusy=false,syncTimer,syncSuppress=false,syncMessage='',syncClash=null;
+function syncReadConfig(){try{return JSON.parse(localStorage.getItem(syncCfgKey))||null}catch{return null}}
+function syncBuildEndpoint(value){
+ const u=new URL(String(value).trim());
+ if(u.origin!==syncAddress||u.username||u.password||u.search||u.hash||u.port)throw Error('Introduce la dirección HTTPS del servicio Cloudflare.');
+ if(!['/','/sync','/sync/'].includes(u.pathname))throw Error('Usa la dirección principal del servicio.');
+ return u.origin+'/sync';
+}
+function syncMeta(mode,id,value){
+ if(!syncMetaDB)syncMetaDB=new Promise((res,rej)=>{
+  const req=indexedDB.open('oral-laj-sync-meta',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('meta');
+  req.onsuccess=()=>{req.result.onversionchange=()=>{req.result.close();syncMetaDB=null};res(req.result)};
+  req.onerror=()=>rej(req.error);req.onblocked=()=>rej(Error('El almacenamiento está ocupado.'));
+ }).catch(e=>{syncMetaDB=null;throw e});
+ return syncMetaDB.then(d=>new Promise((res,rej)=>{
+  const tx=d.transaction('meta',mode==='get'?'readonly':'readwrite'), store=tx.objectStore('meta');
+  const op=mode==='get'?store.get(id):store.put(value,id);
+  tx.oncomplete=()=>res(op.result);
+  tx.onabort=()=>rej(tx.error||Error('No se pudo guardar el estado de sincronización.'));
+ }));
+}
+function syncScrubRow(x){
+ const y=clone(x);if(y&&typeof y==='object')delete y.audioId;
+ return y;
+}
+function syncRows(entries){
+ const ids=new Map(),result=new Map();
+ for(const entry of entries||[])if(isObject(entry)){
+  const signature=fingerprint(syncScrubRow(entry)), n=(ids.get(signature)||0)+1;
+  ids.set(signature,n);result.set(signature+'#'+n,entry);
+ }
+ return result;
+}
+function syncSnapshot(source){
+ const data={};
+ for(const k of syncMapFields)data[k]=clone(syncDict(source[k]));
+ for(const k of syncListFields){
+  data[k]={};
+  for(const [id,entry] of syncRows(source[k]))data[k][id]=syncScrubRow(entry);
+ }
+ data.readingRefs={};
+ for(const [topic,parts] of Object.entries(syncDict(source.readingRefs)))if(safeKey(topic)){
+  data.readingRefs[topic]={};
+  for(const [part,val] of Object.entries(syncDict(parts)))if(safeKey(part)&&typeof val?.text==='string')
+   data.readingRefs[topic][part]={text:val.text,at:Number.isFinite(+val.at)?+val.at:0};
+ }
+ data.goals=clone(syncDict(source.goals));
+ if(isObject(source.scenarios))data.scenarios=clone(source.scenarios);
+ return data;
+}
+function syncValidate(x){
+ const allowed=[...syncMapFields,...syncListFields,'readingRefs','goals','scenarios'];
+ if(!isObject(x)||!Object.keys(x).every(k=>allowed.includes(k))||!Object.values(x).every(isObject))throw Error('La copia recibida no coincide con esta versión de Oral LAJ.');
+ return x;
+}
+function syncStage(source,data){
+ const result={...source};
+ for(const k of syncMapFields)if(Object.hasOwn(data,k))result[k]=clone(data[k]);
+ if(Object.hasOwn(data,'goals'))result.goals=clone(data.goals);
+ if(Object.hasOwn(data,'scenarios'))result.scenarios=clone(data.scenarios);
+ for(const k of syncListFields){
+  if(!Object.hasOwn(data,k))continue;
+  const old=syncRows(source[k]);
+  result[k]=Object.entries(data[k]).filter(([,row])=>isObject(row)).map(([key,row])=>{
+   const had=old.get(key);return had?clone(had):syncScrubRow(row);
+  }).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+ }
+ if(Object.hasOwn(data,'readingRefs')){
+  result.readingRefs={};
+  for(const [topic,parts] of Object.entries(data.readingRefs))if(safeKey(topic)&&isObject(parts)){
+   result.readingRefs[topic]={};
+   for(const [part,val] of Object.entries(parts))if(safeKey(part)&&typeof val?.text==='string'){
+    const old=source.readingRefs?.[topic]?.[part];
+    result.readingRefs[topic][part]={text:val.text,at:val.at};
+    if(old?.audioId&&old.text===val.text)result.readingRefs[topic][part].audioId=old.audioId;
+    const prior=Array.isArray(old?.history)?old.history:[];
+    if(old?.audioId&&old.text!==val.text)result.readingRefs[topic][part].history=[{audioId:old.audioId,at:old.at},...prior];
+    else if(prior.length)result.readingRefs[topic][part].history=prior;
+   }
+  }
+ }
+ return result;
+}
+function syncStatus(text){
+ syncMessage=text;
+ const status=$('syncStatus');if(status)status.textContent=text;
+}
+function syncButtons(){
+ const choices=$('syncChoices');if(choices)choices.hidden=!syncClash;
+ for(const id of ['syncNow','syncConnect'])if($(id))$(id).disabled=syncBusy;
+}
+function syncSettings(){
+ const conf=syncReadConfig();
+ return `<section class="study-group"><h2>Sincronización privada</h2>
+ <p>Planning, progreso y transcripciones. El OCR importado y los archivos de audio se quedan en cada dispositivo.</p>
+ ${!conf?`<details><summary>Conectar iPhone y BOOX</summary>
+ 
+ <label>Código privado de emparejamiento <input id="syncPair" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+ <div class="row"><button id="syncConnect" onclick="syncConnect()">Conectar</button><button onclick="syncGenerate()">Generar o ver mi código</button></div>
+ <div id="syncGenerated" hidden><label>Tu código privado (solo se introduce en tus dos dispositivos)<input id="syncGeneratedCode" readonly autocomplete="off"></label><button type="button" onclick="syncCopy(this,'syncGeneratedCode')">Copiar código privado</button>
+ <label>Credencial del servidor (para el ajuste ACCESS_TOKEN en Cloudflare)<input id="syncGeneratedToken" readonly autocomplete="off"></label><button type="button" onclick="syncCopy(this,'syncGeneratedToken')">Copiar credencial del servidor</button></div>
+ </details>`:`<div class="row"><button id="syncNow" onclick="syncRun()">Sincronizar ahora</button><button onclick="syncCopyPaired(this)">Copiar código para el otro dispositivo</button><button onclick="syncDisconnect()">Desconectar este dispositivo</button></div>`}
+ <p id="syncStatus" role="status">${esc(syncMessage||(conf?'Conectado en este dispositivo.':'Sin configurar. No se envían datos.'))}</p>
+ <div id="syncChoices" ${syncClash?'':'hidden'}><p>Solo para los datos en conflicto, elige qué versión conservar. En los demás se combinan los cambios.</p>
+ <div class="row"><button onclick="backup()">Exportar copia local</button><button onclick="syncRun('local')">Conservar los de aquí</button><button onclick="syncRun('remote')">Conservar los del otro dispositivo</button></div></div></section>`;
+}
+async function syncGenerate(){
+ const code=syncReadConfig()?.code||localStorage.getItem(syncSetupKey)||newPairCode(), keys=await makeKeys(code);
+ localStorage.setItem(syncSetupKey,code);
+ if(!$('syncGenerated'))return;
+ $('syncGeneratedCode').value=code;$('syncGeneratedToken').value=keys.access;
+ $('syncPair').value=code;$('syncGenerated').hidden=false;
+}
+async function syncCopy(button,id){
+ try{await navigator.clipboard.writeText($(id).value);button.textContent='Copiado';}
+ catch{$(id)?.select?.();syncStatus('Mantén pulsado el campo para copiarlo.');}
+}
+async function syncConnect(){
+ try{
+  const endpoint=syncBuildEndpoint(syncAddress);
+  const code=$('syncPair').value.trim(), keys=await makeKeys(code);
+  const probe=await syncRequest(endpoint,keys.access);
+  if(probe.v)syncValidate(await unpack(probe,keys.key));
+  localStorage.setItem(syncCfgKey,JSON.stringify({endpoint,code}));localStorage.setItem(syncSetupKey,code);
+  render();await syncRun();
+ }catch(e){syncStatus(e.message||'No se pudo conectar. No se modificaron los datos de este dispositivo.')}
+}
+async function syncCopyPaired(button){
+ const code=syncReadConfig()?.code;if(!code)return;
+ try{await navigator.clipboard.writeText(code);button.textContent='Copiado';}
+ catch{syncStatus('Copia el código original guardado de forma privada.');}
+}
+function syncDisconnect(){
+ if(syncBusy||!confirm('¿Desconectar este dispositivo sin borrar tus datos locales?'))return;
+ localStorage.removeItem(syncCfgKey);localStorage.removeItem(syncSetupKey);clearTimeout(syncTimer);syncMessage='Dispositivo desconectado. Se conservan tus datos locales.';syncClash=null;render();
+}
+async function syncRequest(endpoint,access,body){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),10000);
+ try{
+  const r=await fetch(endpoint,{method:body?'PUT':'GET',headers:{Authorization:'Bearer '+access,...body?{'Content-Type':'application/json'}:{}},
+   body:body?JSON.stringify(body):undefined,credentials:'omit',cache:'no-store',redirect:'error',signal:ctrl.signal});
+  if(r.status===409)return null;
+  if(r.status===401)throw Error('El código no coincide con el servidor.');
+  if(r.status===413)throw Error('La copia supera el límite del servicio. Los datos locales siguen guardados.');
+  if(!r.ok)throw Error('No se puede contactar con la sincronización. Tus datos locales se conservan.');
+  return await r.json();
+ }finally{clearTimeout(timer)}
+}
+function syncEditing(){return !!voiceSession||!!document.activeElement?.matches?.('input:not([readonly]),textarea:not([readonly]),select,[contenteditable=true]')}
+function syncSchedule(wait=4000){
+ if(syncSuppress||!syncReadConfig())return;
+ clearTimeout(syncTimer);syncTimer=setTimeout(()=>{if(syncEditing())syncSchedule(6000);else syncRun()},wait);
+}
+async function syncRun(prefer){
+ const conf=syncReadConfig();if(!conf||syncBusy||document.hidden||navigator.onLine===false)return;
+ if(syncEditing()&&!prefer){syncSchedule(6000);return}
+ // Only resolve the exact conflict set just reviewed, not a newer edit arriving later.
+ const prior=prefer?syncClash:null;
+ if(prefer&&(!prior||!confirm('¿Conservar esa versión solo donde los dos dispositivos editaron lo mismo?'))){return}
+ syncBusy=true;syncButtons();syncStatus('Comprobando cambios…');let rerender=false;
+ try{
+  const url=syncBuildEndpoint(conf.endpoint), keys=await makeKeys(conf.code), id=url+'#'+keys.access;
+  const packet=await syncRequest(url,keys.access);
+  if(!Number.isSafeInteger(packet?.v)||packet.v<0)throw Error('Respuesta inesperada del servidor.');
+  const remote=packet.v?syncValidate(await unpack(packet,keys.key)):{};
+  const known=await syncMeta('get',id);
+  if(known&&known.v>packet.v)throw Error('La copia del servidor es anterior a la conocida. No se ha tocado el dispositivo.');
+  if(syncEditing()&&!prefer){syncSchedule(6000);return}
+  if(!equal(conf,syncReadConfig()))return;
+  const current=syncSnapshot(db), base=known?.snap||{};
+  let res=mergeSnapshots(base,current,remote);
+  if(res.conflicts.length&&prior&&prior.v===packet.v&&equal(prior.local,current)&&equal(prior.remote,remote)){
+   const choices=Object.fromEntries(res.conflicts.map(c=>[JSON.stringify(c.path),prefer]));
+   res=mergeSnapshots(base,current,remote,choices);
+  }
+  if(res.conflicts.length){
+   syncClash={v:packet.v,local:current,remote};
+   syncStatus(res.conflicts.length+' cambios en conflicto. No se ha sobrescrito ninguno. Abre Ajustes → Sincronización privada.');return;
+  }
+  syncClash=null;
+  const merged=syncValidate(res.merged);
+  if(!equal(current,merged)){
+   const previous=db;db=syncStage(db,merged);syncSuppress=true;
+   try{if(!save()){db=previous;throw Error('No hay espacio para unir las copias. No se han enviado cambios.')}}finally{syncSuppress=false}
+   rerender=true;
+  }
+  // The downloaded version is the next common base even if somebody writes before this PUT.
+  await syncMeta('put',id,{v:packet.v,snap:remote});
+  if(!equal(merged,remote)){
+   const out=await pack(merged,keys.key,packet.v+1);
+   if(out.payload.length>1749000)throw Error('La copia supera el límite del servicio. Tus datos siguen en este dispositivo.');
+   const done=await syncRequest(url,keys.access,{...out,expected:packet.v});
+   if(!done){syncStatus('Hay un cambio nuevo en el otro dispositivo. Volviendo a comprobar…');syncSchedule(2500);return}
+   if(done.v!==out.v)throw Error('El servidor no pudo confirmar la copia.');
+   await syncMeta('put',id,{v:out.v,snap:merged});
+  }
+  syncStatus('Sincronizado a las '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})+'.');
+ }catch(e){syncStatus(e?.name==='AbortError'?'Se agotó el tiempo de conexión. Tus datos locales se conservan.':e.message||'Sin conexión con el servicio.')}
+ finally{
+  syncBusy=false;
+  if(rerender&&!syncEditing())render();
+  syncButtons();
+ }
+}
+function initOralSync(){
+ function tickSync(){if(!document.hidden&&syncReadConfig())syncSchedule(2300);}
+ globalThis.addEventListener?.('online',tickSync);
+ document.addEventListener?.('visibilitychange',tickSync);
+ setInterval(tickSync,45000);tickSync();
+}
+
+render();initOralSync();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></html>
