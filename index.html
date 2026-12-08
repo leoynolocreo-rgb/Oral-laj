@@ -708,7 +708,7 @@ html[data-theme=eink] .doc-editor :is(button,textarea,.doc-edit-source){backgrou
 #subnav button{font-size:clamp(.73rem,3.1vw,.86rem)}
 #subnav button:not(.active){border-style:dashed}
 #subnav[hidden],body.guided-immersive :is(#nav,#subnav),body.mental-immersive :is(#nav,#subnav){display:none!important}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.32</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.33</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -4139,7 +4139,9 @@ function outlineDescendants(all,id){
 }
 function outlineGroupBody(topic,node,all){
  const children=guidedChildren(all,node.id);
- return {scope:children.length?guidedIntroKey(node.id):node.id,text:children.length?guidedOwnText(topic,node):node.text||''};
+ // A newly promoted block does not change the identity of its source paragraphs.
+ const scoped=children.some(c=>!touchLayout(topic).groups?.[c.id]?.promoted);
+ return {scope:scoped?guidedIntroKey(node.id):node.id,text:children.length?guidedOwnText(topic,node):node.text||''};
 }
 function baseOutlineBodyDoc(topic,node,all){
  const b=outlineGroupBody(topic,node,all),parsed=oralParagraphs(b.text),rows=parsed.length?parsed.map(x=>x.text):b.text?[b.text]:[];
@@ -4650,7 +4652,14 @@ function touchTopicReady(){return !!(schemaView?.edit&&!schemaWalk&&!schemaBulk&
 function touchedBody(topic,node,base){
  const state=touchLayout(topic),moves=state.rows||{};
  if(!Object.values(moves).some(m=>m.from===node.id||m.host===node.id))return base;
- const seeds=(d,owner)=>d.rows.map((v,i)=>{const a=docSourcePatchInfo(d,i);return {v,d,i,owner,row:touchSourceId(owner,a)}});
+ const seeds=(d,owner)=>d.rows.map((v,i)=>{
+  const a=docSourcePatchInfo(d,i),key=touchSourceId(owner,a);
+  // Older manual headings used to gain an intro: prefix as soon as
+  // a child was attached. Honor either stored key for the same source text.
+  const alt=key.includes('|sintro:')?key.replace('|sintro:','|s'):key.replace('|s','|sintro:');
+  const row=Object.hasOwn(moves,key)?key:moves[alt]?.before===v?alt:key;
+  return {v,d,i,owner,row};
+ });
  const rows=seeds(base,node.id).filter(r=>!moves[r.row]||moves[r.row].before!==r.v);
  const all=sectionList(topic);
  for(const [key,m] of Object.entries(moves)){
@@ -4701,7 +4710,7 @@ function touchGroupOpen(el){
  if(el.open)touchClosed.delete(key);else touchClosed.add(key);
 }
 function touchFastMarkup(){
- return `<div id="schemaTouchBar" role="group" aria-label="Cambiar tipo o mover bocadillo" hidden><div id="schemaTouchHelp" role="status"></div><div class="row"><span id="schemaDropChoices" role="group" aria-label="Tipo para este destino" hidden></span><button id="schemaDropRoot" type="button" onclick="queueTouchPlacement({parent:null,root:true,label:'Nivel del tema'})" hidden>Al nivel del tema</button><button id="hubLift" type="button" onclick="hubLiftPicked()" hidden>Subir un nivel</button><button id="schemaTouchEdit" type="button" onclick="editTouchPicked()">Editar texto</button><button id="schemaTouchCancel" type="button" onclick="finishSchemaTouch()">Cancelar</button></div></div>`;
+ return `<div id="schemaTouchBar" role="group" aria-label="Cambiar tipo o mover bocadillo" hidden><div id="schemaTouchHelp" role="status"></div><div class="row"><span id="schemaDropChoices" role="group" aria-label="Tipo para este destino" hidden></span><button id="schemaConvertHere" type="button" class="primary" onclick="promoteTouchHere()" hidden>Convertir aquí</button><button id="schemaDropRoot" type="button" onclick="queueTouchPlacement({parent:null,root:true,label:'Nivel del tema'})" hidden>Al nivel del tema</button><button id="hubLift" type="button" onclick="hubLiftPicked()" hidden>Subir un nivel</button><button id="schemaTouchEdit" type="button" onclick="editTouchPicked()">Editar texto</button><button id="schemaTouchCancel" type="button" onclick="finishSchemaTouch()">Cancelar</button></div></div>`;
 }
 function beginSchemaTouch(el){
  if(!touchTopicReady()||!el||touchPlan?.pending)return false;
@@ -4727,9 +4736,10 @@ function paintTouchBar(){
  if(!touchPlan){dialog.style.removeProperty('--outline-touch-space');return;}
  const p=touchPlan, destination=p.pending;
  $('hubLift').hidden=!!destination||!p.src.id||!sectionList(p.topic).find(x=>x.id===p.src.id)?.parent;
+ $('schemaConvertHere').hidden=!!destination||!promotionParent(p);
  $('schemaDropRoot').hidden=!!destination||!p.src.row;
  $('schemaTouchEdit').hidden=!!destination;
- $('schemaTouchHelp').textContent=destination?(destination.root?'¿Qué tipo de encabezado es?':'En «'+destination.label+'»: elige el tipo.'):p.intent?touchTypes[p.intent]+' seleccionado. Arrastra o toca el destino.':'Elige un tipo ahora o suelta primero el bocadillo.';
+ $('schemaTouchHelp').textContent=destination?(destination.root?'¿Qué tipo de encabezado es?':'En «'+destination.label+'»: elige el tipo.'):p.intent?touchTypes[p.intent]+' seleccionado. Puedes convertirlo aquí o moverlo.':'Elige un tipo ahora o suelta primero el bocadillo.';
  const types=destination?touchKindsAt(destination,p):p.src.row?['title','epigraph','subhead','part','normal']:['title','epigraph','subhead','part'];
  const box=$('schemaDropChoices');box.hidden=!types.length;
  box.setAttribute('aria-label',destination?'Tipo para este destino':'Tipo antes de mover');
@@ -4790,6 +4800,56 @@ function touchDestination(el,y,plan=touchPlan){
  return {parent:d.id,label:d.label};
 }
 function touchStatus(text){const e=$('schemaTouchNotice');if(e){e.hidden=!text;e.textContent=text}}
+/* Turning prose into a heading splits the visible lane at that point.
+   The following prose keeps its original source offsets and editing flags. */
+function promotionParent(plan,kind=plan?.intent){
+ if(!plan?.src.row||!kind||kind==='normal')return null;
+ const all=sectionList(plan.topic),byId=new Map(all.map(n=>[n.id,n]));
+ const owner=byId.get(plan.src.owner);
+ if(!owner)return null;
+ let parent=owner;
+ const trail=new Set();
+ while(parent&&!trail.has(parent.id)){
+  trail.add(parent.id);
+  if(touchKindsAt({parent:parent.id},plan).includes(kind))break;
+  parent=byId.get(parent.parent);
+ }
+ if(!parent&&(kind!=='title'&&kind!=='epigraph'))return null;
+ return {parent:parent?.id||null,root:!parent,label:parent?.label||'Nivel del tema',samePlace:true};
+}
+function promoteTouchHere(){
+ const dest=promotionParent(touchPlan);
+ if(dest)queueTouchPlacement(dest);
+}
+function promotionTail(topic,owner,row,all){
+ if(!owner)return [];
+ const items=outlineLane(topic,owner,guidedChildren(all,owner.id));
+ const at=items.findIndex(i=>i.entity==='p:'+row);
+ if(at<0)return [];
+ const tail=[];
+ for(const item of items.slice(at+1)){
+  if(item.child)break;
+  const info=docSourcePatchInfo(item.d,item.i);
+  const mark=info?.rec?.role||guessDocRole(item.d,item.i);
+  if(!info||['heading','epigraph','subhead','part','title'].includes(mark))break;
+  const seq=item.d.origin?.[item.i];
+  tail.push({entity:item.entity,key:item.entity.slice(2),from:seq?.owner||owner.id,before:info.before});
+ }
+ return tail;
+}
+function promotionAnchor(byId,sourceOwner,newParent){
+ if(!sourceOwner)return '';
+ if(sourceOwner.id===newParent?.id)return '';
+ const seen=new Set();
+ let child=sourceOwner;
+ while(child&&!seen.has(child.id)){
+  seen.add(child.id);
+  if((child.parent||null)===(newParent?.id||null))return 'n:'+child.id;
+  child=byId.get(child.parent);
+ }
+ return '';
+}
+
 function applyTouchPlacement(dest){
  const p=touchPlan;
  if(!dest||!p||!touchTopicReady())return false;
@@ -4801,7 +4861,20 @@ function applyTouchPlacement(dest){
  if(dest.parent&&!parent)return false;
  const source=byId.get(src.id);
  if(src.id&&(!source||dest.parent===src.id||outlineDescendants(all,src.id).some(n=>n.id===dest.parent))){touchStatus('No se puede meter un grupo dentro de sí mismo.');return false}
- let entity='';
+ let entity='', tail=[], promotionId='';
+ const owner=src.row?byId.get(src.owner):null;
+ if(p.kind!=='normal'&&src.row){
+  tail=pendingPromotionTail();
+  if(!dest.anchor&&!dest.sibling){
+   if(parent&&parent.id===owner?.id)dest={...dest,inPosition:true};
+   else{
+    const anchor=promotionAnchor(byId,owner,parent);
+    if(anchor)dest={...dest,anchor,sibling:anchor.slice(2)};
+    else if(parent)dest={...dest,firstInLane:true};
+   }
+  }
+ }
+ function pendingPromotionTail(){return promotionTail(topic,owner,src.row,all);}
  if(p.kind==='normal'){
   if(!parent){touchStatus('Suelta el contenido dentro de un apartado.');return false}
   if(src.row){
@@ -4830,7 +4903,11 @@ function applyTouchPlacement(dest){
    if(!src.label||src.label.length>170){touchStatus('Para convertirlo en título, acorta primero el texto del bocadillo.');return false}
    if(byId.has(id)||manual.some(v=>v.id===id)){touchStatus('Ese bocadillo ya tiene su propio grupo.');return false}
    manual.push({id,label:src.label,text:'',parent:parent?.id||null});
-   next.rows[src.row]={from:src.from,host:id,before:src.before,heading:true};
+   promotionId=id;
+   const earlier=state.rows?.[src.row];
+   next.rows[src.row]={...earlier,from:src.from,host:id,before:src.before,heading:true};
+   for(const a of tail)next.rows[a.key]={...state.rows?.[a.key],from:a.from,host:id,before:a.before,heading:false,after:'',first:false};
+   if(tail.length)next.lanes[id]=tail.map(x=>x.entity);
   }
   parents[id]=parent?.id||null;
   next.groups[id]={kind:p.kind,promoted:!source||!!state.groups?.[id]?.promoted};
@@ -4842,10 +4919,14 @@ function applyTouchPlacement(dest){
  }
  if(parent&&entity){
   const sourceEntity=src.row?'p:'+src.row:'n:'+src.id;
-  const lane=outlineLane(topic,parent).map(x=>x.entity).filter(x=>x!==entity&&x!==sourceEntity);
+  const initial=outlineLane(topic,parent).map(x=>x.entity), asTail=new Set(tail.map(x=>x.entity));
+  const lane=initial.filter(x=>x!==entity&&x!==sourceEntity&&!asTail.has(x));
   const anchor=dest.anchor||(dest.sibling?'n:'+dest.sibling:'');
   const at=lane.indexOf(anchor), own=src.row?lane.indexOf('n:'+src.owner):-1;
-  lane.splice(at>=0?at+(dest.before?0:1):p.kind!=='normal'&&own>=0?own+1:lane.length,0,entity);
+  const former=initial.indexOf(sourceEntity);
+  const slot=dest.inPosition&&former>=0?initial.slice(0,former).filter(x=>lane.includes(x)).length:
+   dest.firstInLane?0:at>=0?at+(dest.before?0:1):p.kind!=='normal'&&own>=0?own+1:lane.length;
+  lane.splice(slot,0,entity);
   next.lanes[parent.id]=lane;
   const names=lane.filter(k=>k.startsWith('n:')).map(k=>k.slice(2));
   if(names.length)next.order[parent.id]=names;
@@ -4853,8 +4934,9 @@ function applyTouchPlacement(dest){
  db.outlineTouch??={};db.outlineParents??={};db.epigrafes??={};db.outlineHidden??={};
  db.outlineTouch[topic]=next;db.outlineParents[topic]=parents;db.epigrafes[topic]=manual;db.outlineHidden[topic]=hidden;
  if(!save()){restoreTouchState(topic,old);touchStatus('No se pudo guardar. No he movido el bocadillo.');return false}
+ if(promotionId&&tail.length)schemaView?.hub?.groups.add(promotionId);
  finishSchemaTouch();paintGuideOutlineEdit();
- touchStatus('Bocadillo colocado.');
+ touchStatus(promotionId?(tail.length?'Encabezado convertido con '+tail.length+(tail.length===1?' párrafo de desarrollo.':' párrafos de desarrollo.'):'Encabezado convertido.'): 'Bocadillo colocado.');
  return true;
 }
 function restoreTouchState(topic,old){
