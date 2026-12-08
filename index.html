@@ -1232,7 +1232,7 @@ html[data-theme] .schema-paragraph[data-read-full]>span,html[data-theme] .schema
 #docSubheadingAction label{margin:0;display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
 #docSubheadingAction select{margin:0;min-height:44px}
 #docSubheadingNote{flex-basis:100%}
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.55</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.56</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -6169,7 +6169,7 @@ function touchedBody(topic,node,base){
  const rows=seeds(base,node.id).filter(r=>!moves[r.row]||moves[r.row].before!==r.v);
  const all=sectionList(topic);
  for(const [key,m] of Object.entries(moves)){
-  if(m.host!==node.id||m.heading)continue;
+  if(m.host!==node.id||m.heading||m.removed)continue;
   const from=all.find(n=>n.id===m.from);
   if(m.fromTitle){
    const d={topic,scopeOverride:'relocated:'+(m.fragment?key:m.from),sourceText:m.before,rows:[m.before],sourceOffsets:[0],paraKeys:docParaKeys([m.before]),page:0,fragmentMeta:m.fragment};
@@ -6216,7 +6216,7 @@ function touchGroupOpen(el){
  if(el.open)touchClosed.delete(key);else touchClosed.add(key);
 }
 function touchFastMarkup(){
- return `<div id="schemaTouchBar" role="group" aria-label="Cambiar tipo o mover bocadillo" hidden><div id="schemaTouchHelp" role="status"></div><div class="row"><span id="schemaDropChoices" role="group" aria-label="Tipo para este destino" hidden></span><button id="schemaConvertHere" type="button" class="primary" onclick="promoteTouchHere()" hidden>Convertir aquí</button><button id="schemaDropRoot" type="button" onclick="queueTouchPlacement({parent:null,root:true,label:'Nivel del tema'})" hidden>Al nivel del tema</button><button id="hubLift" type="button" onclick="hubLiftPicked()" hidden>Subir un nivel</button><button id="schemaTouchMany" type="button" onclick="beginProseBatch(true)" hidden>Seleccionar varios</button><button id="schemaTouchEdit" type="button" onclick="editTouchPicked()">Editar texto</button><button id="schemaTouchCancel" type="button" onclick="finishSchemaTouch()">Cancelar</button></div></div>`;
+ return `<div id="schemaTouchBar" role="group" aria-label="Cambiar tipo o mover bocadillo" hidden><div id="schemaTouchHelp" role="status"></div><div class="row"><span id="schemaDropChoices" role="group" aria-label="Tipo para este destino" hidden></span><button id="schemaConvertHere" type="button" class="primary" onclick="promoteTouchHere()" hidden>Convertir aquí</button><button id="schemaDropRoot" type="button" onclick="queueTouchPlacement({parent:null,root:true,label:'Nivel del tema'})" hidden>Al nivel del tema</button><button id="hubLift" type="button" onclick="hubLiftPicked()" hidden>Subir un nivel</button><button id="schemaTouchMany" type="button" onclick="beginProseBatch(true)" hidden>Seleccionar varios</button><button id="schemaTouchEdit" type="button" onclick="editTouchPicked()">Editar texto</button><button id="schemaTouchRemove" type="button" onclick="removePickedParagraph()" hidden>Quitar párrafo</button><button id="schemaTouchCancel" type="button" onclick="finishSchemaTouch()">Cancelar</button></div></div>`;
 }
 function beginSchemaTouch(el){
  if(!touchTopicReady()||!el||touchPlan?.pending)return false;
@@ -6246,6 +6246,7 @@ function paintTouchBar(){
  $('schemaDropRoot').hidden=!!destination||!p.src.row;
  $('schemaTouchMany').hidden=!!destination||!schemaView?.hub||!p.el?.hasAttribute('data-prose-eligible');
  $('schemaTouchEdit').hidden=!!destination;
+ $('schemaTouchRemove').hidden=!!destination||!p.src.row;
  $('schemaTouchHelp').textContent=destination?(destination.root?'¿Qué tipo de encabezado es?':'En «'+destination.label+'»: elige el tipo.'):p.intent?touchTypes[p.intent]+' seleccionado. Puedes convertirlo aquí o moverlo.':'Elige un tipo ahora o suelta primero el bocadillo.';
  const types=destination?touchKindsAt(destination,p):p.src.row?['title','epigraph','subhead','part','normal']:['title','epigraph','subhead','part'];
  const box=$('schemaDropChoices');box.hidden=!types.length;
@@ -6263,6 +6264,35 @@ function queueTouchPlacement(dest){
  $('schemaDropChoices').querySelector('button')?.focus({preventScroll:true});
  return true;
 }
+function removePickedParagraph(){
+ const p=touchPlan;
+ if(!touchTopicReady()||!p?.src?.row||p.pending||!p.el?.isConnected)return false;
+ const {topic,src}=p, current=pickedOutlinePart(topic,p.el);
+ if(!current||current.row!==src.row||current.before!==src.before){
+  touchStatus('Ese párrafo ha cambiado. Selecciónalo de nuevo.');return false;
+ }
+ const owner=sectionList(topic).find(x=>x.id===src.owner);
+ if(!owner)return false;
+ const old=db.outlineTouch?.[topic],state=old||{};
+ const rows={...state.rows,[src.row]:{...state.rows?.[src.row],from:src.from,host:owner.id,before:src.before,removed:true}};
+ const entity='p:'+src.row,lane=outlineLane(topic,owner).map(x=>x.entity),at=lane.indexOf(entity);
+ if(at<0)return false;
+ const follow=lane[at+1]||lane[at-1]||'';
+ db.outlineTouch??={};
+ db.outlineTouch[topic]={...state,rows,lanes:{...state.lanes,[owner.id]:lane.filter(x=>x!==entity)}};
+ if(!save()){
+  if(old===undefined)delete db.outlineTouch[topic];else db.outlineTouch[topic]=old;
+  touchStatus('No se pudo guardar. El párrafo sigue en el esquema.');return false;
+ }
+ finishSchemaTouch();paintGuideOutlineEdit();
+ touchStatus('Párrafo quitado del esquema. Puedes deshacerlo.');
+ const cards=[...$('guideOutlineRows').querySelectorAll('[data-touch-card]')];
+ const target=cards.find(el=>follow.startsWith('n:')?el.dataset.part===follow.slice(2):
+  follow.startsWith('p:')&&pickedOutlinePart(topic,el)?.row===follow.slice(2));
+ (target||cards.find(el=>el.dataset.part===owner.id)||$('schemaUndo'))?.focus({preventScroll:true});
+ return true;
+}
+
 function editTouchPicked(){
  const p=touchPlan;if(!p)return;
  const {src,el}=p;finishSchemaTouch();
