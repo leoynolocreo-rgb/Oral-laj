@@ -386,7 +386,44 @@ html[data-theme=eink] .voice-live[data-paused="true"]{border-style:dashed}
 .ink-reader-record span{font-size:.87rem;font-weight:700;font-variant-numeric:tabular-nums;margin-right:auto}
 html[data-theme=eink] .ink-reader-record button{min-height:44px;margin:0;padding:4px 8px}
 #packDownload:not([hidden]){display:inline-flex;min-height:44px;align-items:center;padding:6px 9px}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.8</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+/* Outline stays on screen while reading or practising. */
+.cante-outline-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cante-outline-head h2{margin:0}.cante-legend{margin:.45rem 0 .85rem;font-size:.88rem}
+.cante-tree,.cante-tree ul{list-style:none;padding:0;margin:0}
+.cante-tree ul{margin:.2rem 0 .55rem .75rem;padding-inline-start:.6rem;border-inline-start:2px solid currentColor}
+.cante-tree li{min-width:0}
+.cante-line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px;align-items:stretch;padding:5px 0;border-bottom:1px solid var(--study-line,#a6a6a6)}
+.cante-line button{margin:0;min-width:0;min-height:44px}
+.cante-line .cante-title{padding:.52rem .55rem;text-align:start;font-weight:700;line-height:1.28;overflow-wrap:anywhere}
+.cante-indent{opacity:.82;font-weight:600}.cante-icon{width:44px;padding:4px;display:grid;place-items:center}
+.cante-icon svg,.cante-mic-note svg{width:21px;height:21px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8}
+.cante-line button[aria-expanded=true]{outline:2px solid currentColor;outline-offset:-3px}
+.cante-line small{display:block;line-height:1.25;font-size:.73rem;font-weight:650;margin-top:3px}
+.cante-inline #practiceCard{margin:.3rem 0 .65rem;padding:10px;border:1px solid currentColor;box-shadow:none;border-radius:6px;min-width:0}
+.cante-inline #practiceKind,.cante-inline #practiceHeading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cante-inline-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.cante-inline #practiceCard .cante-inline-head button{min-height:44px;margin:0;padding:5px 10px}
+.cante-inline-head .study-kicker{flex:1;margin:0}
+html[data-theme=eink] .cante-inline .cante-voice{border-color:#333}
+.cante-inline #voicePrivacy{font-size:.77rem}
+.cante-inline .study-transcript{margin:.5rem 0}
+.cante-inline .study-transcript textarea{min-height:115px}
+.cante-inline .cante-voice{margin:.35rem 0}
+.cante-inline .voice-controls{gap:7px;flex-wrap:wrap}
+.cante-tree li:has(>.cante-inline:not(:empty))>.cante-line{border-bottom-color:currentColor}
+.cante-notes-bottom{margin-top:9px}
+.cante-edit{width:min(590px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;border:2px solid currentColor;border-radius:8px;padding:16px;background:var(--study-panel,#fff);color:inherit}
+.cante-edit::backdrop{background:#0008}.cante-edit input,.cante-edit select,.cante-edit textarea{display:block;width:100%;margin-top:4px}
+.cante-edit label{margin:12px 0}.cante-edit h2{margin:0}.cante-edit button{min-height:44px}
+html[data-theme=dark] .cante-edit{background:#181c22;color:#eef2f8}
+html[data-theme=eink] .cante-edit{background:white;color:#111;box-shadow:none}
+html[data-theme=eink] .cante-line{gap:7px;border-color:#333}
+html[data-theme=eink] .cante-line button{min-height:52px}
+html[data-theme=eink] .cante-icon{width:49px}
+html[data-theme=eink] .cante-title{font-size:clamp(.95rem,2.25vw,1.22rem)}
+html[data-theme=eink] .cante-inline :is(button,input,select){min-height:46px}
+@media(max-width:390px){.cante-line{gap:4px}.cante-icon{width:38px}.cante-tree ul{margin-inline-start:.3rem;padding-inline-start:.28rem}.cante-inline #practiceCard{padding:7px}}
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.9</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
 const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db));syncSchedule();return true}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.');return false}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return iso(new Date())}
 function offset(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
@@ -979,13 +1016,20 @@ function manualOnly(topic){
  const rows=db.epigrafes?.[topic];
  return Array.isArray(rows)?rows.filter(v=>v&&typeof v.id==='string'&&typeof v.label==='string'):[];
 }
+function orderOutlineSiblings(list){
+ const base=list.filter(x=>!x.before), placed=list.filter(x=>x.before);
+ for(let i=placed.length-1;i>=0;i--){
+  const node=placed[i], at=base.findIndex(x=>x.id===node.before);base.splice(at<0?base.length:at,0,node);
+ }
+ return base;
+}
 function sectionOptionGroups(topic){
- const all=sectionList(topic), autos=all.filter(x=>x.auto), manual=all.filter(x=>!x.auto);
+ const all=sectionList(topic);
  const opt=(s,sub=false)=>`<option value="${esc(s.id)}">${sub?'↳ ':''}${esc(s.label)}</option>`;
- return '<option value="">Tema completo</option>'+autos.filter(x=>!x.parent).map(s=>{
-  const kids=autos.filter(k=>k.parent===s.id);
+ return '<option value="">Tema completo</option>'+all.filter(x=>!x.parent||!all.some(y=>y.id===x.parent)).map(s=>{
+  const kids=orderOutlineSiblings(all.filter(k=>k.parent===s.id));
   return kids.length?`<optgroup label="${esc(s.label)}">${opt(s)}${kids.map(k=>opt(k,true)).join('')}</optgroup>`:opt(s);
- }).join('')+(manual.length?`<optgroup label="Mis epígrafes">${manual.map(s=>opt(s)).join('')}</optgroup>`:'');
+ }).join('');
 }
 function automaticSections(topic){
  const item=outlinesInMemory.get(topic);
@@ -1160,24 +1204,22 @@ function practiceView(){
  return `<div class="practice-workspace"><div id="canteBrowse">${cantesBrowser()}</div>
   <select id="ct" aria-label="Tema activo" hidden onchange="changePracticeTopic()">${topics.map(t=>`<option value="${t.id}" ${t.id===active?'selected':''}>${t.m} · Tema ${t.n}</option>`).join('')}</select>
   <section class="outline-card" id="cantePicker">
-   <div class="outline-header"><h2 id="cwActiveHeading" tabindex="-1">${topic.m} · Tema ${topic.n}</h2><p id="readingIntro">Elige qué quieres cantar.</p></div>
-   <div class="reading-modes" role="group" aria-label="Modo de práctica"><button id="readingModeRead" type="button" aria-pressed="false" onclick="readingModeUI('reading')">1. Preparar mi referencia</button><button id="readingModeCante" type="button" aria-pressed="true" onclick="readingModeUI('memory')">2. Cantar de memoria</button></div>
-   <p id="readingInfo" class="study-helper"></p>
+   <div class="cante-outline-head"><h2 id="cwActiveHeading" tabindex="-1">${topic.m} · Tema ${topic.n}</h2><button type="button" onclick="openOutlineEdit('new','')">＋ Epígrafe</button></div>
+   <p class="cante-legend">Toca un título para cantar de memoria. <span class="cante-mic-note">${outlineIcon('mic')}</span> sirve para preparar la referencia.</p>
+   <p hidden id="readingIntro"></p><p hidden id="readingInfo"></p>
+   <span hidden id="readingModeRead"></span><span hidden id="readingModeCante"></span>
    <p class="study-helper" id="autoSectionStatus" role="status">Buscando epígrafes…</p>
    <select id="practiceScope" aria-label="Elige el ámbito del cante" onchange="pickPracticeSection()" hidden></select>
-   <button type="button" class="ink-only ink-open" onclick="openInkReader('whole')">Leer apuntes en BOOX</button>
    <div id="outlineTree"></div>
+   <div class="cante-notes-bottom"><button type="button" class="ink-only ink-open" onclick="openInkReader('whole')">Leer apuntes en BOOX</button></div>
    <details class="study-disclosure" id="readingPreview" ontoggle="if(this.open)paintReadingPreview()"><summary>Ver con qué se comparará el tema completo</summary><p id="readingPreviewSource"></p><div id="readingPreviewResult" class="reading-preview"></div></details>
-   <details class="study-disclosure"><summary>Añadir mi propio epígrafe</summary>
-    <div class="row"><label for="newSection">Título</label><input id="newSection" type="text" maxlength="160" placeholder="Ej. La competencia objetiva"><button onclick="addPracticeSection()">Añadir ficha</button></div><p id="sectionAddStatus" role="status"></p>
-   </details>
   </section>
   <section id="practiceCard" class="practice-card" aria-labelledby="practiceHeading" hidden>
-   <button type="button" class="cante-return" onclick="showCantePicker()">‹ Volver al esquema</button>
    <p class="study-kicker" id="practiceKind"></p><h2 id="practiceHeading" tabindex="-1"></h2>
-   <button type="button" class="ink-only ink-open" onclick="openInkReader('current')">Leer este apartado a pantalla completa</button>
+   <div class="cante-inline-head"><p id="canteInlineMode" class="study-kicker"></p>
+    <button type="button" class="ink-only cante-read-short" onclick="openInkReader('current')">Leer apuntes</button>
+    <button type="button" class="cante-return" onclick="showCantePicker()">Cerrar ficha</button></div>
    <div id="readingPracticeSetup" hidden>
-    <p class="reading-guidance">Lee solo lo que quieras incluir en el cante. Corrige el dictado si hace falta y guarda ese texto como referencia.</p>
     <details class="study-disclosure" id="readingOriginal" ontoggle="if(this.open)paintReadingOriginal()" hidden><summary>Leer el OCR de esta ficha</summary><div id="readingOriginalText" class="reading-preview"></div></details>
     <details class="study-disclosure" id="readingSavedAudio" hidden><summary>Grabaciones de referencia</summary><div id="readingSaved"></div></details>
    </div>
@@ -1186,11 +1228,11 @@ function practiceView(){
     <p class="study-helper" id="voicePrivacy">El audio se guarda en tu dispositivo. El dictado puede procesar tu voz en línea; «Solo audio» no usa ese servicio.</p>
     <p id="voiceSupport" class="study-helper" hidden>Si aquí no hay dictado automático, toca el micrófono del teclado en «Tu transcripción».</p>
     <p id="voiceStatus" class="study-helper" role="status"></p><p id="voiceInterim" class="study-helper" aria-hidden="true"></p>
+   <label class="study-field study-transcript"><span id="transcriptCaption">Tu transcripción (opcional)</span><textarea id="transcript" placeholder="Pega aquí la transcripción del cante" oninput="keepPracticeDraft(this.value)"></textarea></label>
     <div id="voicePlayback" hidden><strong>Toma actual</strong><audio id="voicePlayer" controls preload="metadata"></audio><div class="voice-take-actions"><button type="button" id="voiceAnother" onclick="prepareVoiceRetake()" hidden>Preparar otra toma</button><a id="voiceDownload" download>Descargar</a><button type="button" class="voice-secondary" onclick="removeVoiceDraft()">Borrar audio</button></div></div>
     <details id="voiceTakes" class="study-disclosure voice-takes" hidden><summary id="voiceTakesTitle">Otras tomas</summary><div id="voiceTakesList"></div></details>
     <details id="voicePast" class="study-disclosure" hidden><summary>Grabaciones de esta ficha</summary><div id="voicePastList"></div></details>
    </div>
-   <label class="study-field study-transcript"><span id="transcriptCaption">Tu transcripción (opcional)</span><textarea id="transcript" placeholder="Pega aquí la transcripción del cante" oninput="keepPracticeDraft(this.value)"></textarea></label>
    <div class="practice-fields" id="practiceFields"><label class="study-field">Minutos <input id="minutes" type="number" inputmode="decimal" min="0.1" max="1440" step="0.1" placeholder="Ej. 12"></label>
     <label class="study-field">Cómo me lo sé <select id="mastery">${masteryNames.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></label></div>
    <div class="study-actions cante-save" id="practiceSave"><button class="primary" onclick="recordPractice(false)">Guardar cante</button></div>
@@ -1213,6 +1255,16 @@ function practiceView(){
    <details class="study-disclosure"><summary>Historial de cantes</summary><div id="practiceHistory"></div></details>
    </details>
   </section>
+  <dialog id="canteEdit" class="cante-edit" aria-labelledby="canteEditTitle">
+   <form onsubmit="commitOutlineEdit(event)">
+    <h2 id="canteEditTitle"></h2><p id="canteEditAt"></p>
+    <label>Título<input id="canteEditLabel" type="text" maxlength="160" required></label>
+    <label id="canteEditPosition">Colocar <select id="canteEditBefore"></select></label>
+    <label>Texto de los apuntes (opcional)<textarea id="canteEditNotes" placeholder="Pega aquí el texto de este apartado"></textarea></label>
+    <p id="canteEditStatus" role="status"></p>
+    <div class="row"><button class="primary" type="submit">Guardar</button><button type="button" onclick="$('canteEdit').close()">Cancelar</button><button id="canteEditChild" type="button" onclick="openOutlineEdit('child',this.dataset.node)">＋ Subepígrafe</button></div>
+   </form>
+  </dialog>
  </div>`;
 }
 /* Private recordings use browser storage. Speech recognition is optional. */
@@ -1463,7 +1515,7 @@ function selectVoiceTake(ref){
 function nextCantePart(){
  const current=currentSection();if(!current)return null;
  const all=sectionList($('ct')?.value);
- const group=all.filter(x=>current.parent?x.parent===current.parent:!x.parent);
+ const group=orderOutlineSiblings(all.filter(x=>current.parent?x.parent===current.parent:!x.parent));
  const i=group.findIndex(x=>x.id===current.id);
  if(group[i+1])return group[i+1];
  if(!current.parent)return null;
@@ -1700,7 +1752,7 @@ function readingCommit(){
  if(nextButton){nextButton.hidden=!next;if(next)nextButton.textContent=next.parent?'Siguiente subepígrafe':'Siguiente epígrafe'}
 }
 function readingDescription(model){
- if(!model.used.length)return 'OCR o versión editada, sin lecturas propias aplicables';
+ if(!model.used.length)return 'Apuntes OCR o editados, sin lecturas propias aplicables';
  if(model.used.includes(readingWhole))return 'Tu lectura del tema completo';
  return model.used.length+' '+(model.used.length===1?'lectura propia':'lecturas propias')+(model.fallback?' + texto de base donde falta lectura':'');
 }
@@ -1724,7 +1776,9 @@ function assembleReading(topic,scope,rawBase,scopeBase,item,labels={},manual=[])
   parts.push(part);fn();part[3]=text.length;
   if(part[3]<=part[2])parts.splice(index,1);
  };
- const applicable=outline.some(p=>use(p[0]))||manual.some(p=>use(p.id));
+ const manualText=m=>use(m.id)||String(m.text||'').trim();
+ const eligibleManual=manual.filter(x=>x.parent&&byId.has(x.parent)&&manualText(x));
+ const applicable=outline.some(p=>use(p[0]))||eligibleManual.length||manual.some(p=>use(p.id));
  const partText=p=>raw.slice(p[2],p[3]);
  if(scope&&!byId.has(scope.id)){
   if(use(scope.id))useReading(scope.id);else append(scoped,true);
@@ -1738,14 +1792,25 @@ function assembleReading(topic,scope,rawBase,scopeBase,item,labels={},manual=[])
  const fromBase=scope?scoped:base;
  function segmentRaw(p,parent=null){
   pushNode(p[0],p[1],parent,()=>{
-   if(use(p[0])){useReading(p[0]);return}
+   const added=eligibleManual.filter(m=>m.parent===p[0]);
+   const insert=m=>{
+    const t=manualText(m), normalized=words(t).join(' ');
+    const existing=use(p[0])||partText(p), scan=words(existing).join(' ');
+    if(normalized&&(' '+scan+' ').includes(' '+normalized+' '))return;
+    pushNode(m.id,m.label,p[0],()=>use(m.id)?useReading(m.id):append(t,true));
+   };
+   if(use(p[0])){useReading(p[0]);added.forEach(insert);return}
    sourceByPart[p[0]]='base';
    let at=p[2];
-   for(const child of kids(p)){
+   const rawChildren=kids(p);
+   for(const child of rawChildren){
     if(child[2]<at)continue;
-    append(raw.slice(at,child[2]),true);segmentRaw(child,p[0]);at=child[3];
+    append(raw.slice(at,child[2]),true);
+    added.filter(m=>m.before===child[0]).forEach(insert);
+    segmentRaw(child,p[0]);at=child[3];
    }
    append(raw.slice(at,p[3]),true);
+   added.filter(m=>!rawChildren.some(k=>k[0]===m.before)).forEach(insert);
   });
  }
  if(rawMatch){
@@ -1804,7 +1869,7 @@ function assembleReading(topic,scope,rawBase,scopeBase,item,labels={},manual=[])
  }
  if(!scope){
   if(!base){for(const p of manual)if(use(p.id))pushNode(p.id,p.label,null,()=>useReading(p.id))}
-  else if(manual.some(x=>use(x.id)))notes.push('Las fichas manuales no se mezclan automáticamente con el OCR del tema, para no duplicar contenido.');
+  else if(manual.some(x=>manualText(x)&&(!rawMatch||!x.parent||!byId.has(x.parent))))notes.push('Los apartados manuales sin un lugar verificable en el OCR se evalúan desde su propia ficha.');
   if(!text&&use(readingWhole))useReading(readingWhole);
   if(use(readingWhole)&&used.length&&!used.includes(readingWhole))notes.push('Se han priorizado las lecturas por partes sobre la lectura corrida.');
  }
@@ -1833,8 +1898,9 @@ function paintReadingUI(){
  $('readingMemory').hidden=!readingMode;
  $('voicePast').hidden=readingMode||!$('voicePastList').innerHTML;
  $('readingOriginal').hidden=!readingMode;
- $('voiceStart').textContent=readingMode?'Grabar lectura':'Grabar y transcribir';
- $('transcriptCaption').textContent=readingMode?'Texto de tu lectura (editable)':'Tu transcripción (opcional)';
+ $('canteInlineMode').textContent=readingMode?'Preparar referencia':'Cantar de memoria';
+ $('voiceStart').textContent='Grabar y transcribir';
+ $('transcriptCaption').textContent=readingMode?'Texto de tu lectura (editable)':'Transcripción del cante (editable)';
  $('transcript').placeholder=readingMode?'Dicta, pega o corrige aquí lo que quieres usar como referencia.':'Pega aquí la transcripción del cante';
  $('readingSavedAudio').hidden=!readingMode||!row?.audioId;
  if(!readingMode||!row?.audioId){saved.innerHTML='';saved.dataset.audio=''}
@@ -1883,49 +1949,128 @@ function keepPracticeDraft(value){
  save();paintCanteEvalButton();
 }
 function paintCanteStep(){
- $('cantePicker').hidden=practiceOpen;$('practiceCard').hidden=!practiceOpen;
+ $('practiceCard').hidden=!practiceOpen;
  $('canteBrowse').hidden=practiceOpen;
 }
 function showCantePicker(){
- if(voiceSession&&!voiceSession.stopping)stopVoice();
- practiceOpen=false;paintCanteStep();
- $('cwActiveHeading')?.scrollIntoView?.({block:'start'});
- $('cwActiveHeading')?.focus?.({preventScroll:true});
+ const row=outlineRow(practiceSection);
+ if(voiceSession){voiceMessage('Detén la grabación antes de cerrar la ficha.');return}
+ practiceOpen=false;paintOutline();paintCanteStep();
+ const trigger=outlineRow(practiceSection)?.querySelector(readingMode?'.cante-ref':'.cante-title');
+ if(row&&trigger){trigger.scrollIntoView({block:'nearest'});trigger.focus({preventScroll:true});}
+}
+function selectCanteInline(id,read){
+ if(voiceSession){voiceMessage('Detén la grabación antes de cambiar de apartado o de modo.');return}
+ if(practiceOpen&&id===practiceSection&&readingMode===read){showCantePicker();return}
+ readingMode=read;chooseOutline(id);
 }
 function chooseOutline(id){
+ if(voiceSession){voiceMessage('Detén la grabación antes de cambiar de apartado.');return}
  practiceSection=id;practiceOpen=true;syncPractice();moveToPractice();
 }
 function moveToPractice(){
  if(!$('practiceHeading')?.textContent)return;
- $('practiceHeading')?.scrollIntoView?.({behavior:(document.documentElement?.dataset?.theme==='eink'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)?'auto':'smooth',block:'start'});
- $('practiceHeading')?.focus?.({preventScroll:true});
+ const trigger=outlineRow(practiceSection)?.querySelector(readingMode?'.cante-ref':'.cante-title');
+ trigger?.scrollIntoView?.({behavior:'auto',block:'start'});trigger?.focus?.({preventScroll:true});
 }
-let lastOutlineTopic;
+function outlineIcon(name){
+ const path=name==='mic'?'<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0014 0v-1m-7 8v3m-4 0h8"/>':'<path d="M13.5 5.5l5 5M4 20l5-.9L20 8l-5-5L4 14z"/>';
+ return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+path+'</svg>';
+}
+function outlineRow(id){
+ return [...($('outlineTree')?.querySelectorAll('[data-cante-row]')||[])].find(el=>el.dataset.canteRow===id);
+}
 function paintOutline(){
- const el=$('outlineTree'),select=$('ct');if(!el||!select)return;
- const topic=select.value, same=topic===lastOutlineTopic;
- const openSet=new Set(same&&el.querySelectorAll?[...el.querySelectorAll('[data-branch]:not([hidden])')].map(e=>e.dataset.branch):[]);
- lastOutlineTopic=topic;
- const all=sectionList(topic), main=all.filter(x=>x.auto&&!x.parent), manual=all.filter(x=>!x.auto);
- const button=(s,label,style='')=>`<button class="study-node ${style}" data-node="${esc(s?.id||'')}" type="button" aria-pressed="${practiceSection===(s?.id||'')}" onclick="chooseOutline(this.dataset.node)">${esc(label)}${savedReading(topic,s?.id||readingWhole)?'<small class="reading-badge">Lectura guardada</small>':''}</button>`;
- let html=button(null,'Tema completo','whole-node');
- if(main.length){html+='<ol class="outline-list">'+main.map((s,i)=>{
-  const children=all.filter(x=>x.auto&&x.parent===s.id);
-  if(!children.length)return `<li><span class="outline-number">${i+1}</span>${button(s,s.label)}</li>`;
-  const expanded=children.some(x=>x.id===practiceSection)||openSet.has(s.id);
-  return `<li><span class="outline-number">${i+1}</span><div><div class="cante-part-row">
-   ${button(s,s.label)}<button type="button" class="cante-more" aria-label="Subepígrafes de ${esc(s.label)}" aria-expanded="${expanded}" aria-controls="cante-sub-${i}" onclick="toggleCanteChildren(this)">${expanded?'▾':'▸'} Subep.</button>
-   </div><div class="outline-children" id="cante-sub-${i}" data-branch="${esc(s.id)}" ${expanded?'':'hidden'}>${children.map(k=>button(k,k.label,'child-node')).join('')}</div>
-  </div></li>`;
- }).join('')+'</ol>'}
- if(manual.length)html+=`<div class="outline-my"><p class="study-kicker">MIS FICHAS</p>${manual.map(s=>button(s,s.label)).join('')}</div>`;
- el.innerHTML=html;
+ const el=$('outlineTree'),select=$('ct'),card=$('practiceCard');if(!el||!select||!card)return;
+ const topic=select.value, all=sectionList(topic);
+ const activeElement=document.activeElement, focusWasInCard=card.contains(activeElement);
+ const oldSlot=card.parentElement;
+ if(el.contains(card))el.parentElement.after(card);
+ const renderNode=(s,number='',child=false)=>{
+  const id=s?.id||'', label=s?.label||'Tema completo';
+  const open=practiceOpen&&practiceSection===id;
+  const hasRef=!!savedReading(topic,id||readingWhole);
+  const title=esc(label), key=esc(id);
+  return `<li data-cante-row="${key}">
+   <div class="cante-line">
+    <button class="cante-title" type="button" data-node="${key}" aria-label="Cantar de memoria: ${title}" aria-expanded="${open&&!readingMode}" onclick="selectCanteInline(this.dataset.node,false)">${number?`<span class="cante-indent">${esc(number)} </span>`:''}${title}${hasRef?'<small>Referencia guardada</small>':''}</button>
+    <button class="cante-ref cante-icon" type="button" data-node="${key}" aria-label="Preparar referencia: ${title}" aria-expanded="${open&&readingMode}" title="Preparar referencia" onclick="selectCanteInline(this.dataset.node,true)">${outlineIcon('mic')}</button>
+    ${s?`<button class="cante-icon cante-pencil" type="button" data-node="${key}" aria-label="Editar: ${title}" title="Editar apartado" onclick="openOutlineEdit('edit',this.dataset.node)">${outlineIcon('edit')}</button>`:`<button class="cante-icon cante-pencil" type="button" aria-label="Editar texto del tema completo" title="Editar texto del tema" onclick="openOutlineEdit('whole','')">${outlineIcon('edit')}</button>`}
+   </div><div class="cante-inline"></div>
+   ${!s||child?'':renderChildren(s.id,number)}
+  </li>`;
+ };
+ function renderChildren(id,n){
+  const children=orderOutlineSiblings(all.filter(x=>x.parent===id));
+  return children.length?`<ul aria-label="Subepígrafes">${children.map((x,i)=>renderNode(x,n+'.'+(i+1),true)).join('')}</ul>`:'';
+ }
+ const roots=all.filter(x=>!x.parent||!all.some(p=>p.id===x.parent&&!p.parent));
+ el.innerHTML='<ul class="cante-tree">'+renderNode(null)+roots.map((x,i)=>renderNode(x,String(i+1))).join('')+'</ul>';
+ const slot=practiceOpen?outlineRow(practiceSection)?.querySelector('.cante-inline'):null;
+ if(slot)slot.append(card);
+ if(focusWasInCard&&oldSlot!==card.parentElement&&slot)activeElement.focus({preventScroll:true});
 }
-function toggleCanteChildren(button){
- const panel=$(button.getAttribute('aria-controls'));if(!panel)return;
- panel.hidden=!panel.hidden;
- button.setAttribute('aria-expanded',String(!panel.hidden));
- button.textContent=(panel.hidden?'▸ ':'▾ ')+'Subep.';
+let outlineEditState;
+function openOutlineEdit(kind,id){
+ if(voiceSession){voiceMessage('Detén la grabación antes de editar el esquema.');return}
+ const topic=$('ct').value,all=sectionList(topic), node=all.find(s=>s.id===id);
+ if((kind==='edit'||kind==='child')&&!node)return;
+ const parent=kind==='child'?(node.parent||node.id):null;
+ outlineEditState={kind,topic,id,parent};
+ const parentId=kind==='child'?parent:node?.parent;
+ const order=$('canteEditBefore');
+ $('canteEditPosition').hidden=!parentId||kind==='edit'&&!!node?.auto;
+ order.innerHTML='<option value="">Al final del apartado</option>'+orderOutlineSiblings(all.filter(s=>s.id!==id&&s.parent===parentId)).map(s=>`<option value="${esc(s.id)}">Antes de: ${esc(s.label)}</option>`).join('');
+ order.value=[...order.options].some(o=>o.value===node?.before)?node.before:'';
+ const parentLabel=all.find(s=>s.id===parent)?.label||'';
+ $('canteEditTitle').textContent=kind==='edit'?'Editar apartado':kind==='child'?'Añadir subepígrafe':kind==='whole'?'Editar apuntes del tema':'Añadir epígrafe';
+ $('canteEditAt').textContent=kind==='child'?'Debajo de: '+parentLabel:'';
+ $('canteEditStatus').textContent='';
+ const label=$('canteEditLabel'), notes=$('canteEditNotes');
+ label.parentElement.hidden=kind==='whole';label.required=kind!=='whole';
+ label.value=kind==='edit'?node.label:'';
+ notes.value=kind==='edit'?node.text:kind==='whole'?($('original').disabled?db.texts?.[topic]||'':$('original').value):'';
+ $('canteEditChild').hidden=kind!=='edit'||!!node?.parent;
+ $('canteEditChild').dataset.node=id;
+ if(!$('canteEdit').open)$('canteEdit').showModal();
+ (kind==='whole'?notes:label).focus();
+}
+function commitOutlineEdit(event){
+ event.preventDefault();
+ const st=outlineEditState;if(!st||$('ct').value!==st.topic)return;
+ const {kind,topic,id,parent}=st, label=$('canteEditLabel').value.trim().replace(/\s+/g,' ').slice(0,160);
+ const text=$('canteEditNotes').value, status=$('canteEditStatus'),all=sectionList(topic);
+ const node=all.find(s=>s.id===id);
+ if(kind!=='whole'&&!label){status.textContent='Escribe un título.';return}
+ if(kind==='whole'&&$('original').disabled){status.textContent='Espera a que terminen de cargar los apuntes.';return}
+ if((kind==='new'||kind==='child')&&all.length>=100){status.textContent='El tema ya tiene 100 apartados.';return}
+ const snapshot={};
+ for(const k of ['texts','epigrafes','autoSectionLabels','autoSectionEdits'])snapshot[k]=db[k]?.[topic];
+ let target=id;
+ const position=$('canteEditBefore').value;
+ const before=all.some(s=>s.id!==id&&s.id===position&&s.parent===(kind==='child'?parent:node?.parent))?position:'';
+ if(kind==='whole'){db.texts??={};db.texts[topic]=text}
+ else if(kind==='edit'&&node?.auto){
+  db.autoSectionLabels??={};db.autoSectionEdits??={};
+  if(label!==node.label)db.autoSectionLabels[topic]={...snapshot.autoSectionLabels,[id]:label};
+  if(text!==node.text)db.autoSectionEdits[topic]={...snapshot.autoSectionEdits,[id]:text};
+ }else if(kind==='edit'&&node){
+  db.epigrafes[topic]=manualOnly(topic).map(x=>x.id===id?{...x,label,text,before}:x);
+ }else if(kind==='new'||kind==='child'){
+  target='s'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+  db.epigrafes??={};db.epigrafes[topic]=[...manualOnly(topic),{id:target,label,text,...(parent?{parent,before}:{})}];
+ }else return;
+ if(!save()){
+  for(const [k,v] of Object.entries(snapshot)){if(v===undefined){if(db[k])delete db[k][topic]}else db[k][topic]=v}
+  status.textContent='No se pudo guardar. Tu texto sigue aquí.';return;
+ }
+ $('canteEdit').close();
+ if(kind==='whole'){loadText();return}
+ const scope=$('practiceScope');scope.innerHTML=sectionOptionGroups(topic);scope.value=practiceSection;
+ if(kind==='edit'&&practiceSection===id){$('sectionText').value=text;paintPracticeHeading();}
+ paintOutline();paintReadingUI();renderPracticeStats();
+ const trigger=outlineRow(target)?.querySelector('.cante-title');
+ trigger?.scrollIntoView?.({block:'nearest'});trigger?.focus?.({preventScroll:true});
 }
 function paintPracticeHeading(){
  const topic=topics.find(t=>t.id===$('ct').value), part=currentSection();
@@ -1962,24 +2107,11 @@ function syncPractice(){
  if($('evalAudio'))$('evalAudio').value='';
  if($('evalButton'))$('evalButton').disabled=false;
  paintPracticeHeading();paintOutline();paintCanteStep();paintVoiceDraft();paintReadingUI();
- renderPracticeStats();loadText();fetchAutomaticSections(id);
+ renderPracticeStats();loadText();if(!outlinesInMemory.has(id))fetchAutomaticSections(id);
+ else {const item=outlinesInMemory.get(id);note.textContent=item?.mismatch?'Importa los originales OCR en Ajustes para recuperar el texto.':!sections.length?'Puedes añadir un epígrafe con el botón de arriba o importar tus fichas en Ajustes.':'';note.hidden=!note.textContent;}
 }
 function changePracticeTopic(){practiceOpen=false;practiceSection='';syncPractice()}
 function pickPracticeSection(){chooseOutline($('practiceScope').value)}
-function addPracticeSection(){
- const field=$('newSection'), id=$('ct').value;
- const label=field.value.trim().replace(/\s+/g,' ').slice(0,160);
- const status=$('sectionAddStatus');
- if(!label){status.textContent='Escribe el nombre del epígrafe.';field.focus();return}
- const list=sectionList(id);
- let existing=list.find(x=>x.label.toLocaleLowerCase('es')===label.toLocaleLowerCase('es'));
- if(!existing){
-  if(list.length>=100){status.textContent='Este tema ya tiene 100 epígrafes.';return}
-  existing={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),label,text:''};
-  db.epigrafes??={};db.epigrafes[id]=[...manualOnly(id),existing];save();
- }
- field.value='';status.textContent='';chooseOutline(existing.id);
-}
 function saveSectionText(value){
  const current=currentSection();if(!current)return;
  if(current.auto){const id=$('ct').value;db.autoSectionEdits??={};db.autoSectionEdits[id]??={};db.autoSectionEdits[id][current.id]=value}
