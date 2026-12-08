@@ -852,6 +852,24 @@ html[data-theme] .cw-mode .studio-icon{width:1em;height:1em}
 .prep-record h3{margin:0 0 .45rem}
 .prep-record>p,.prep-empty,.prep-count{color:var(--studio-subtle)}
 .prep-record .prep-status:empty{margin:0}
+.pl-adjust{margin:.75rem 0;border:1px solid var(--studio-line);border-radius:.9rem;background:var(--studio-card);padding:clamp(.65rem,3vw,1.05rem);overflow-wrap:anywhere}
+.pl-adjust h3{margin:.1rem 0 .45rem}
+.pl-adjust p{margin:.5rem 0}
+.pl-adjust .study-field{width:min(100%,29rem)}
+.pl-adjust .adj-days,.pl-adjust .adj-topics{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0}
+.pl-adjust .adj-choice{display:flex;align-items:center;gap:.38rem;padding:.38rem .55rem;min-height:44px;margin:0;border:1px solid var(--studio-line);border-radius:.45rem;cursor:pointer}
+.pl-adjust .adj-choice input{width:1rem;height:1rem;margin:0;accent-color:var(--studio-accent)}
+.pl-adjust .adj-choice:has(:checked){background:var(--studio-soft)}
+.pl-adjust details{margin:.55rem 0}
+.pl-adjust #adjHours{max-width:6rem;min-height:44px}
+.pl-adjust #adjTarget{min-height:44px;max-width:100%}
+.pl-adjust button{min-height:44px}
+.pl-adjust [aria-live]:empty{display:none}
+.pl-adjust .adj-preview{border-top:1px solid var(--studio-line);margin-top:.65rem;padding-top:.45rem}
+.pl-adjust .adj-preview ul{margin:.3rem 0 .65rem;padding-left:1.35rem}
+html[data-theme=eink] .pl-adjust,html[data-theme=eink] .pl-adjust .adj-choice{border-color:#555;background:#fff;color:#111}
+html[data-theme=eink] .pl-adjust .adj-choice input{accent-color:#111}
+
 .prep-record fieldset{margin:.75rem 0;padding:.5rem .65rem .6rem;border:1px solid var(--studio-line);border-radius:.65rem;min-width:0}
 .prep-count{font-size:.84rem;margin:0 0 .28rem}
 .prep-topics,.prep-grade-options{display:flex;flex-wrap:wrap;gap:.32rem}
@@ -876,7 +894,20 @@ html[data-theme=eink] :is(.prep-record, .prep-topic, .prep-record fieldset){bord
 html[data-theme=eink] .prep-topic:has(input:checked){background:#fff;border-color:#111}
 html[data-theme=eink] .prep-topic input{accent-color:#111}
 html[data-theme=eink] .prep-grade-options button[aria-pressed=true]{border:2px solid #111;color:#111;background:#fff}
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.41</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+.plan-share-dialog{width:min(36rem,calc(100% - 1.5rem));max-height:calc(100% - 1.5rem);padding:clamp(.65rem,3vw,1.3rem);border:1px solid var(--studio-line);border-radius:.9rem;box-sizing:border-box;background:var(--studio-card);color:var(--studio-text);overflow:auto}
+.plan-share-dialog::backdrop{background:#131022bb}
+.plan-share-head{display:flex;gap:.45rem;justify-content:space-between;align-items:flex-start}
+.plan-share-head h2{margin:.25rem 0 0}
+.plan-share-actions{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.plan-share-actions a{padding:.45rem .6rem;border:1px solid var(--studio-line);border-radius:.55rem;color:inherit;text-decoration:underline;font-weight:650;min-height:44px;box-sizing:border-box;align-content:center}
+.plan-share-actions button{min-height:44px}
+.plan-share-dialog #planningSharePreview{width:100%;height:auto;border-radius:.5rem;border:1px solid var(--studio-line);margin-top:.25rem}
+.plan-share-dialog textarea{display:block;width:100%;margin-top:.55rem;box-sizing:border-box}
+.plan-share-dialog :is(a,textarea,img)[hidden]{display:none}
+.pl-agenda-head .pl-share{flex:none}
+@media(max-width:480px){.pl-agenda-head{flex-wrap:wrap}.pl-agenda-head .pl-share{margin-top:.3rem}}
+html[data-theme=eink] .plan-share-dialog{background:#fff;color:#111;border-color:#444}
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.42</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -1257,6 +1288,221 @@ function scenariosHtml(){
  <button type="submit">Guardar ritmos</button></form></details><p id="scenarioStatus" role="status"></p></section>`;
 }
 const visualDaysOpen=new Map();
+/* Guided, reversible recalculation of a single weekly planning period. */
+let adjustmentForm=null, adjustmentPreview=null;
+function adjPeriod(k){
+ const end=db.fixed?.[k]?.end;
+ return validDate(end)&&end>=k?end:offset(weeklyKey(k),6);
+}
+function adjTargetWeek(first){
+ const keys=Object.keys(db.fixed||{}).filter(k=>validDate(k)&&weeklyKey(k)===first&&validDate(db.fixed[k]?.end));
+ // Prefer the existing ordinary week; otherwise use a fixed period that covers its cante.
+ if(db.plans[first]?.length||!keys.length)return first;
+ return keys.find(k=>db.fixed[k].end===offset(first,6))||first;
+}
+function adjOptions(anchor){
+ const current=week(), thisWeek=weeklyKey(anchor), first=adjTargetWeek(thisWeek), next=adjTargetWeek(offset(thisWeek,7));
+ return [...new Set([current,first,next])].filter(validDate);
+}
+function adjCutoff(){
+ // A date announced as provisional is never stored automatically as the exam.
+ return deadlines(savedGoals());
+}
+function adjLegalDays(k,now=new Date()){
+ const anchor=iso(now), cutoff=adjCutoff(), end=adjPeriod(k);
+ return Array.from({length:Math.max(0,Math.min(7,wholeDays(k,end)+1))},(_,day)=>({day,date:offset(k,day)}))
+   .filter(d=>d.date>=anchor&&(!cutoff||d.date<=cutoff)&&actualWeekKey(d.date)===k);
+}
+function adjDefaultDays(k){
+ const limit=Math.max(1,Math.min(7,Number(db.settings.days)||6)), first=weeklyKey(k);
+ return new Set(adjLegalDays(k).filter(d=>db.fixed[k]||wholeDays(first,d.date)<limit).map(d=>d.date));
+}
+function adjHoursMax(){
+ return Math.min(16,Math.max(.5,Number(db.settings.hours)||8));
+}
+function adjPrior(k,plan){
+ const prev=offset(weeklyKey(k),-1), prevStart=weeklyKey(prev);
+ const prevPlans=Object.keys(db.plans).filter(x=>validDate(x)&&weeklyKey(x)===prevStart).flatMap(x=>db.plans[x]||[]);
+ const hasRecord=Object.hasOwn(preparadorRead(),prev), snapshot=hasRecord?preparadorState(prev):null;
+ const taken=new Set(snapshot?.taken||[]), existing=new Set(plan.map(r=>r.id));
+ const completed=new Set(prevPlans.filter(r=>r.done).map(r=>r.id));
+ const source=new Map();
+ for(const id of [...(snapshot?.planned||[]),...prevPlans.filter(r=>!r.done).map(r=>r.id)]){
+  if(!existing.has(id)&&!taken.has(id)&&!completed.has(id)&&topics.some(t=>t.id===id))source.set(id,'Pendiente de la tanda anterior');
+ }
+ for(const q of snapshot?.asked||[]){
+  if(!existing.has(q.id)&&['Mal','Muy mal'].includes(q.grade))source.set(q.id,'Preguntado · '+q.grade);
+ }
+ return [...source].map(([id,why])=>({id,why})).sort(adjRank);
+}
+function adjRank(a,b){
+ const w=x=>{
+  const r=rec(x.id), topic=topics.find(t=>t.id===x.id);
+  const known=+r.seen>=2 || /Preguntado/.test(x.why||'');
+  return (known?100:+r.seen===1?0:50)+(+r.diff||0)*5+(x.why?.includes('Muy mal')?4:x.why?.includes('· Mal')?3:0)+Math.max(0,Math.min(2,priority(topic)/10));
+ };
+ return w(b)-w(a)||a.id.localeCompare(b.id,'es',{numeric:true});
+}
+function adjSnapshot(k){
+ const prev=offset(weeklyKey(k),-1);
+ return JSON.stringify([db.plans[k]??null,db.fixed[k]??null,savedGoals(),activeScenario(),db.settings,db.pace,db.r,adjPrior(k,db.plans[k]||[]),prev]);
+}
+function adjNowMinutes(date){return date.getHours()*60+date.getMinutes();}
+function adjRemainingMinutes(date,hours,now){
+ const p=readPace(), anchor=iso(now);
+ const a=p.enabled?clockMins(p.start):0,b=p.enabled?clockMins(p.end):24*60;
+ const first=Math.max(a,date===anchor?adjNowMinutes(now):0);
+ const pauseA=p.enabled&&p.pause?clockMins(p.breakStart):0,pauseB=p.enabled&&p.pause?clockMins(p.breakEnd):0;
+ const rest=Math.max(0,Math.min(b,pauseB)-Math.max(first,pauseA));
+ return Math.max(0,Math.min(Math.round(hours*60),b-first-rest));
+}
+function adjEffort(id){return Math.round(60*(cost(topics.find(t=>t.id===id))||1))}
+function adjCompute(form,now=new Date()){
+ const k=form.target, anchor=iso(now), minute=adjNowMinutes(now), plan=db.plans[k]||[];
+ const days=adjLegalDays(k,now).filter(d=>form.days.has(d.date)).map(d=>({...d,limit:adjRemainingMinutes(d.date,form.hours,now),used:0,slots:[]}));
+ const byDay=new Map(days.map(d=>[d.day,d]));
+ const notes=db.fixed[k]?.notes||[];
+ const candidates=adjPrior(k,plan).filter(x=>form.prior.has(x.id));
+ const rows=plan.map(r=>({...r}));
+ const movable=[], changed=[], stayed=[], skipped=[];
+ for(const n of notes){const d=byDay.get(wholeDays(k,n.date));if(d&&slotFor(n))d.slots.push(slotFor(n));}
+ rows.forEach((r,index)=>{
+  if(!topics.some(t=>t.id===r.id))return;
+  const d=byDay.get(r.day), slot=slotFor(r), date=offset(k,r.day);
+  const timed=slot&&(!r.done&&(date>anchor||date===anchor&&slot[1]>minute));
+  if(d){if(slot)d.slots.push(slot);else d.used+=adjEffort(r.id)}
+  if(!r.done&&!timed)movable.push({id:r.id,index,day:r.day,slot});
+ });
+ // Shared timed rows use a single block; time already spent today is not charged twice.
+ for(const d of days){
+  let end=-1;
+  for(const [a,b] of d.slots.sort((x,y)=>x[0]-y[0])){
+   const begin=Math.max(a,end,d.date===anchor?minute:0);
+   d.used+=Math.max(0,b-begin);end=Math.max(end,b);
+  }
+ }
+ const ordered=[...movable,...candidates].sort(adjRank);
+ const currentCount=new Set(rows.map(r=>r.id)).size, cap=activeScenario().count;
+ let added=0;
+ for(const x of ordered){
+  const effort=adjEffort(x.id), isNew=x.index===undefined, from=byDay.get(x.day);
+  if(isNew&&currentCount+added>=cap){skipped.push(x);continue;}
+  // Give an already-scheduled, untimed topic back its reservation while trying to re-slot it.
+  if(from&&!x.slot)from.used-=effort;
+  const d=days.find(u=>u.used+effort<=u.limit);
+  if(!d){
+   if(from&&!x.slot)from.used+=effort;
+   (isNew?skipped:stayed).push(x);continue;
+  }
+  d.used+=effort;
+  if(isNew){rows.push({id:x.id,day:d.day,done:false});added++}
+  else{
+   if(x.day===d.day&&!x.slot)continue;
+   rows[x.index].day=d.day;
+   if(x.slot)delete rows[x.index].slot;
+  }
+  changed.push({id:x.id,date:d.date,added:isNew,lostSlot:!!x.slot});
+ }
+ return {rows,changed,stayed,skipped,days,snapshot:adjSnapshot(k),target:k};
+}
+function adjButtonMarkup(k,primary=false){
+ const undo=adjCanUndo(k)?'<button type="button" onclick="undoPlanningAdjustment()">Deshacer reajuste</button>':'';
+ return `<button id="adjOpen" type="button" ${primary?'class="primary" ':''}onclick="openPlanningAdjustment()">Reajustar</button>${undo}`;
+}
+function adjCanUndo(k){
+ const last=db.adjustmentUndo;
+ return !!last&&last.key===k&&JSON.stringify(db.plans[k]??null)===last.after&&(last.before===null||Array.isArray(last.before));
+}
+function openPlanningAdjustment(){
+ const anchor=today(), choices=adjOptions(anchor), k=choices.find(x=>x===week()&&adjLegalDays(x).length)||choices.find(x=>adjLegalDays(x).length)||week();
+ adjustmentForm={target:k,days:adjDefaultDays(k),hours:adjHoursMax(),prior:new Set(),carryOpen:false};
+ adjustmentPreview=null;
+ paintPlanningAdjustment();$('adjHeading')?.focus();$('adjPanel')?.scrollIntoView?.({block:'start'});
+}
+function closePlanningAdjustment(){
+ adjustmentForm=null;adjustmentPreview=null;paintPlanningAdjustment();$('adjOpen')?.focus();
+}
+function adjMarkup(){
+ const f=adjustmentForm;if(!f)return '';
+ const k=f.target, all=adjLegalDays(k), cutoff=adjCutoff(), prior=adjPrior(k,db.plans[k]||[]);
+ const period=x=>nice(x)+' – '+nice(adjPeriod(x));
+ const labels=adjOptions(today()).map(x=>`<option value="${x}" ${x===k?'selected':''}>${esc(period(x))}${!adjLegalDays(x).length?' · sin días disponibles':''}</option>`).join('');
+ const prev=offset(weeklyKey(k),-1);
+ return `<div class="pl-adjust" aria-labelledby="adjHeading">
+  <h3 id="adjHeading" tabindex="-1">Reajustar el planning</h3>
+  <p>Conserva lo hecho y los bloques con hora que aún quedan. Da prioridad a los temas difíciles que ya has visto.</p>
+  <label class="study-field">Tanda <select id="adjTarget" onchange="changeAdjTarget(this.value)">${labels}</select></label>
+  ${all.length?`<fieldset><legend>Días que tienes disponibles</legend><div class="adj-days">${all.map(d=>`<label class="adj-choice"><input type="checkbox" data-adj-day="${d.date}" ${f.days.has(d.date)?'checked':''} onchange="changeAdjDay(this)"><span>${new Date(d.date+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})}</span></label>`).join('')}</div></fieldset>
+  <label class="study-field">Horas máximas al día <input id="adjHours" type="number" inputmode="decimal" min="0.5" max="16" step="0.5" value="${f.hours}" oninput="invalidatePlanningAdjustment()"></label><p><small>La propuesta solo mueve lo que cabe. Hoy cuenta el tiempo que aún queda${readPace().enabled?' en tu horario':''}.</small></p>`: `<p>No hay días disponibles${cutoff?' dentro del plazo ('+labelDate(cutoff)+')':''}. Puedes elegir otra tanda o revisar tus fechas en Objetivos.</p>`}
+  ${all.length&&prior.length?`<details ${f.carryOpen?'open':''} ontoggle="rememberAdjCarry(this)"><summary>Traer temas del cante anterior (${prior.length})</summary><p><small>Selecciona solo los que quieras retomar del ${labelDate(prev)}. No se modificará aquella tanda.</small></p><div class="adj-topics">${prior.map(p=>{
+   const t=topics.find(t=>t.id===p.id);return `<label class="adj-choice"><input type="checkbox" data-adj-prior="${p.id}" ${f.prior.has(p.id)?'checked':''} onchange="changeAdjPrior(this)"><span>${esc(t.m)} ${t.n}<br><small>${esc(p.why)}${+rec(p.id).seen===1?' · Nunca visto':''}</small></span></label>`;
+  }).join('')}</div></details>`:''}
+  <div class="row"><button id="adjPreviewAction" type="button" class="primary" onclick="previewPlanningAdjustment()" ${all.length?'':'disabled'}>Ver propuesta</button><button type="button" onclick="closePlanningAdjustment()">Cerrar</button></div>
+  <p id="adjStatus" role="status" aria-live="polite"></p><div id="adjPreview" aria-live="polite"></div></div>`;
+}
+function paintPlanningAdjustment(){if($('adjPanel'))$('adjPanel').innerHTML=adjMarkup();}
+function rememberAdjCarry(el){if(el.isConnected&&adjustmentForm)adjustmentForm.carryOpen=el.open;}
+function changeAdjTarget(k){
+ if(!adjustmentForm||!adjOptions(today()).includes(k))return;
+ adjustmentForm={target:k,days:adjDefaultDays(k),hours:adjHoursMax(),prior:new Set(),carryOpen:false};
+ adjustmentPreview=null;paintPlanningAdjustment();$('adjTarget')?.focus();
+}
+function changeAdjDay(input){
+ const f=adjustmentForm;if(!f)return;
+ if(input.checked)f.days.add(input.dataset.adjDay);else f.days.delete(input.dataset.adjDay);
+ invalidatePlanningAdjustment();
+}
+function changeAdjPrior(input){
+ const f=adjustmentForm;if(!f)return;
+ if(input.checked)f.prior.add(input.dataset.adjPrior);else f.prior.delete(input.dataset.adjPrior);
+ invalidatePlanningAdjustment();
+}
+function invalidatePlanningAdjustment(){
+ adjustmentPreview=null;
+ if($('adjPreview'))$('adjPreview').replaceChildren();if($('adjStatus'))$('adjStatus').textContent='';
+}
+function adjTopicLabel(id){const t=topics.find(t=>t.id===id);return t?t.m+' '+t.n:'';}
+function previewPlanningAdjustment(){
+ const f=adjustmentForm, status=$('adjStatus'), out=$('adjPreview');
+ if(!f||!status||!out)return;
+ const hours=Number($('adjHours')?.value);
+ if(!Number.isFinite(hours)||hours<.5||hours>16){status.textContent='Indica entre 0,5 y 16 horas al día.';return;}
+ if(!f.days.size){status.textContent='Selecciona al menos un día disponible.';return;}
+ f.hours=hours;const p=adjCompute(f);adjustmentPreview=p;
+ const listing=list=>list.map(x=>esc(adjTopicLabel(x.id))).join(', ');
+ const changes=p.days.map(d=>{
+  const rows=p.changed.filter(x=>x.date===d.date);if(!rows.length)return '';
+  return `<li><b>${labelDate(d.date)}</b>: ${rows.map(x=>esc(adjTopicLabel(x.id))+(x.added?' (se añade)':x.lostSlot?' (sin hora fijada)':'')).join(', ')}</li>`;
+ }).join('');
+ status.textContent=p.changed.length?'Propuesta lista. Aún no se ha cambiado el planning.':'No se propone ningún cambio.';
+ out.innerHTML=`<div class="adj-preview">${changes?`<h4>Cambios propuestos</h4><ul>${changes}</ul>`:''}
+  ${p.stayed.length?`<p><b>Se quedan en su fecha original:</b> ${listing(p.stayed)}.</p>`:''}
+  ${p.skipped.length?`<p><b>No caben en esta tanda:</b> ${listing(p.skipped)}. Siguen en la tanda anterior.</p>`:''}
+  ${p.days.some(d=>d.used>d.limit)?'<p>Ya había días con más carga que las horas elegidas; no les he añadido temas.</p>':''}
+  ${p.changed.length?'<button id="adjApply" type="button" class="primary" onclick="applyPlanningAdjustment()">Aplicar reajuste</button>':''}</div>`;
+ if(p.changed.length)$('adjApply')?.scrollIntoView?.({block:'nearest'});
+}
+function applyPlanningAdjustment(){
+ const p=adjustmentPreview,f=adjustmentForm;if(!p?.changed.length||!f||f.target!==p.target)return;
+ const k=p.target, fresh=adjCompute(f);
+ if(p.snapshot!==fresh.snapshot||JSON.stringify(p.changed)!==JSON.stringify(fresh.changed)){
+  invalidatePlanningAdjustment();$('adjStatus').textContent='El planning o la disponibilidad han cambiado. Vuelve a ver la propuesta.';return;
+ }
+ const old=db.plans[k],last=db.adjustmentUndo;
+ db.plans[k]=fresh.rows;
+ db.adjustmentUndo={key:k,before:old??null,after:JSON.stringify(fresh.rows)};
+ if(!save()){if(old===undefined)delete db.plans[k];else db.plans[k]=old;if(last)db.adjustmentUndo=last;else delete db.adjustmentUndo;return;}
+ adjustmentForm=null;adjustmentPreview=null;selection=k;page='Planning';render();$('adjNotice').textContent='Reajuste guardado.';$('adjOpen')?.focus({preventScroll:true});
+}
+function undoPlanningAdjustment(){
+ const k=week();if(!adjCanUndo(k))return;
+ const last=db.adjustmentUndo, old=db.plans[k];
+ if(last.before===null)delete db.plans[k];else db.plans[k]=last.before;
+ delete db.adjustmentUndo;
+ if(!save()){db.plans[k]=old;db.adjustmentUndo=last;return;}
+ adjustmentForm=null;adjustmentPreview=null;render();$('adjNotice').textContent='Reparto anterior recuperado.';$('adjOpen')?.focus({preventScroll:true});
+}
+
 function visualPlanning(plan){
  const current=today(), key=week(), length=db.fixed[week()]?daysCount():7;
  const days=Array.from({length},(_,i)=>({date:dayDate(i),label:dateLabel(i),items:plan.filter(x=>x.day===i&&topics.some(t=>t.id===x.id))}));
@@ -1270,20 +1516,154 @@ function visualPlanning(plan){
   </section>
   <section class="pl-actions" aria-label="Acciones de la tanda">
    ${picker()}
-   <div class="pl-buttons"><button class="primary" onclick="generate()">${plan.length?'Reorganizar pendientes':'Generar planning'}</button>
+   <div class="pl-buttons">${plan.length?'':'<button class="primary" onclick="generate()">Generar planning</button>'}
+   ${adjButtonMarkup(key,!!plan.length)}
+   <button id="planningShareOpen" class="pl-share" type="button" onclick="openPlanningShare()" ${all.length?'':'disabled'}>${studioIcon('schema')} Compartir planning</button>
    <button class="pl-cantes" onclick="openCantesWeek(week())" ${all.length?'':'disabled'}>${studioIcon('cante')} Cantar esta tanda</button>
    ${db.scenarioUndo?.[key]?'<button onclick="undoScenario()">Recuperar reparto anterior</button>':''}</div>
    <p><small>${db.fixed[key]?'Tu planning importado. Se conservan sus temas y los que ya completaste.':'Reparte por materia, dificultad y tiempo desde el último repaso. Conserva los temas hechos.'}</small></p>
+   <p id="adjNotice" role="status"></p><div id="adjPanel"></div>
   </section>
   ${actualToday?`<div class="pl-today-brief"><div><strong>Hoy</strong><span>${actualToday.items.length?actualToday.items.filter(x=>!x.done).length+' pendientes de '+actualToday.items.length:'Sin temas asignados'}</span></div><button onclick="jumpVisualToday()">Ver hoy ↓</button></div>`:pickedCurrent?'':`<div class="pl-today-brief"><div><strong>Otra tanda</strong><span>El ritmo de estudio sigue mostrando el día real de hoy.</span></div><button onclick="selection=null;render()">Tanda actual</button></div>`}
   <div class="pl-scenario">${scenarioBanner()}</div>
   <div class="pl-pace">${pacePanel()}</div>
   <section class="pl-agenda" aria-label="Temas por día"><div class="pl-agenda-head"><div><p class="pl-overline">DE JUEVES A MIÉRCOLES</p><h2>Temas por día</h2></div><small>${all.length} en la tanda</small></div>
+    ${planningShareMarkup()}
     ${!all.length?'<p class="pl-empty">Todavía no hay temas en esta tanda. Genera el planning o elige un ritmo para empezar.</p>':''}
     <div class="pl-days">${days.map(d=>visualPlanningDay(d,current,activeDay)).join('')}</div>
   </section>
  </div>`;
 }
+/* Private data stays on this device. The exports contain only the selected plan's dates, topics and slots. */
+let planningShareDialogActive=null;
+function planningShareData(start=week()){
+ if(!validDate(start))return null;
+ const fixed=db.fixed?.[start]?.end, end=validDate(fixed)&&fixed>=start&&fixed<=offset(start,6)?fixed:offset(start,6);
+ const plan=Array.isArray(db.plans[start])?db.plans[start]:[];
+ const days=Array.from({length:wholeDays(start,end)+1},(_,day)=>{
+  const date=offset(start,day);
+  const items=plan.filter(r=>r?.day===day).map(r=>({t:topics.find(t=>t.id===r.id),slot:slotFor(r)})).filter(r=>r.t);
+  const groups=subjects.flatMap((label,i)=>{
+   const subjectItems=items.filter(r=>r.t.i===i);
+   if(!subjectItems.length)return [];
+   const blocks=new Map();
+   for(const {t,slot} of subjectItems){
+    const time=slot?clockLabel(slot[0])+'–'+clockLabel(slot[1]):'';
+    if(!blocks.has(time))blocks.set(time,{time,numbers:[],at:slot?.[0]??1440});
+    const numbers=blocks.get(time).numbers;
+    if(!numbers.includes(t.n))numbers.push(t.n);
+   }
+   return [{i,label,blocks:[...blocks.values()].sort((a,b)=>a.at-b.at)}];
+  });
+  const count=groups.reduce((n,g)=>n+g.blocks.reduce((k,b)=>k+b.numbers.length,0),0);
+  const mark=new Date(date+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'short'});
+  return {date,label:mark[0].toLocaleUpperCase('es-ES')+mark.slice(1),groups,count};
+ }).filter(d=>d.count);
+ const full=d=>new Date(d+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});
+ return {start,end,range:'Del '+(start.slice(0,4)===end.slice(0,4)?nice(start):full(start))+' al '+full(end),days,total:days.reduce((a,d)=>a+d.count,0)};
+}
+function planningShareText(p){
+ const topicsText=b=>(b.numbers.length===1?'Tema ':'Temas ')+b.numbers.join(', ');
+ return ['Planning semanal · '+p.range,...p.days.map(d=>[d.label,...d.groups.flatMap(g=>g.blocks.map(b=>g.label+': '+topicsText(b)+(b.time?' ('+b.time+')':'')))].join('\n'))].join('\n\n');
+}
+function planningShareMarkup(){
+ return `<dialog class="plan-share-dialog" id="planningShareDialog" aria-labelledby="planShareTitle" onclose="closePlanningShare(this)">
+  <div class="plan-share-head"><h2 id="planShareTitle">Compartir planning</h2><button type="button" aria-label="Cerrar Compartir planning" onclick="this.closest('dialog').close()">Cerrar</button></div>
+  <p>Solo incluye fechas, temas y horarios. Tú eliges dónde enviarlo.</p>
+  <div class="plan-share-actions"><button type="button" id="planningShareCopy" class="primary" onclick="copyPlanningShareText()">Copiar mensaje</button><button type="button" id="planningShareNative" onclick="sharePlanningPhoto()" hidden>Compartir foto</button><a id="planningShareDownload" download hidden>Descargar foto PNG</a></div>
+  <p id="planningShareStatus" role="status"></p>
+  <textarea id="planningShareTextArea" aria-label="Mensaje del planning semanal" rows="8" readonly hidden></textarea>
+  <img id="planningSharePreview" alt="Vista previa del planning semanal por días y materias" hidden>
+ </dialog>`;
+}
+function planningShareCanvas(p){
+ const w=1000, pad=58, colors=['#14604a','#994317','#2456a0'];
+ const c=document.createElement('canvas'), a=c.getContext('2d');if(!a)return null;
+ const commands=[];
+ let y=70;
+ const line=(t,x,baseline,font,color)=>commands.push(()=>{a.font=font;a.fillStyle=color;a.fillText(t,x,baseline);});
+ const block=(x,y,w,h,fill)=>commands.push(()=>{a.fillStyle=fill;a.fillRect(x,y,w,h);});
+ const early=n=>n===1?' tema':' temas';
+ line('ORAL LAJ  /  SEMANA',pad,y,'700 21px system-ui, sans-serif','#524587');
+ y+=65;line('Planning semanal',pad,y,'700 55px system-ui, sans-serif','#19152b');
+ y+=46;line(p.range+'  ·  '+p.total+early(p.total),pad,y,'400 28px system-ui, sans-serif','#443c5b');
+ y+=36;block(pad,y,w-2*pad,3,'#57478b');y+=27;
+ for(const d of p.days){
+  block(pad,y,w-2*pad,56,'#efedf8');
+  line(d.label,pad+20,y+36,'700 28px system-ui, sans-serif','#251e3c');
+  const count=d.count+early(d.count);a.font='500 23px system-ui, sans-serif';
+  line(count,w-pad-20-a.measureText(count).width,y+35,'500 23px system-ui, sans-serif','#57476d');
+  y+=91;
+  for(const g of d.groups){
+   block(pad+4,y-20,5,21,colors[g.i]);
+   line(g.label,pad+20,y,'700 25px system-ui, sans-serif',colors[g.i]);y+=37;
+   for(const b of g.blocks){
+    const prefix=b.time?b.time+'  ·  ':'', font='400 25px system-ui, sans-serif', start=pad+20;
+    const words=(prefix+(b.numbers.length===1?'Tema ':'Temas ')+b.numbers.join(', ')).split(/\s+/);
+    const lines=[];let current='';a.font=font;
+    for(const word of words){
+     const next=current?current+' '+word:word;
+     if(current&&a.measureText(next).width>w-2*pad-40){lines.push(current);current=word;}
+     else current=next;
+    }
+    if(current)lines.push(current);
+    for(const l of lines){line(l,start,y,font,'#242032');y+=34;}
+   }
+   y+=13;
+  }
+  y+=5;
+ }
+ if(y+25>15000)return null;
+ c.width=w;c.height=y+25;a.fillStyle='#fff';a.fillRect(0,0,c.width,c.height);
+ for(const fn of commands)fn();
+ return c;
+}
+function closePlanningShare(d){
+ if(d.open)return;
+ if(d.shareUrl){URL.revokeObjectURL(d.shareUrl);d.shareUrl=null;}
+ d.shareRound=null;d.shareFile=null;
+ if(planningShareDialogActive===d)planningShareDialogActive=null;
+}
+async function openPlanningShare(){
+ const d=$('planningShareDialog'),p=planningShareData();
+ if(!d||!p?.total||d.open)return;
+ const status=$('planningShareStatus'),area=$('planningShareTextArea'),img=$('planningSharePreview'),a=$('planningShareDownload'),share=$('planningShareNative');
+ if(planningShareDialogActive&&!planningShareDialogActive.isConnected){
+  const old=planningShareDialogActive;if(old.open)old.close();closePlanningShare(old);
+ }
+ closePlanningShare(d);planningShareDialogActive=d;const round=d.shareRound={};
+ area.value=planningShareText(p);area.hidden=true;img.hidden=true;a.hidden=true;share.hidden=true;status.textContent='Preparando la foto…';
+ d.showModal();
+ try{
+  const c=planningShareCanvas(p);if(!c)throw Error('PNG');
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw Error('PNG');
+  if(!d.isConnected||!d.open||d.shareRound!==round)return;
+  const filename='Planning-'+p.start+'-'+p.end+'.png';
+  d.shareUrl=URL.createObjectURL(blob);
+  a.href=d.shareUrl;a.download=filename;a.hidden=false;
+  img.src=d.shareUrl;img.hidden=false;
+  if(typeof File==='function'&&navigator.canShare&&navigator.share){
+   const f=new File([blob],filename,{type:'image/png'});
+   try{if(navigator.canShare({files:[f]})){d.shareFile=f;share.hidden=false;}}catch{}
+  }
+  status.textContent='';
+ }catch{if(d.isConnected&&d.open&&d.shareRound===round)status.textContent='No he podido crear la foto. Puedes copiar el mensaje.';}
+}
+async function copyPlanningShareText(){
+ const status=$('planningShareStatus'),area=$('planningShareTextArea');if(!status||!area)return;
+ try{await navigator.clipboard.writeText(area.value);if(status.isConnected)status.textContent='Mensaje copiado.';}
+ catch{
+  if(!area.isConnected)return;
+  area.hidden=false;area.focus();area.select();area.setSelectionRange(0,area.value.length);
+  status.textContent='Mantén pulsado el mensaje y elige Copiar.';
+ }
+}
+async function sharePlanningPhoto(){
+ const d=$('planningShareDialog'),status=$('planningShareStatus');if(!d?.shareFile)return;
+ try{await navigator.share({files:[d.shareFile]});}
+ catch(e){if(e.name!=='AbortError'&&status.isConnected)status.textContent='No se ha podido abrir el menú de compartir. Puedes descargar la foto.';}
+}
+
 function slotFor(row){
  const a=clockMins(row?.slot?.[0]),b=clockMins(row?.slot?.[1]);return a!==null&&b!==null&&a<b?[a,b]:null;
 }
