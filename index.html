@@ -327,7 +327,7 @@ html[data-theme=eink] .oe-paragraph.oe-omitted{border-inline-start-style:double}
 html[data-theme=eink] .oe-paragraph>summary>span:first-child{background:#fff;color:#111;border:1px solid #111}
 html[data-theme=eink] .voice-live::before{background:#111}
 html[data-theme=eink] :is(.study-node,.cw-topic,.oe-paragraph>summary,.oe-group>summary){min-height:48px}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.6.1</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.6.2</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav"></nav><div id="view"></div></main><script>
 const subjects=['Civil','Procesal Civil','Procesal Penal'], limits=[57,69,35], excludes=[[37,38],[56,57,58,59,60,62,64,65,66],[]];const topics=subjects.flatMap((m,i)=>Array.from({length:limits[i]},(_,j)=>j+1).filter(n=>!excludes[i].includes(n)).map(n=>({id:i+'-'+n,m,n,i})));const key='oral-laj-v1';let db;try{db=JSON.parse(localStorage.getItem(key))||{}}catch{db={}};db.r??={};db.logs??=[];db.plans??={};db.cantes??=[];db.texts??={};db.settings??={count:30,hours:8,days:6};let page='Inicio',filter=0;const $=id=>document.getElementById(id);function save(){try{localStorage.setItem(key,JSON.stringify(db));syncSchedule();return true}catch(e){alert('No se pudo guardar. Exporta una copia de seguridad.');return false}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function today(){return iso(new Date())}
 function offset(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
@@ -2522,6 +2522,8 @@ function mergeSnapshots(base,local,remote,choices={}){
 }
 const syncCfgKey='oral-laj-sync-config-v1';
 const syncSetupKey='oral-laj-sync-setup-v1';
+const syncPendingKey='oral-laj-sync-pending-v1';
+let syncConfirming=false;
 const syncAddress='https://oral-laj-sync.leoynolocreo.workers.dev';
 const syncMapFields=['r','plans','fixed','practiceDrafts','epigrafes','autoSectionLabels'];
 const syncListFields=['logs','cantes'];
@@ -2626,6 +2628,8 @@ function syncSettings(){
  
  <label>Código privado de emparejamiento <input id="syncPair" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
  <div class="row"><button id="syncConnect" onclick="syncConnect()">Conectar</button><button onclick="syncGenerate()">Generar o ver mi código</button></div>
+ <div id="syncPairNotice" role="status">${(()=>{try{const p=JSON.parse(localStorage.getItem(syncPendingKey)||'null');return p?.code?'Solicitud de activación: '+esc(p.code)+'. Este código corto sí puedes enviarlo por el chat.':''}catch{return ''}})()}</div>
+ <div class="row"><button id="syncPairRequest" onclick="syncRequestPair()">Solicitar activación sin copiar</button><button onclick="syncFinishPair(true)">Comprobar activación</button></div>
  <div id="syncGenerated" hidden><label>Tu código privado (solo se introduce en tus dos dispositivos)<input id="syncGeneratedCode" readonly autocomplete="off"></label><button type="button" onclick="syncCopy(this,'syncGeneratedCode')">Copiar código privado</button>
  <label>Credencial del servidor (para el ajuste ACCESS_TOKEN en Cloudflare)<input id="syncGeneratedToken" readonly autocomplete="off"></label><button type="button" onclick="syncCopy(this,'syncGeneratedToken')">Copiar credencial del servidor</button></div>
  </details>`:`<div class="row"><button id="syncNow" onclick="syncRun()">Sincronizar ahora</button><button onclick="syncCopyPaired(this)">Copiar código para el otro dispositivo</button><button onclick="syncDisconnect()">Desconectar este dispositivo</button></div>`}
@@ -2644,13 +2648,13 @@ async function syncCopy(button,id){
  try{await navigator.clipboard.writeText($(id).value);button.textContent='Copiado';}
  catch{$(id)?.select?.();syncStatus('Mantén pulsado el campo para copiarlo.');}
 }
-async function syncConnect(){
+async function syncConnect(codeOverride){
  try{
   const endpoint=syncBuildEndpoint(syncAddress);
-  const code=$('syncPair').value.trim(), keys=await makeKeys(code);
+  const code=(typeof codeOverride==='string'?codeOverride:$('syncPair')?.value||'').trim(), keys=await makeKeys(code);
   const probe=await syncRequest(endpoint,keys.access);
   if(probe.v)syncValidate(await unpack(probe,keys.key));
-  localStorage.setItem(syncCfgKey,JSON.stringify({endpoint,code}));localStorage.setItem(syncSetupKey,code);
+  localStorage.setItem(syncCfgKey,JSON.stringify({endpoint,code}));localStorage.setItem(syncSetupKey,code);localStorage.removeItem(syncPendingKey);
   render();await syncRun();
  }catch(e){syncStatus(e.message||'No se pudo conectar. No se modificaron los datos de este dispositivo.')}
 }
@@ -2659,9 +2663,41 @@ async function syncCopyPaired(button){
  try{await navigator.clipboard.writeText(code);button.textContent='Copiado';}
  catch{syncStatus('Copia el código original guardado de forma privada.');}
 }
+async function syncRequestPair(){
+ const button=$('syncPairRequest'),status=$('syncPairNotice');if(!button||!status)return;
+ button.disabled=true;status.textContent='Creando solicitud, sin enviar tu progreso…';
+ try{
+  const code=localStorage.getItem(syncSetupKey)||$('syncPair')?.value?.trim()||newPairCode();
+  const keys=await makeKeys(code);localStorage.setItem(syncSetupKey,code);
+  const r=await fetch(syncAddress+'/pair',{method:'POST',headers:{Authorization:'Bearer '+keys.access},credentials:'omit',cache:'no-store',redirect:'error'});
+  const data=await r.json();
+  if(data.active){await syncConnect(code);return}
+  if(r.status===409)throw Error('El servicio ya está vinculado. Para unir el BOOX, usa el código privado ya configurado.');
+  if(r.status===429)throw Error('Hay demasiadas solicitudes pendientes. No se han enviado datos de estudio.');
+  if(!r.ok||!(/^[0-9A-F]{12}$/).test(data.code||''))throw Error('No se pudo crear la solicitud.');
+  localStorage.setItem(syncPendingKey,JSON.stringify({code:data.code,at:Date.now()}));
+  status.textContent='Solicitud de activación: '+data.code+'. Envíame solo este código corto por el chat. No es el código privado de emparejamiento.';
+ }catch(e){status.textContent=e.message||'No se pudo pedir la activación.'}
+ finally{button.disabled=false}
+}
+async function syncFinishPair(manual=false){
+ if(syncConfirming||syncReadConfig())return;
+ let pending;try{pending=JSON.parse(localStorage.getItem(syncPendingKey)||'null')}catch{}
+ const key=localStorage.getItem(syncSetupKey);
+ if(!pending||!key){if(manual)syncStatus('Primero pulsa Solicitar activación sin copiar.');return}
+ if(Date.now()-pending.at>3600000){if(manual)syncStatus('La solicitud ha caducado. Pulsa Solicitar activación otra vez.');return}
+ if(voiceSession||document.hidden||navigator.onLine===false)return;
+ syncConfirming=true;
+ try{
+  const {access}=await makeKeys(key);
+  await syncRequest(syncBuildEndpoint(syncAddress),access);
+  if(!syncReadConfig())await syncConnect(key);
+ }catch(e){if(manual)syncStatus('La activación aún no se ha confirmado. Tus datos siguen en este dispositivo.')}
+ finally{syncConfirming=false}
+}
 function syncDisconnect(){
  if(syncBusy||!confirm('¿Desconectar este dispositivo sin borrar tus datos locales?'))return;
- localStorage.removeItem(syncCfgKey);localStorage.removeItem(syncSetupKey);clearTimeout(syncTimer);syncMessage='Dispositivo desconectado. Se conservan tus datos locales.';syncClash=null;render();
+ localStorage.removeItem(syncCfgKey);localStorage.removeItem(syncSetupKey);localStorage.removeItem(syncPendingKey);clearTimeout(syncTimer);syncMessage='Dispositivo desconectado. Se conservan tus datos locales.';syncClash=null;render();
 }
 async function syncRequest(endpoint,access,body){
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),10000);
@@ -2732,7 +2768,7 @@ async function syncRun(prefer){
  }
 }
 function initOralSync(){
- function tickSync(){if(!document.hidden&&syncReadConfig())syncSchedule(2300);}
+ function tickSync(){if(!document.hidden){if(syncReadConfig())syncSchedule(2300);else if(localStorage.getItem(syncPendingKey))syncFinishPair();}}
  globalThis.addEventListener?.('online',tickSync);
  document.addEventListener?.('visibilitychange',tickSync);
  setInterval(tickSync,45000);tickSync();
