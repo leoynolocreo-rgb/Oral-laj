@@ -652,7 +652,7 @@ html[data-theme=eink] .doc-editor :is(button,textarea,.doc-edit-source){backgrou
 #subnav button{font-size:clamp(.73rem,3.1vw,.86rem)}
 #subnav button:not(.active){border-style:dashed}
 #subnav[hidden],body.guided-immersive :is(#nav,#subnav),body.mental-immersive :is(#nav,#subnav){display:none!important}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.24</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.25</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -1931,7 +1931,7 @@ function practiceView(){
    <div class="cante-outline-head"><h2 id="cwActiveHeading" tabindex="-1">${topic.m} · Tema ${topic.n}</h2><button type="button" onclick="openGuideOutline(true)">Preparar esquema</button></div>
    <div class="guide-launch"><button type="button" onclick="openMentalRoute('auto')">Mi esquema mental</button></div>
    <div id="mentalBoard" class="guide-board" hidden><div id="mentalHead"></div><div id="mentalPracticeSlot"></div><div id="mentalFooter" class="guide-footer"></div></div>
-   <div class="guide-launch"><button id="guidedLaunch" class="primary" type="button" onclick="startGuidedStudy()">Comenzar sesión guiada</button> <button type="button" onclick="openGuideOutline()">Elegir por dónde empezar</button><p class="study-helper" id="guidedLaunchStatus" role="status" hidden></p></div>
+   <div class="guide-launch"><button id="guidedLaunch" class="primary" type="button" onclick="launchGuidedFromCante()">Comenzar sesión guiada</button> <button type="button" onclick="openGuideOutline()">Elegir por dónde empezar</button><p class="study-helper" id="guidedLaunchStatus" role="status" hidden></p></div>
    <div id="guidedBoard" class="guide-board" hidden><div id="guidedProgress"></div><div id="guidedPracticeSlot"></div><div id="guidedFooter" class="guide-footer"></div></div>
    <p class="cante-legend">Toca un título para cantar de memoria. <span class="cante-mic-note">${outlineIcon('mic')}</span> sirve para preparar la referencia.</p>
    <p hidden id="readingIntro"></p><p hidden id="readingInfo"></p>
@@ -2016,6 +2016,7 @@ function outlineDialogs(){return `
    <div class="schema-tools">
     <div class="schema-tools-head"><h2 id="guideOutlineTitle" tabindex="-1">Esquema de estudio</h2><button id="guideOutlineClose" type="button" onclick="$('guideOutlineDialog').close()">Cerrar esquema</button></div>
     <p id="guideOutlineHelp"></p>
+    <div id="schemaStartStudy" class="row" hidden><button id="schemaGoStudy" type="button" class="primary" onclick="startFromSchema()">Empezar estudio guiado</button></div>
     <div id="schemaEditTools" class="row"><button id="schemaBulkStart" type="button" onclick="beginSchemaBulk()">Seleccionar varios</button><button type="button" onclick="openOutlineEdit('new','',true)">＋ Epígrafe</button></div>
     <div id="schemaBulkTools" class="row" hidden>
       <label>Tipo <select id="schemaBulkRole"><option value="heading">Encabezado</option><option value="epigraph">Epígrafe</option><option value="subhead">Subepígrafe</option><option value="normal">Desarrollo</option><option value="list">Enumeración</option></select></label>
@@ -3907,6 +3908,8 @@ function schemaStatus(message){
 function updateSchemaBulk(message){
  const n=schemaBulk?.selected.size||0;
  $('schemaBulkTools').hidden=!schemaBulk;
+ $('schemaStartStudy').hidden=!schemaView?.edit||!!schemaBulk;
+ $('schemaGoStudy').disabled=!guidedSequence(schemaTopic()).length;
  $('schemaBulkApply').disabled=!n;
  $('schemaBulkStart').hidden=!!schemaBulk||!$('guideOutlineRows').querySelector('.schema-paragraph');
  schemaStatus(message??(schemaBulk?(n===1?'1 párrafo seleccionado':n+' párrafos seleccionados'):''));
@@ -4137,6 +4140,17 @@ function paintGuideOutlineEdit(){
  if(edit)updateSchemaBulk();
 }
 function openTemarioOutline(topic){return openGuideOutline(true,topic)}
+function launchGuidedFromCante(){
+ return guidedState()?startGuidedStudy():openGuideOutline(true);
+}
+function startFromSchema(){
+ const view=schemaView,dlg=$('guideOutlineDialog');
+ if(!view?.edit||!dlg?.open||voiceSession||guidedActive||schemaBulk||!guidedSequence(view.topic).length)return;
+ const topic=view.topic;
+ dlg.close();closeSchemaView(dlg);
+ if(page==='Temario')practiceFromTemario(topic);
+ return startGuidedStudy();
+}
 async function openGuideOutline(edit=false,topic=$('ct')?.value){
  if(voiceSession){voiceMessage('Detén el dictado o la grabación antes de abrir el esquema.');return}
  if(edit&&page==='Cantes'&&guidedActive)return;
@@ -4146,7 +4160,9 @@ async function openGuideOutline(edit=false,topic=$('ct')?.value){
  if(!dialog.isConnected||page!==origin||request!==schemaRequest||voiceSession||dialog.open||origin==='Cantes'&&$('ct')?.value!==topic)return;
  schemaView={topic,edit};schemaBulk=null;
  $('guideOutlineTitle').textContent=edit?t.m+' · Tema '+t.n:'Esquema de estudio';
- $('guideOutlineHelp').textContent=edit?'Abre Desarrollo para editar un párrafo o pulsa Seleccionar varios para clasificarlos por tandas. El lápiz cambia los títulos y su nivel.':'Toca el apartado por el que quieras seguir.';
+ const state=db.guided?.[topic];
+ $('guideOutlineHelp').textContent=edit?(state?'Revisa el esquema antes de volver al estudio.':'Primera pasada: revisa el esquema y corrige solo lo que haga falta. Si ya está bien, puedes empezar directamente.'):'Toca el apartado por el que quieras seguir.';
+ $('schemaGoStudy').textContent=state?.step==='done'?'Ver sesión completada':state?'Continuar estudio guiado':'Empezar estudio guiado';
  $('schemaEditTools').hidden=!edit;$('schemaBulkTools').hidden=true;
  schemaStatus('');
  paintGuideOutlineEdit();
