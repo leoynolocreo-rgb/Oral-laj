@@ -658,7 +658,7 @@ html[data-theme=eink] .doc-editor :is(button,textarea,.doc-edit-source){backgrou
 #subnav button{font-size:clamp(.73rem,3.1vw,.86rem)}
 #subnav button:not(.active){border-style:dashed}
 #subnav[hidden],body.guided-immersive :is(#nav,#subnav),body.mental-immersive :is(#nav,#subnav){display:none!important}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.27</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.28</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -1558,7 +1558,7 @@ function paintMainNavigation(){
  const sub=$('subnav');sub.hidden=!selected||selected.pages.length<2;sub.dataset.group=selected?.id||'';
  sub.innerHTML=sub.hidden?'':selected.pages.map(([p,label])=>`<button type="button" class="${page===p?'active':''}" ${page===p?'aria-current="page"':''} onclick="navigateOralPage('${p}')">${label}</button>`).join('');
 }
-function render(){if(page!=='Cantes'&&guideClock)guideClockPause();if(page!=='Cantes')document.body?.classList?.remove('guided-immersive','mental-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); paintMainNavigation();let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${localPackSettings()}${paceConfig()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Escaneos del temario</h2><p id="scanCount">Consultando los escaneos guardados…</p><label>Importar los ZIP de apuntes y el índice de páginas <input id="scanZipFiles" type="file" accept=".zip,.json,.gz,application/zip" multiple onchange="importUserScans(this)"></label><p id="scanImportStatus" role="status" aria-live="polite"></p><small>Selecciona los ZIP originales A5 y, si lo tienes, el índice de páginas. No hace falta descomprimirlos. Se guardan en este dispositivo y no se suben a internet.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount();refreshScanCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}if(page==='Radiografía'){v.innerHTML='<div id="oralInsights"></div>';window.OralInsights.render($('oralInsights'),{topics})}}let ocrDb;
+function render(){if(page!=='Cantes'&&guideClock)guideClockPause();if(page!=='Cantes')document.body?.classList?.remove('guided-immersive','mental-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); paintMainNavigation();let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${localPackSettings()}${paceConfig()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Escaneos del temario</h2><p id="scanCount">Consultando los escaneos guardados…</p><label>Importar los ZIP de apuntes y el índice de páginas <input id="scanZipFiles" type="file" accept=".zip,.json,.gz,application/zip" multiple onchange="importUserScans(this)"></label><p id="scanImportStatus" role="status" aria-live="polite"></p><small>Selecciona los ZIP originales A5 y, si lo tienes, el índice de páginas. No hace falta descomprimirlos. Se guardan en este dispositivo y no se suben a internet.</small></section><section><h2>Cotejo de los apuntes</h2><p id="cotejoStatus" role="status">${cotejoStatusText()}</p><label>Importar el archivo de cotejo<input type="file" accept=".json,application/json" onchange="importarCotejo(this)"></label><small>Aplica las correcciones y reconoce la letra pequeña sin sustituir el OCR, tus apuntes editados ni tus cantes. El archivo se guarda solo en este dispositivo.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount();refreshScanCount()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}if(page==='Radiografía'){v.innerHTML='<div id="oralInsights"></div>';window.OralInsights.render($('oralInsights'),{topics})}}let ocrDb;
 function openOcrDb(){
  if(ocrDb)return ocrDb;
  if(!('indexedDB' in window))return Promise.reject(Error('Almacenamiento no disponible'));
@@ -2032,6 +2032,17 @@ function outlineDialogs(){return `
     <p id="guideOutlineStatus" role="status" hidden></p>
    </div>
    <div id="schemaWalk" hidden></div><div id="guideOutlineRows"></div>
+   <div id="schemaResetOptions" hidden><p id="topicResetNotice" role="status" hidden></p>
+    <details><summary>Opciones del tema</summary><div class="row"><button id="schemaResetOpen" type="button" onclick="openTopicReset()">Reiniciar tema</button><button id="schemaResetUndo" type="button" onclick="undoTopicReset()" hidden>Deshacer reinicio</button></div></details>
+   </div>
+  </dialog>
+  <dialog id="topicResetDialog" class="cante-edit" aria-labelledby="topicResetTitle" aria-describedby="topicResetDetails">
+   <h2 id="topicResetTitle">Reiniciar tema</h2>
+   <p id="topicResetDetails">Volverás al principio de la revisión y del estudio guiado de este tema. Se reinician sus vueltas de práctica, resultados e insignia de estudio guiado. Las tomas y borradores actuales se guardan en «Otras tomas» para que puedas empezar con una ficha vacía.</p>
+   <p>Se conservan los apuntes y sus correcciones, las referencias guardadas, el historial y el planning.</p>
+   <p id="topicResetSync" hidden>Si usas la sincronización, también se vacían los borradores activos de texto de este tema en el dispositivo enlazado. La copia de «Otras tomas» queda aquí.</p>
+   <p id="topicResetStatus" role="status" hidden></p>
+   <div class="row"><button type="button" onclick="$('topicResetDialog').close()" autofocus>Cancelar</button><button id="topicResetConfirm" class="primary" type="button" onclick="commitTopicReset()">Reiniciar este tema</button></div>
   </dialog>
   <dialog id="canteEdit" class="cante-edit" aria-labelledby="canteEditTitle">
    <form onsubmit="commitOutlineEdit(event)">
@@ -2936,7 +2947,7 @@ function reviewedParagraphNumber(fragment){
  const norm=coachRuleNorm(fragment);if(!norm||!guidedActive)return null;
  const d=sourceRowsForPreview(), matches=[];
  d.rows.forEach((text,i)=>{
-  const t=coachRuleNorm(docSourcePatchInfo(d,i)?.rec?.after??text);
+  const t=coachRuleNorm(shownDocText(docSourcePatchInfo(d,i),text));
   if(t===norm||(norm.length>=50&&t.includes(norm)))matches.push(i+1);
  });
  return matches.length===1?matches[0]:null;
@@ -3004,7 +3015,7 @@ function paintGuidedReadPreview(){
   card.dataset.paraIndex=String(j);
   if(selected){card.id='guideReadPrint';card.setAttribute('aria-current','true');}
   const label=document.createElement('small');label.textContent='Párrafo '+(j+1)+(role!=='normal'?' · '+docRoleLabels[role]:'')+(omit?' · Fuera del cante':docIsLiteral(source)&&role!=='article'?' · Literal':'');
-  const content=document.createElement('div');renderDocSourceCopy(content,source?.rec?.after??d.rows[j],role);
+  const content=document.createElement('div');renderDocSourceCopy(content,shownDocText(source,d.rows[j]),role);
   card.append(label,content);frag.append(card);
  }
  deck.append(frag);
@@ -3037,6 +3048,77 @@ function updateGuideReadingInput(){
  }
 }
 
+const cotejoKey='oral-laj-cotejo-v1';
+let cotejoTopics={};try{cotejoTopics=JSON.parse(localStorage.getItem(cotejoKey))||{}}catch{}
+const cotejoHashes=new WeakMap();
+function cotejoStatusText(){
+ const n=Object.keys(cotejoTopics).length;
+ return n?'Cotejo disponible para '+n+' temas. Se usa solo cuando coincide con el OCR original.':'Aún no has importado el cotejo.';
+}
+async function importarCotejo(input){
+ const f=input.files?.[0], msg=$('cotejoStatus');if(!f||!msg)return;
+ input.disabled=true;
+ try{
+  if(f.size>2e6)throw Error('El archivo de cotejo es demasiado grande.');
+  const data=JSON.parse(await f.text()),entries=Object.entries(data.topics||{});
+  if(data.kind!==cotejoKey||!entries.length||entries.length>150)throw Error('El archivo no es un cotejo de Oral LAJ.');
+  const batch={};
+  const pos=x=>Number.isSafeInteger(x)&&x>=0&&x<=250000;
+  const pg=x=>Number.isInteger(x)&&x>0&&x<=100;
+  const str=x=>typeof x==='string'&&x.length>0&&x.length<=44;
+  for(const [id,v] of entries){
+   if(!topics.some(x=>x.id===id)||!/^[a-f0-9]{8}$/.test(v?.hash))throw Error('Hay un tema o una huella de OCR no válidos.');
+   if(!['fix','small','flag','heads'].every(k=>Array.isArray(v[k])&&v[k].length<=1000))throw Error('El cotejo contiene datos incompletos.');
+   if(!v.fix.every(x=>Array.isArray(x)&&x.length===4&&pos(x[0])&&str(x[1])&&typeof x[2]==='string'&&x[2].length<=44&&pg(x[3]))||
+      !v.flag.every(x=>Array.isArray(x)&&x.length===3&&pos(x[0])&&str(x[1])&&pg(x[2]))||
+      !v.small.every(x=>Array.isArray(x)&&x.length===3&&pos(x[0])&&pos(x[1])&&x[1]>x[0]&&pg(x[2]))||
+      !v.heads.every(x=>Array.isArray(x)&&x.length===4&&pos(x[0])&&pos(x[1])&&x[1]>x[0]&&['epigraph','subhead'].includes(x[2])&&pg(x[3])))throw Error('El cotejo contiene una anotación no válida.');
+   batch[id]={hash:v.hash,fix:v.fix,small:v.small,flag:v.flag,heads:v.heads};
+  }
+  const next={...cotejoTopics,...batch};localStorage.setItem(cotejoKey,JSON.stringify(next));cotejoTopics=next;
+  msg.textContent='Cotejo importado: '+entries.length+' temas. Tus correcciones se conservan.';
+ }catch(e){msg.textContent='No se ha aplicado el cotejo. '+(e instanceof SyntaxError?'El archivo no es válido.':e.message);}
+ finally{input.value='';input.disabled=false}
+}
+function activeCotejo(topic,hash=''){
+ const e=cotejoTopics[topic],item=outlinesInMemory.get(topic);
+ if(!e||!item?.rawOCR&&!item?.original)return null;
+ if(!hash){
+  hash=cotejoHashes.get(item);
+  if(!hash){hash=outlineHash(item.rawOCR||item.original);cotejoHashes.set(item,hash);}
+ }
+ return e.hash===hash?e:null;
+}
+function cotejoParagraphInfo(topic,hash,base,offset){
+ const e=offset<0?null:activeCotejo(topic,hash);
+ if(!e)return {};
+ const end=offset+base.length, fixes=e.fix.filter(([at,src])=>at>=offset&&at+src.length<=end&&base.slice(at-offset,at-offset+src.length)===src);
+ const pct=re=>[...base.matchAll(re)].length;
+ const word=/[\p{L}\p{N}]+/gu;
+ const all=pct(word);
+ let small=false, smallPage=0;
+ if(all>=10)for(const [lo,hi,p] of e.small){
+  const a=Math.max(0,lo-offset),b=Math.min(base.length,hi-offset);
+  if(a<b&&[...base.slice(a,b).matchAll(word)].length>=Math.max(9,all*.67)){small=true;smallPage=p;break;}
+ }
+ const head=e.heads.find(([lo,hi])=>lo>=offset-2&&hi<=end+2&&(hi-lo)>=base.trim().length*.85);
+ const flags=e.flag.filter(([at,src])=>at>=offset&&at+src.length<=end&&base.slice(at-offset,at-offset+src.length)===src);
+ return {fixes,small,smallPage,head,flags};
+}
+function shownDocText(info,fallback=''){
+ if(!info)return fallback;
+ if(info.rec&&info.rec.after!==info.before)return info.rec.after;
+ let out=info.before;
+ for(const [at,src,dst] of [...(info.proof?.fixes||[])].sort((a,b)=>b[0]-a[0])){
+  const pos=at-info.offset;
+  if(out.slice(pos,pos+src.length)===src)out=out.slice(0,pos)+dst+out.slice(pos+src.length);
+ }
+ return out;
+}
+function cotejoBadge(info){
+ const p=info?.proof;
+ return p?.small?' · Letra pequeña':p?.flags?.length?' · Cifra por comprobar':p?.head?' · Cotejado con el escaneo':'';
+}
 const docRoleLabels={normal:'Contenido',heading:'Título',epigraph:'Epígrafe',subhead:'Subepígrafe',list:'Enumeración',article:'Artículo (literal)'};
 function docWorkingSourceScope(){return activeReadingPart()||readingWhole}
 function docSourceRawOffset(d,i,raw=originalOcrForScan(d.topic)){
@@ -3050,8 +3132,8 @@ function docSourcePatchInfo(d,i=d?.page){
  const raw=originalOcrForScan(d.topic), scope=d.scopeOverride||docWorkingSourceScope();
  const offset=docSourceRawOffset(d,i,raw);
  const key=offset>=0?'p'+offset:'s'+scope+':'+(d.paraKeys?.[i]||outlineHash(before));
- const rec=db.workOcrCorrections?.[d.topic]?.[key];
- return {topic:d.topic,key,scope,before,offset,local:d.sourceOffsets?.[i],sourceHash:outlineHash(d.sourceText),hash:raw?outlineHash(raw):'',rec:rec?.before===before&&(offset<0||rec.hash===outlineHash(raw))?rec:null};
+ const rec=db.workOcrCorrections?.[d.topic]?.[key],hash=raw?outlineHash(raw):'';
+ return {topic:d.topic,key,scope,before,offset,local:d.sourceOffsets?.[i],sourceHash:outlineHash(d.sourceText),hash,proof:cotejoParagraphInfo(d.topic,hash,before,offset),rec:rec?.before===before&&(offset<0||rec.hash===hash)?rec:null};
 }
 function docCorrectedBody(base,topic=$('ct')?.value,scope=docWorkingSourceScope()){
  if(!base)return '';
@@ -3064,6 +3146,11 @@ function docCorrectedBody(base,topic=$('ct')?.value,scope=docWorkingSourceScope(
   else if(a.scope===scope&&(a.offset<0||a.hash===hash))index=a.sourceHash===outlineHash(base)&&Number.isInteger(a.local)?a.local:scanOffsetOf(a.before,base);
   if(index>=0&&base.slice(index,index+a.before.length)===a.before)patches.push([index,a.before.length,a.after]);
  }
+ const verified=start<0?null:activeCotejo(topic,hash);
+ if(verified)for(const [off,before,after] of verified.fix){
+  const at=off-start;
+  if(at>=0&&base.slice(at,at+before.length)===before&&!patches.some(([pos,len])=>at<pos+len&&at+before.length>pos))patches.push([at,before.length,after]);
+ }
  let text=base,last=base.length;
  for(const [at,len,value] of patches.sort((a,b)=>b[0]-a[0])){
   if(at+len>last)continue;
@@ -3073,7 +3160,9 @@ function docCorrectedBody(base,topic=$('ct')?.value,scope=docWorkingSourceScope(
 }
 const isDocListMarker=/^\s*(?:(?:\d{1,2}|[a-z])\s*(?:[.)](?:\s*[ºª°])?|[ºª°](?:[.)])?)\s+|[-•–]\s+)/i;
 function guessDocRole(d,i=d?.page){
- const text=d?.rows[i]?.trim()||'';
+ const info=docSourcePatchInfo(d,i);
+ const checked=info?.proof?.head?.[2];if(checked)return checked;
+ const text=shownDocText(info,d?.rows?.[i]).trim();
  if(!text)return 'normal';
  const lines=text.split(/\n+/).map(x=>x.trim()).filter(Boolean);
  if(lines.filter(x=>isDocListMarker.test(x)).length>=2)return 'list';
@@ -3102,20 +3191,22 @@ function renderDocSourceCopy(box, text, role){
 function paintEditableDocSource(d,box){
  const info=docSourcePatchInfo(d), rec=info?.rec, auto=guessDocRole(d);
  const role=rec?.role||auto, edit=d.sourceEdit?.index===d.page;
- const copy=rec?rec.after:info?.before;
+ const copy=shownDocText(info);
  box.dataset.paraRole=role;box.hidden=!!edit;
  if(info)renderDocSourceCopy(box,copy||'Sin texto en tu copia. El escaneo sigue intacto.',role);
  $('docSourceEditButton').hidden=!info||!!edit;
  $('docSourceRestore').hidden=!rec||rec.after===info.before||!!edit;
  $('docSourcePad').hidden=!edit;
- $('docSourceRoleTag').textContent=role==='normal'&&!rec?'':docRoleLabels[role]+(!rec?.role&&auto!=='normal'?' · sugerido':'');
+ const checked=info?.proof?.head,roleName=role==='normal'&&!rec?'':docRoleLabels[role]+(!rec?.role&&auto!=='normal'&&!checked?' · sugerido':'');
+ const note=info?.proof?.flags?.length?'Cifra por comprobar en el escaneo (pág. '+info.proof.flags[0][2]+').':info?.proof?.small?'Letra pequeña: no cuenta por defecto. Puedes incluirla.':checked?'Cotejado con el escaneo (pág. '+checked[3]+').':'';
+ $('docSourceRoleTag').textContent=[roleName,note].filter(Boolean).join(' · ');
 }
 function openDocSourceEdit(){
  const d=docEdit,info=docSourcePatchInfo(d);if(!d||!info||voiceSession)return;
  if(d.sourceEdit?.index===d.page){setDocPanel('source',false);$('docSourceInput').focus();return;}
  if(!canMoveDocSource())return;
  setDocPanel('source',false);
- const value=info.rec?.after??info.before;
+ const value=shownDocText(info);
  const role=info.rec?.role||'';
  const omit=docRowOmitted(d,d.page);
  d.sourceEdit={index:d.page,value,role,omit,start:value,startRole:role,startOmit:omit};
@@ -3142,7 +3233,7 @@ function canMoveDocSource(){
 }
 function docRowOmitted(d,i,info=docSourcePatchInfo(d,i)){
  if(!info)return false;
- return info.rec?.omit??Object.hasOwn(docParaScope(d.topic,info.scope).omitted||{},d.paraKeys[i]);
+ return info.rec?.omit??(Object.hasOwn(docParaScope(d.topic,info.scope).omitted||{},d.paraKeys[i])||!!info.proof?.small);
 }
 function docIsLiteral(info){return info?.rec?.literal??info?.rec?.role==='article'}
 function writeDocSourcePatch(info,after,role,omit=info.rec?.omit,literal=info.rec?.literal){
@@ -3847,9 +3938,30 @@ function outlineTitleEvidence(topic,node){
 function outlineShownLabel(topic,node){
  if(!node)return '';
  if(db.autoSectionLabels?.[topic]?.[node.id])return node.label;
+ const verified=headingCotejo(topic,node);
+ if(verified&&verified[2]==='epigraph'&&!node.parent)return originalOcrForScan(topic).slice(verified[0],verified[1]).trim();
  const evidence=outlineTitleEvidence(topic,node);
  return !node.parent&&outlineEntireTitleUpper(evidence)?evidence:node.label;
 }
+function headingCotejo(topic,node){
+ const e=activeCotejo(topic);if(!e||!node?.auto)return null;
+ const raw=originalOcrForScan(topic), key=titleCotejoKey;
+ const label=key(node.originalLabel||node.label);
+ return e.heads.find(([a,b])=>Math.abs(a-node.ocrStart)<260&&key(raw.slice(a,b))===label)||null;
+}
+function extraCotejoHeadings(topic,all){
+ const pack=activeCotejo(topic);
+ if(!pack||!all.length)return '';
+ const known=new Set(all.flatMap(n=>[n.label,n.originalLabel]).filter(Boolean).map(titleCotejoKey)),raw=originalOcrForScan(topic);
+ const notes=pack.heads.flatMap(([a,b,kind,page])=>{
+  const line=raw.slice(a,b).trim(),key=titleCotejoKey(line);
+  if(!key||known.has(key)||line.length>155||all.some(n=>n.auto&&Math.abs(n.ocrStart-b)<12&&titleCotejoKey(n.label).includes(key)))return [];
+  known.add(key);return [{line,kind,page}];
+ });
+ if(!notes.length)return '';
+ return `<details class="schema-body"><summary>Posibles títulos o subepígrafes del escaneo (${notes.length})</summary><p>El escaneo señala estos encabezados, pero no he movido el esquema. Puedes cotejarlos antes de cambiarlo.</p><ul>${notes.map(x=>`<li><b>${esc(x.line)}</b> · ${x.kind==='epigraph'?'Epígrafe':'Subepígrafe'} · pág. ${x.page}</li>`).join('')}</ul></details>`;
+}
+function titleCotejoKey(x){return speechNorm(x).replace(/^\s*(?:[ivxlcdm]{1,6}|\d{1,2}|[a-z])[.)ºª-]\s+/i,'').replace(/[^a-z0-9]+/g,' ').trim();}
 function outlineEditorialType(all,node,topic){
  const depth=outlineDepth(all,node.id), evidence=outlineTitleEvidence(topic,node);
  if(depth===0)return 'Epígrafe';
@@ -3932,11 +4044,11 @@ function paintSchemaWalk(){
  const controls=`<div class="row"><button type="button" onclick="backSchemaWalk()" ${w.items[0]?.key===current.key?'disabled':''}>← Anterior</button><button type="button" onclick="finishSchemaWalk()">Ver esquema completo</button></div>`;
  const progress=`<small class="schema-walk-phase">${current.title?'Estructura':'Párrafos'} · ${k+1} de ${group.length}</small>`;
  if(current.title){
-  root.innerHTML=`<section class="schema-walk-step">${progress}<small>${esc(outlineEditorialType(all,current.node,topic)+(parent?' · Dentro de '+parent.label:''))}</small><h3 id="schemaWalkStep" tabindex="-1">${esc(label)}</h3><div class="row"><button class="primary" type="button" onclick="confirmSchemaWalk('title')">Confirmar y seguir</button><button type="button" data-part="${esc(current.node.id)}" onclick="openOutlineEdit('edit',this.dataset.part,true)">Editar título o nivel</button></div>${controls}</section>`;
+  root.innerHTML=`<section class="schema-walk-step">${progress}<small>${esc(outlineEditorialType(all,current.node,topic)+(headingCotejo(topic,current.node)?' · Cotejado':'')+(parent?' · Dentro de '+parent.label:''))}</small><h3 id="schemaWalkStep" tabindex="-1">${esc(label)}</h3><div class="row"><button class="primary" type="button" onclick="confirmSchemaWalk('title')">Confirmar y seguir</button><button type="button" data-part="${esc(current.node.id)}" onclick="openOutlineEdit('edit',this.dataset.part,true)">Editar título o nivel</button></div>${controls}</section>`;
  }else{
   const {d,i}=current,info=docSourcePatchInfo(d,i),omit=docRowOmitted(d,i,info),literal=docIsLiteral(info);
   const choice=omit?'omit':literal?'literal':'words';
-  root.innerHTML=`<section class="schema-walk-step">${progress}<h3 id="schemaWalkStep" tabindex="-1">${esc(label)} · Párrafo ${i+1}</h3><div class="schema-walk-wording">${esc(info?.rec?.after??current.text)}</div><p>¿Cómo vas a decirlo?</p><div class="schema-walk-decisions" role="group" aria-label="Decidir cómo cantarlo"><button type="button" aria-pressed="${choice==='words'}" onclick="confirmSchemaWalk('words')">Con mis palabras</button><button type="button" aria-pressed="${choice==='literal'}" onclick="confirmSchemaWalk('literal')">Literal</button><button type="button" aria-pressed="${choice==='omit'}" onclick="confirmSchemaWalk('omit')">No lo diré</button></div><button type="button" data-part="${esc(current.node.id)}" data-index="${i}" onclick="editSchemaParagraph(this.dataset.part,+this.dataset.index,this)">Editar párrafo</button>${controls}</section>`;
+  root.innerHTML=`<section class="schema-walk-step">${progress}<h3 id="schemaWalkStep" tabindex="-1">${esc(label)} · Párrafo ${i+1}</h3><div class="schema-walk-wording">${esc(shownDocText(info,current.text))}</div>${info?.proof?.small?'<p>Letra pequeña: queda fuera si mantienes «No lo diré».</p>':info?.proof?.flags?.length?'<p>Hay una cifra por comprobar. Puedes abrir el escaneo desde «Editar párrafo».</p>':''}<p>¿Cómo vas a decirlo?</p><div class="schema-walk-decisions" role="group" aria-label="Decidir cómo cantarlo"><button type="button" aria-pressed="${choice==='words'}" onclick="confirmSchemaWalk('words')">Con mis palabras</button><button type="button" aria-pressed="${choice==='literal'}" onclick="confirmSchemaWalk('literal')">Literal</button><button type="button" aria-pressed="${choice==='omit'}" onclick="confirmSchemaWalk('omit')">No lo diré</button></div><button type="button" data-part="${esc(current.node.id)}" data-index="${i}" onclick="editSchemaParagraph(this.dataset.part,+this.dataset.index,this)">Editar párrafo</button>${controls}</section>`;
  }
 }
 function confirmSchemaWalk(choice){
@@ -3972,9 +4084,9 @@ function outlineBodyPanel(topic,node){
  return `<details class="schema-body" data-node="${esc(node.id)}" ${open?'open':''} ontoggle="rememberSchemaBody(this)">
   <summary>Desarrollo · ${d.rows.length} ${d.rows.length===1?'párrafo':'párrafos'}</summary>
   <div class="schema-body-rows">${d.rows.map((row,i)=>{
-   const info=docSourcePatchInfo(d,i),rec=info?.rec,role=rec?.role||guessDocRole(d,i),copy=rec?.after??row;
+   const info=docSourcePatchInfo(d,i),rec=info?.rec,role=rec?.role||guessDocRole(d,i),copy=shownDocText(info,row);
    const checked=schemaBulk?.selected.has(schemaPickKey(node.id,i)),omit=docRowOmitted(d,i,info);
-   return `<button type="button" class="schema-paragraph" data-role="${esc(role)}" data-node="${esc(node.id)}" data-index="${i}" onclick="chooseSchemaParagraph(this)" aria-label="${schemaBulk?'Seleccionar':'Editar'} párrafo ${i+1} de ${esc(node.label)}" ${schemaBulk?'aria-pressed="'+!!checked+'"':''}><small><span class="schema-check" aria-hidden="true">${checked?'✓ ':''}</span>Párrafo ${i+1} ${role!=='normal'?'· '+esc(docRoleLabels[role]):''}${omit?' · Fuera del cante':docIsLiteral(info)&&role!=='article'?' · Literal':''}</small><span>${esc(copy||'Sin texto en tu copia')}</span></button>`;
+   return `<button type="button" class="schema-paragraph" data-role="${esc(role)}" data-node="${esc(node.id)}" data-index="${i}" onclick="chooseSchemaParagraph(this)" aria-label="${schemaBulk?'Seleccionar':'Editar'} párrafo ${i+1} de ${esc(node.label)}" ${schemaBulk?'aria-pressed="'+!!checked+'"':''}><small><span class="schema-check" aria-hidden="true">${checked?'✓ ':''}</span>Párrafo ${i+1} ${role!=='normal'?'· '+esc(docRoleLabels[role]):''}${omit?' · Fuera del cante':docIsLiteral(info)&&role!=='article'?' · Literal':''}${esc(cotejoBadge(info))}</small><span>${esc(copy||'Sin texto en tu copia')}</span></button>`;
   }).join('')}</div>
  </details>`;
 }
@@ -4232,14 +4344,133 @@ function refreshGuideOutline(){
  if($('guideOutlineDialog')?.open){paintGuideOutlineEdit();$('guideOutlineTitle').focus({preventScroll:true});}
  else $('guideEdit')?.focus?.({preventScroll:true});
 }
+const topicResetFields=['guided','guidedObservations','guideBest'];
+let topicResetMessage=null;
+function resetTopicWalkKey(topic){return 'oral-laj-prep:'+topic}
+function resetTopicDraftKey(key,topic){
+ return key.startsWith(topic+':')||key.startsWith('lectura:'+topic+':')||key==='esquema-build:'+topic||key==='esquema-recall:'+topic;
+}
+function resetTopicRawWalk(topic){
+ try{return localStorage.getItem(resetTopicWalkKey(topic));}catch{return null;}
+}
+function putResetTopicWalk(topic,value){
+ try{if(value===null)localStorage.removeItem(resetTopicWalkKey(topic));else localStorage.setItem(resetTopicWalkKey(topic),value);return true;}
+ catch{return false;}
+}
+function resetTopicActiveDrafts(topic,source=db){
+ const keys=new Set([...Object.keys(source.practiceDrafts||{}),...Object.keys(source.voiceDrafts||{})]);
+ return [...keys].filter(k=>resetTopicDraftKey(k,topic)&&(source.practiceDrafts?.[k]||source.voiceDrafts?.[k]));
+}
+function canOfferTopicReset(topic){
+ return topicResetFields.some(k=>Object.hasOwn(db[k]||{},topic))||walkState(topic).done.length>0||!!walkState(topic).at||resetTopicActiveDrafts(topic).length>0;
+}
+function resetTopicEditing(){
+ return !!(schemaView?.edit&&!schemaWalk&&!schemaBulk&&!guidedActive&&!voiceSession&&$('guideOutlineDialog')?.open);
+}
+function availableTopicResetUndo(topic){
+ const undo=db.topicResetUndo;
+ if(undo?.topic!==topic||canOfferTopicReset(topic))return null;
+ if(undo.archived.some(([key,ref])=>!voiceTakes(key).some(x=>x.ref===ref)))return null;
+ return undo;
+}
+function paintTopicResetOptions(){
+ const el=$('schemaResetOptions'),topic=schemaTopic();if(!el)return;
+ const available=!!schemaView?.edit&&!schemaWalk&&!schemaBulk&&!guidedActive;
+ const canReset=available&&canOfferTopicReset(topic),canUndo=available&&!!availableTopicResetUndo(topic);
+ const note=available&&topicResetMessage?.topic===topic?topicResetMessage.text:'';
+ el.hidden=!canReset&&!canUndo&&!note;
+ $('schemaResetOpen').hidden=!canReset;$('schemaResetUndo').hidden=!canUndo;
+ $('topicResetNotice').hidden=!note;$('topicResetNotice').textContent=note;
+}
+function openTopicReset(){
+ const dlg=$('topicResetDialog'),topic=schemaTopic();
+ const t=topics.find(x=>x.id===topic);
+ if(!resetTopicEditing()||!dlg||dlg.open||!t||!canOfferTopicReset(topic))return;
+ $('topicResetTitle').textContent='Reiniciar tema '+t.n+' de '+t.m;
+ $('topicResetSync').hidden=!syncReadConfig();
+ $('topicResetStatus').hidden=true;$('topicResetStatus').textContent='';
+ dlg.showModal();
+}
+function resetTopicError(text){
+ const note=$('topicResetStatus');note.textContent=text;note.hidden=false;
+}
+function resetTopicCommitMaps(next,topic,fromWalk,toWalk){
+ const before=db;
+ if(!putResetTopicWalk(topic,toWalk))return false;
+ db=next;
+ if(save())return true;
+ db=before;putResetTopicWalk(topic,fromWalk);return false;
+}
+function resetTopicRefresh(topic,text){
+ topicResetMessage={topic,text};
+ const state=db.guided?.[topic];
+ $('schemaGoStudy').textContent=state?.step==='done'?'Ver sesión completada':state?'Continuar estudio guiado':'Empezar estudio guiado';
+ $('guideOutlineHelp').textContent=state?'Revisa el esquema antes de volver al estudio.':'Primera pasada: revisa el esquema y corrige solo lo que haga falta. Si ya está bien, puedes empezar directamente.';
+ if(page==='Cantes')syncPractice();
+ paintGuideOutlineEdit();
+ $('topicResetNotice')?.scrollIntoView?.({block:'nearest'});
+}
+function commitTopicReset(){
+ const topic=schemaTopic(),dlg=$('topicResetDialog');
+ if(!resetTopicEditing()||!dlg?.open||!canOfferTopicReset(topic))return;
+ if([...voiceFailed.keys()].some(k=>resetTopicDraftKey(k,topic))){
+  resetTopicError('Hay un audio de este tema que no se pudo guardar. Descárgalo antes de reiniciar.');return;
+ }
+ const next={...db}, fields={},archived=[];
+ const walk=resetTopicRawWalk(topic);
+ for(const k of topicResetFields){
+  if(!Object.hasOwn(db[k]||{},topic))continue;
+  fields[k]=db[k][topic];
+  next[k]={...db[k]};delete next[k][topic];
+ }
+ const keys=resetTopicActiveDrafts(topic);
+ if(keys.length){
+  next.practiceDrafts={...db.practiceDrafts};next.voiceDrafts={...db.voiceDrafts};next.voiceTakes={...db.voiceTakes};
+ }
+ for(const key of keys){
+  const audio=voiceDraft(key), transcript=db.practiceDrafts?.[key];
+  const ref=globalThis.crypto?.randomUUID?.()||'reset-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+  next.voiceTakes[key]=[{ref,audio,transcript:transcript||'',at:audio?.at||Date.now()},...voiceTakes(key)];
+  archived.push([key,ref]);
+  delete next.practiceDrafts[key];delete next.voiceDrafts[key];
+ }
+ next.topicResetUndo={topic,fields,walk,archived};
+ if(!resetTopicCommitMaps(next,topic,walk,null)){resetTopicError('No se pudo reiniciar. Tu progreso sigue como estaba.');return;}
+ dlg.close();
+ resetTopicRefresh(topic,'Tema reiniciado. Puedes volver a empezar o deshacer el reinicio antes de avanzar.');
+ $('schemaResetUndo')?.focus({preventScroll:true});
+}
+function undoTopicReset(){
+ const topic=schemaTopic(),undo=availableTopicResetUndo(topic);
+ if(!resetTopicEditing()||!undo)return;
+ const next={...db};
+ for(const k of topicResetFields)if(Object.hasOwn(undo.fields,k))next[k]={...db[k],[topic]:undo.fields[k]};
+ if(undo.archived.length){
+  next.practiceDrafts={...db.practiceDrafts};next.voiceDrafts={...db.voiceDrafts};next.voiceTakes={...db.voiceTakes};
+ }
+ for(const [key,ref] of undo.archived){
+  const rows=voiceTakes(key),saved=rows.find(x=>x.ref===ref);
+  if(saved.audio)next.voiceDrafts[key]=saved.audio;
+  if(saved.transcript)next.practiceDrafts[key]=saved.transcript;
+  const rest=rows.filter(x=>x.ref!==ref);
+  if(rest.length)next.voiceTakes[key]=rest;else delete next.voiceTakes[key];
+ }
+ delete next.topicResetUndo;
+ if(!resetTopicCommitMaps(next,topic,resetTopicRawWalk(topic),undo.walk)){
+  topicResetMessage={topic,text:'No se pudo deshacer el reinicio. El tema no ha cambiado.'};paintTopicResetOptions();return;
+ }
+ resetTopicRefresh(topic,'Progreso anterior recuperado.');
+ $('schemaResetOpen')?.focus({preventScroll:true});
+}
 function paintGuideOutlineEdit(){
+ paintTopicResetOptions();
  if(schemaWalk&&schemaView?.edit){paintSchemaWalk();return;}
  $('schemaWalk').hidden=true;$('guideOutlineRows').hidden=false;$('guideOutlineHelp').hidden=false;
  const topic=schemaTopic(),all=sectionList(topic), edit=!!schemaView?.edit;
  const ids=edit?[]:guidedSequence(topic), g=guidedState(), current=guidedActive?g?.ids[g?.index]:null;
  const node=(s)=>{
   const fallback=!edit&&!ids.includes(s.id)?outlineDescendants(all,s.id).find(k=>ids.includes(k.id)):null;
-  const kind=outlineEditorialType(all,s,topic);
+  const kind=outlineEditorialType(all,s,topic)+(headingCotejo(topic,s)?' · Cotejado':'');
   const hint=guidedActive&&Object.hasOwn(g?.results||{},s.id)?' · Recorrido':'';
   const display=outlineShownLabel(topic,s),children=guidedChildren(all,s.id), title=`${esc(display)}<small>${esc(kind+hint+(fallback?' · empieza en '+fallback.label:''))}</small>`;
   const control=edit?`<span class="schema-node-title">${title}</span><button type="button" class="guide-outline-pencil" aria-label="Editar: ${esc(s.label)}" data-part="${esc(s.id)}" onclick="openOutlineEdit('edit',this.dataset.part,true)" ${schemaBulk?'hidden':''}>✎</button>`:`<button type="button" data-part="${esc(s.id)}" ${s.id===current?'aria-current="true"':''} aria-label="Ir a: ${esc(s.label)}" onclick="goToGuidedPart(this.dataset.part)">${title}</button>`;
@@ -4248,7 +4479,7 @@ function paintGuideOutlineEdit(){
  const visible=all.length?'<ul class="guide-outline-list">'+orderedGuideRoots(all).map(node).join('')+'</ul>':edit?'<p>Todavía no hay epígrafes. Puedes añadir uno o importar tus apuntes en Ajustes.</p>':'<p>Todavía no hay apartados para practicar.</p>';
  const off=db.outlineHidden?.[topic]||{}, allRaw=edit&&!schemaBulk?[...automaticSections(topic),...manualOnly(topic)]:[];
  const hidden=allRaw.filter(s=>Object.hasOwn(off,s.id));
- $('guideOutlineRows').innerHTML=visible+(hidden.length?`<details><summary>Apartados quitados (${hidden.length})</summary><ul class="guide-outline-list">${hidden.map(s=>`<li><button type="button" data-part="${esc(s.id)}" onclick="setGuideOutlineHidden(this.dataset.part,false)">Restaurar: ${esc(s.label)}</button></li>`).join('')}</ul></details>`:'');
+ $('guideOutlineRows').innerHTML=visible+(edit&&!schemaBulk?extraCotejoHeadings(topic,all):'')+(hidden.length?`<details><summary>Apartados quitados (${hidden.length})</summary><ul class="guide-outline-list">${hidden.map(s=>`<li><button type="button" data-part="${esc(s.id)}" onclick="setGuideOutlineHidden(this.dataset.part,false)">Restaurar: ${esc(s.label)}</button></li>`).join('')}</ul></details>`:'');
  if(edit){
   $('schemaEditTools').hidden=false;
   $('schemaWalkStart').hidden=!all.length||!!schemaBulk;
@@ -4581,7 +4812,7 @@ function guidedMarkedParagraphs(){
  const d={topic,scopeOverride:scope,sourceText:raw,rows,sourceOffsets:parsed.map(x=>x.off),paraKeys:docParaKeys(rows)};
  return rows.flatMap((_,i)=>{
   const info=docSourcePatchInfo(d,i), omitted=docRowOmitted(d,i,info),article=docIsLiteral(info);
-  return omitted||article||info?.rec?.omit===false?[{raw:info.before,text:info.rec?.after??info.before,offset:parsed[i].off,n:i+1,omitted,article,key:d.paraKeys[i],explicit:info.rec?.omit===false}]:[];
+  return omitted||article||info?.rec?.omit===false?[{raw:info.before,text:shownDocText(info),offset:parsed[i].off,n:i+1,omitted,article,key:d.paraKeys[i],explicit:info.rec?.omit===false}]:[];
  });
 }
 function strictArticleTokens(text){
@@ -4606,7 +4837,7 @@ function guidedFilteredSource(ref,marks){
   if(!spans.length)return ref;
   const rows=spans.map(x=>x.text),d={topic,scopeOverride:activeReadingPart(),sourceText:raw,rows,sourceOffsets:spans.map(x=>x.off),paraKeys:docParaKeys(rows)};
   // All edits use the unchanged source offsets, applied from the end back.
-  const chunks=spans.map((p,i)=>omittedOffsets.has(p.off)?'\n\n':docSourcePatchInfo(d,i)?.rec?.after??p.text);
+  const chunks=spans.map((p,i)=>omittedOffsets.has(p.off)?'\n\n':shownDocText(docSourcePatchInfo(d,i),p.text));
   let text=raw;
   for(let i=spans.length-1;i>=0;i--){
    const p=spans[i];if(chunks[i]!==p.text)text=text.slice(0,p.off)+chunks[i]+text.slice(p.off+p.text.length);
@@ -5815,14 +6046,14 @@ function evaluationReport(text, source, sourceLabel){
 }
 let oralEvalSeq=0;
 function confirmedFullReference(topic){
- if(!walkIsReady(topic))return null;
+ if(!walkIsReady(topic)&&!activeCotejo(topic))return null;
  const all=sectionList(topic),byId=new Map(all.map(x=>[x.id,x])),spans=[],articles=[];
  let text='';
  for(const id of guidedSequence(topic)){
   const node=byId.get(id),d=outlineBodyDoc(topic,id);
   if(!d?.rows.length)continue;
   const parts=d.rows.flatMap((row,i)=>{
-   const info=docSourcePatchInfo(d,i),used=info?.rec?.after??row;
+   const info=docSourcePatchInfo(d,i),used=shownDocText(info,row);
    if(!used.trim()||docRowOmitted(d,i,info))return [];
    if(docIsLiteral(info))articles.push({label:node.label,n:i+1,text:used});
    return [used];
@@ -5845,7 +6076,7 @@ async function evaluateCante(){
  const confirmed=prefer&&!section?confirmedFullReference($('ct').value):null;
  const prepared=prefer&&!confirmed?practiceReadingModel(section):null;
  const reference=alt||(prefer?confirmed?.text??prepared?.text??'':base);
- const label=alt?'texto alternativo':confirmed?'tu primera pasada confirmada':prefer?readingDescription(prepared):section?'texto de este epígrafe':'texto del tema (OCR o versión editada)';
+ const label=alt?'texto alternativo':confirmed?(walkIsReady($('ct').value)?'tu primera pasada confirmada':'tus apuntes cotejados con el escaneo'):prefer?readingDescription(prepared):section?'texto de este epígrafe':'texto del tema (OCR o versión editada)';
  const file=$('evalAudio').files?.[0]||(voiceRow&&voiceRow.id===voiceDraft()?.id?voiceRow.blob:null);
  status.textContent='';report.innerHTML='';
  if(!text&&!file){status.textContent='Pega la transcripción o añade un audio.';return}
