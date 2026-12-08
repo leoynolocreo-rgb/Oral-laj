@@ -503,11 +503,14 @@ html[data-theme=dark] #schemaTouchBar{--touch-surface:#181c22}
 #guideOutlineDialog[data-touch-drag] #schemaTouchBar{visibility:hidden;pointer-events:none}
 #schemaTouchBar .row{gap:.3rem;flex-wrap:wrap}
 #schemaTouchBar button{min-height:44px;margin:0}
+#schemaDropChoices:not([hidden]){display:flex;flex-wrap:wrap;gap:.3rem}
+#schemaTouchHelp{margin-bottom:.35rem}
 #schemaTouchBar button[aria-pressed=true]{border:2px solid currentColor;font-weight:780}
 [data-touch-picked]{outline:2px dashed currentColor;outline-offset:-3px}
 [data-touch-target=inside]{outline:3px solid currentColor;outline-offset:-4px}
 [data-touch-target=before]{box-shadow:inset 0 4px currentColor}
 [data-touch-target=after]{box-shadow:inset 0 -4px currentColor}
+.schema-lane-prose{list-style:none;margin:.25rem 0}.schema-lane-prose .schema-paragraph{width:100%;text-align:left}.schema-lane-prose .schema-paragraph>span{display:block;-webkit-line-clamp:unset;overflow:visible}
 .schema-group-body>summary{cursor:pointer;font-size:.81rem;padding:.28rem .3rem;min-height:40px}
 #guideOutlineDialog:not([data-extra-edit]) .guide-outline-pencil{display:none}
 #guideOutlineDialog:not([data-extra-edit]) .guide-outline-row:has(.schema-node-title){grid-template-columns:1fr}
@@ -698,7 +701,7 @@ html[data-theme=eink] .doc-editor :is(button,textarea,.doc-edit-source){backgrou
 #subnav button{font-size:clamp(.73rem,3.1vw,.86rem)}
 #subnav button:not(.active){border-style:dashed}
 #subnav[hidden],body.guided-immersive :is(#nav,#subnav),body.mental-immersive :is(#nav,#subnav){display:none!important}
-</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.30</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+</style><header><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.31</small></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -4114,7 +4117,7 @@ function extraCotejoHeadings(topic,all){
 }
 function titleCotejoKey(x){return speechNorm(x).replace(/^\s*(?:[ivxlcdm]{1,6}|\d{1,2}|[a-z])[.)ºª-]\s+/i,'').replace(/[^a-z0-9]+/g,' ').trim();}
 function outlineEditorialType(all,node,topic){
- if(node?.touchKind)return node.touchKind==='subhead'&&outlineDepth(all,node.id)>=2?'Apartado':touchTypes[node.touchKind]||'Apartado';
+ if(node?.touchKind)return touchTypes[node.touchKind]||'Apartado';
  const depth=outlineDepth(all,node.id), evidence=outlineTitleEvidence(topic,node);
  if(depth===0)return 'Epígrafe';
  return depth>=2||/^\s*(?:\d{1,2}|[a-z])[.)ºª]\s+/i.test(evidence)?'Apartado':'Subepígrafe';
@@ -4233,16 +4236,17 @@ function backSchemaWalk(){
 function schemaTopic(){return schemaView?.topic||$('ct')?.value}
 function schemaBodyKey(id){return schemaTopic()+':'+id}
 function schemaPickKey(id,i){return JSON.stringify([id,i])}
+function outlineParagraphButton(d,node,i){
+ const row=d.rows[i],info=docSourcePatchInfo(d,i),rec=info?.rec,role=rec?.role||guessDocRole(d,i),copy=shownDocText(info,row);
+ const checked=schemaBulk?.selected.has(schemaPickKey(node.id,i)),omit=docRowOmitted(d,i,info);
+ return `<button type="button" class="schema-paragraph" data-touch-card data-role="${esc(role)}" data-node="${esc(node.id)}" data-index="${i}" onclick="chooseSchemaParagraph(this)" aria-label="${schemaBulk?'Seleccionar':'Párrafo'} ${i+1} de ${esc(node.label)}" ${schemaBulk?'aria-pressed="'+!!checked+'"':''}><small><span class="schema-check" aria-hidden="true">${checked?'✓ ':''}</span>Párrafo ${i+1} ${role!=='normal'?'· '+esc(docRoleLabels[role]):''}${omit?' · Fuera del cante':docIsLiteral(info)&&role!=='article'?' · Literal':''}${esc(cotejoBadge(info))}</small><span>${esc(copy||'Sin texto en tu copia')}</span></button>`;
+}
 function outlineBodyPanel(topic,node){
  const d=outlineBodyDoc(topic,node.id);if(!d?.rows.length)return '';
- const open=schemaView?.hub?schemaView.hub.bodies.has(node.id):openSchemaBodies.has(schemaBodyKey(node.id));
+ const open=openSchemaBodies.has(schemaBodyKey(node.id));
  return `<details class="schema-body" data-node="${esc(node.id)}" ${open?'open':''} ontoggle="rememberSchemaBody(this)">
   <summary>Desarrollo · ${d.rows.length} ${d.rows.length===1?'párrafo':'párrafos'}</summary>
-  <div class="schema-body-rows">${d.rows.map((row,i)=>{
-   const info=docSourcePatchInfo(d,i),rec=info?.rec,role=rec?.role||guessDocRole(d,i),copy=shownDocText(info,row);
-   const checked=schemaBulk?.selected.has(schemaPickKey(node.id,i)),omit=docRowOmitted(d,i,info);
-   return `<button type="button" class="schema-paragraph" data-touch-card data-role="${esc(role)}" data-node="${esc(node.id)}" data-index="${i}" onclick="chooseSchemaParagraph(this)" aria-label="${schemaBulk?'Seleccionar':'Editar'} párrafo ${i+1} de ${esc(node.label)}" ${schemaBulk?'aria-pressed="'+!!checked+'"':''}><small><span class="schema-check" aria-hidden="true">${checked?'✓ ':''}</span>Párrafo ${i+1} ${role!=='normal'?'· '+esc(docRoleLabels[role]):''}${omit?' · Fuera del cante':docIsLiteral(info)&&role!=='article'?' · Literal':''}${esc(cotejoBadge(info))}</small><span>${esc(copy||'Sin texto en tu copia')}</span></button>`;
-  }).join('')}</div>
+  <div class="schema-body-rows">${d.rows.map((row,i)=>outlineParagraphButton(d,node,i)).join('')}</div>
  </details>`;
 }
 function rememberSchemaBody(d){
@@ -4621,17 +4625,18 @@ function undoTopicReset(){
  $('schemaResetOpen')?.focus({preventScroll:true});
 }
 /* A layout layer: original OCR, paragraph keys and recordings stay in place. */
-const touchTypes={title:'Título',epigraph:'Epígrafe',subhead:'Subepígrafe',normal:'Contenido'};
+const touchTypes={title:'Título',epigraph:'Epígrafe',subhead:'Subepígrafe',part:'Apartado',normal:'Desarrollo'};
+function touchNodeKind(n,all){return n?.touchKind||(n?.parent?(outlineDepth(all,n.id)>=2?'part':'subhead'):'epigraph')}
 const touchClosed=new Set();
 let touchPlan=null,touchGesture=null,touchClickUntil=0,touchSuppressed=null,touchUndo=null;
 function touchLayout(topic){return db.outlineTouch?.[topic]||{}}
 function touchSourceId(owner,info){return owner+'|'+info.key}
 function pickedOutlinePart(topic,el){
- if(el?.dataset.part){const n=sectionList(topic).find(x=>x.id===el.dataset.part);return n?{id:n.id,kind:n.touchKind||(!n.parent?'epigraph':'subhead'),label:n.label}:null}
+ if(el?.dataset.part){const all=sectionList(topic), n=all.find(x=>x.id===el.dataset.part);return n?{id:n.id,kind:touchNodeKind(n,all),label:n.label}:null}
  const owner=el?.dataset.node,i=Number(el?.dataset.index),d=outlineBodyDoc(topic,owner),info=docSourcePatchInfo(d,i);
  if(!info)return null;
  const from=d.origin?.[i]?.owner||owner;
- return {row:touchSourceId(from,info),from,owner,key:info.key,before:info.before,kind:'normal',label:shownDocText(info).trim().replace(/\s+/g,' '),i};
+ return {row:d.origin?.[i]?.row||touchSourceId(from,info),from,owner,key:info.key,before:info.before,kind:'normal',label:shownDocText(info).trim().replace(/\s+/g,' '),i};
 }
 function touchTopicReady(){return !!(schemaView?.edit&&!schemaWalk&&!schemaBulk&&!guidedActive&&!voiceSession&&$('guideOutlineDialog')?.open)}
 function touchedBody(topic,node,base){
@@ -4655,34 +4660,78 @@ function touchedBody(topic,node,base){
   const at=m.after?rows.findIndex(x=>x.row===m.after):-1;
   rows.splice(at>=0?at+1:m.first?0:rows.length,0,a);
  }
+ const ordered=laneOrdered(rows.map(a=>({...a,entity:'p:'+a.row})),state.lanes?.[node.id]);
  let text='';const offsets=[];
- for(const a of rows){if(text)text+='\n\n';offsets.push(text.length);text+=a.v;}
- return {...base,sourceText:text,rows:rows.map(a=>a.v),sourceOffsets:offsets,paraKeys:docParaKeys(rows.map(a=>a.v)),origin:rows};
+ for(const a of ordered){if(text)text+='\n\n';offsets.push(text.length);text+=a.v;}
+ return {...base,sourceText:text,rows:ordered.map(a=>a.v),sourceOffsets:offsets,paraKeys:docParaKeys(ordered.map(a=>a.v)),origin:ordered};
 }
 function touchedSectionBody(topic,id){
  const st=touchLayout(topic);return Object.values(st.rows||{}).some(p=>p.from===id||p.host===id)||!!st.groups?.[id]?.promoted;
+}
+function touchRowEntity(d,i,node){
+ const origin=d.origin?.[i];
+ return 'p:'+(origin?.row||touchSourceId(origin?.owner||node,docSourcePatchInfo(d,i)));
+}
+function laneOrdered(first,preferred){
+ if(!preferred?.length)return first;
+ const each=new Map(first.map(x=>[x.entity,x])), out=[];
+ for(const id of preferred)if(each.has(id)){out.push(each.get(id));each.delete(id);}
+ return [...out,...each.values()];
+}
+function outlineLane(topic,parent,children=guidedChildren(sectionList(topic),parent.id)){
+ const d=outlineBodyDoc(topic,parent.id);
+ const rows=d?d.rows.map((_,i)=>({entity:touchRowEntity(d,i,parent.id),d,i})):[]; 
+ return laneOrdered([...rows,...children.map(child=>({entity:'n:'+child.id,child}))],touchLayout(topic).lanes?.[parent.id]);
+}
+function hubLaneHtml(topic,node,children,renderNode){
+ const lane=outlineLane(topic,node,children);if(!lane.length)return '';
+ return `<details class="schema-group-body schema-lane" data-touch-group="${esc(node.id)}" ${schemaView.hub.groups.has(node.id)?'open':''} ontoggle="touchGroupOpen(this)"><summary>${lane.length} ${lane.length===1?'bloque':'bloques'}</summary><ul>${lane.map(x=>x.child?renderNode(x.child):'<li class="schema-lane-prose">'+outlineParagraphButton(x.d,node,x.i)+'</li>').join('')}</ul></details>`;
 }
 function touchGroupOpen(el){
  const h=schemaView?.hub;if(h){if(el.open)h.groups.add(el.dataset.touchGroup);else h.groups.delete(el.dataset.touchGroup);return;}
  const key=schemaTopic()+':'+el.dataset.touchGroup;
  if(el.open)touchClosed.delete(key);else touchClosed.add(key);
 }
-function touchFastMarkup(){return '<div id="schemaTouchBar" role="group" aria-label="Cambiar tipo o mover bocadillo" hidden><div id="schemaTouchHelp" role="status"></div><div class="row"><button type="button" data-touch-kind="title" onclick="pickTouchKind(this.dataset.touchKind)">Título</button><button type="button" data-touch-kind="epigraph" onclick="pickTouchKind(this.dataset.touchKind)">Epígrafe</button><button type="button" data-touch-kind="subhead" onclick="pickTouchKind(this.dataset.touchKind)">Subepígrafe</button><button type="button" data-touch-kind="normal" onclick="pickTouchKind(this.dataset.touchKind)">Contenido</button><button id="hubLift" type="button" onclick="hubLiftPicked()" hidden>Subir un nivel</button><button type="button" onclick="editTouchPicked()">Editar texto</button><button id="schemaTouchCancel" type="button" onclick="finishSchemaTouch()">Cancelar</button></div></div>'}
+function touchFastMarkup(){
+ return `<div id="schemaTouchBar" role="group" aria-label="Cambiar tipo o mover bocadillo" hidden><div id="schemaTouchHelp" role="status"></div><div class="row"><span id="schemaDropChoices" role="group" aria-label="Tipo para este destino" hidden></span><button id="schemaDropRoot" type="button" onclick="queueTouchPlacement({parent:null,root:true,label:'Nivel del tema'})" hidden>Al nivel del tema</button><button id="hubLift" type="button" onclick="hubLiftPicked()" hidden>Subir un nivel</button><button id="schemaTouchEdit" type="button" onclick="editTouchPicked()">Editar texto</button><button id="schemaTouchCancel" type="button" onclick="finishSchemaTouch()">Cancelar</button></div></div>`;
+}
 function beginSchemaTouch(el){
- if(!touchTopicReady()||!el)return false;
+ if(!touchTopicReady()||!el||touchPlan?.pending)return false;
  const src=pickedOutlinePart(schemaTopic(),el);if(!src)return false;
- touchPlan={topic:schemaTopic(),src,kind:src.kind,el,selected:false};
+ if(touchPlan)finishSchemaTouch();
+ touchPlan={topic:schemaTopic(),src,kind:src.kind,el,pending:null};
  el.setAttribute('data-touch-picked','');paintTouchBar();
  return true;
+}
+function touchKindsAt(dest,plan=touchPlan){
+ if(!plan?.src.row)return [];
+ if(dest.root)return ['title','epigraph'];
+ const all=sectionList(plan.topic),parent=all.find(n=>n.id===dest.parent);
+ if(!parent)return [];
+ if(outlineDepth(all,parent.id)>=3)return ['normal'];
+ const kind=touchNodeKind(parent,all);
+ return kind==='title'?['normal','epigraph','subhead','part']:kind==='epigraph'?['normal','subhead','part']:['normal','part'];
 }
 function paintTouchBar(){
  const bar=$('schemaTouchBar');if(!bar)return;
  bar.hidden=!touchPlan;
  if(!touchPlan)return;
- const p=touchPlan;
- $('hubLift').hidden=!p.src.id||!sectionList(p.topic).find(x=>x.id===p.src.id)?.parent;
- $('schemaTouchHelp').textContent=p.selected?'Arrastra o toca dónde colocarlo.':'Elige el tipo o arrastra el bocadillo.';
- bar.querySelectorAll('[data-touch-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.touchKind===p.kind)));
+ const p=touchPlan, destination=p.pending;
+ $('hubLift').hidden=!!destination||!p.src.id||!sectionList(p.topic).find(x=>x.id===p.src.id)?.parent;
+ $('schemaDropRoot').hidden=!!destination||!p.src.row;
+ $('schemaTouchEdit').hidden=!!destination;
+ $('schemaTouchHelp').textContent=destination?(destination.root?'¿Qué tipo de encabezado es?':'En «'+destination.label+'»: ¿qué es este párrafo?'):'Arrastra el bocadillo o toca su destino.';
+ const box=$('schemaDropChoices');box.hidden=!destination;
+ box.innerHTML=destination?touchKindsAt(destination,p).map(k=>`<button type="button" data-touch-kind="${k}" onclick="pickTouchKind(this.dataset.touchKind)">${touchTypes[k]}</button>`).join(''):'';
+}
+function queueTouchPlacement(dest){
+ if(!dest||!touchPlan||touchPlan.pending||!touchTopicReady())return false;
+ if(!touchPlan.src.row)return applyTouchPlacement(dest);
+ const allowed=touchKindsAt(dest,touchPlan);
+ if(!allowed.length)return false;
+ touchPlan.pending=dest;paintTouchBar();
+ $('schemaDropChoices').querySelector('button')?.focus({preventScroll:true});
+ return true;
 }
 function editTouchPicked(){
  const p=touchPlan;if(!p)return;
@@ -4690,9 +4739,10 @@ function editTouchPicked(){
  if(src.row)editSchemaParagraph(src.owner,src.i,el);else openOutlineEdit('edit',src.id,true);
 }
 function pickTouchKind(kind){
- if(!touchPlan||!Object.hasOwn(touchTypes,kind))return;
- touchPlan.kind=kind;touchPlan.selected=true;paintTouchBar();
- $('guideOutlineRows').classList.add('touch-placing');
+ const dest=touchPlan?.pending;
+ if(!dest||!touchKindsAt(dest).includes(kind))return;
+ touchPlan.kind=kind;
+ applyTouchPlacement(dest);
 }
 function finishSchemaTouch(){
  touchPlan?.el?.removeAttribute('data-touch-picked');touchPlan=null;
@@ -4700,18 +4750,26 @@ function finishSchemaTouch(){
  clearTouchTarget();paintTouchBar();
 }
 function touchDestination(el,y,plan=touchPlan){
- if(!el||!plan)return null;
+ if(!el||!plan||plan.pending)return null;
  const d=pickedOutlinePart(plan.topic,el);
  if(!d||d.id&&d.id===plan.src.id||d.row&&d.row===plan.src.row)return null;
- if(!d.id){if(plan.kind!=='normal')return null;return {parent:d.owner,after:d.row,label:d.label}}
  const rect=el.getBoundingClientRect(),edge=rect.height>0?(y-rect.top)/rect.height:.5;
- if(plan.kind==='normal')return {parent:d.id,label:d.label};
- const all=sectionList(plan.topic),node=all.find(n=>n.id===d.id);
+ const all=sectionList(plan.topic);
+ if(!d.id){
+  const host=all.find(n=>n.id===d.owner);
+  return host?{parent:host.id,label:host.label,anchor:'p:'+d.row,before:edge<.5}:null;
+ }
+ const node=all.find(n=>n.id===d.id);
  if(!node)return null;
+ const parent=all.find(n=>n.id===node.parent);
+ if(plan.src.row){
+  if((edge<.23||edge>.79)&&parent)return {parent:parent.id,label:parent.label,sibling:node.id,anchor:'n:'+node.id,before:edge<.23};
+  return {parent:d.id,label:d.label};
+ }
  if(plan.kind==='title')return {parent:null,sibling:node.id,before:edge<.5,label:d.label};
  if(edge<.22||edge>.79){
-  if(plan.kind==='subhead'&&!node.parent)return {parent:d.id,label:d.label};
-  return {parent:node.parent||null,sibling:node.id,before:edge<.5,label:d.label};
+  if((plan.kind==='subhead'||plan.kind==='part')&&!node.parent)return {parent:d.id,label:d.label};
+  return {parent:node.parent||null,sibling:node.id,anchor:'n:'+node.id,before:edge<.5,label:d.label};
  }
  return {parent:d.id,label:d.label};
 }
@@ -4720,34 +4778,38 @@ function applyTouchPlacement(dest){
  const p=touchPlan;
  if(!dest||!p||!touchTopicReady())return false;
  const topic=p.topic,src=p.src,all=sectionList(topic),byId=new Map(all.map(x=>[x.id,x]));
- const state=touchLayout(topic),next={...state,groups:{...state.groups},rows:{...state.rows},order:{...state.order}};
+ const state=touchLayout(topic),next={...state,groups:{...state.groups},rows:{...state.rows},order:{...state.order},lanes:{...state.lanes}};
  const old={layout:db.outlineTouch?.[topic],parents:db.outlineParents?.[topic],manual:db.epigrafes?.[topic],hidden:db.outlineHidden?.[topic]};
  const parents={...old.parents},hidden={...old.hidden},manual=[...manualOnly(topic)];
  const parent=byId.get(dest.parent);
  if(dest.parent&&!parent)return false;
  const source=byId.get(src.id);
  if(src.id&&(!source||dest.parent===src.id||outlineDescendants(all,src.id).some(n=>n.id===dest.parent))){touchStatus('No se puede meter un grupo dentro de sí mismo.');return false}
+ let entity='';
  if(p.kind==='normal'){
   if(!parent){touchStatus('Suelta el contenido dentro de un apartado.');return false}
   if(src.row){
-   next.rows[src.row]={from:src.from,host:parent.id,before:src.before,after:dest.after||'',first:!dest.after};
+   entity='p:'+src.row;
+   next.rows[src.row]={from:src.from,host:parent.id,before:src.before,after:dest.anchor?.startsWith('p:')&&!dest.before?dest.anchor.slice(2):'',first:!dest.anchor};
   }else{
    // Do not turn a practiced section into a paragraph or discard its children.
    const own=baseOutlineBodyDoc(topic,source,all);
    if(own.rows.length||guidedChildren(all,source.id).length||savedReading(topic,source.id)||db.cantes.some(c=>c.id===topic&&c.sectionId===source.id)){
     touchStatus('Ese grupo tiene contenido o cantes. Muévelo como grupo para conservarlos.');return false;
    }
-   next.rows['node:'+source.id]={from:source.id,host:parent.id,before:source.label,after:dest.after||'',first:!dest.after,fromTitle:true};
+   entity='p:node:'+source.id;
+   next.rows['node:'+source.id]={from:source.id,host:parent.id,before:source.label,after:'',first:true,fromTitle:true};
    hidden[source.id]=true;
   }
-  openSchemaBodies.add(topic+':'+parent.id);schemaView?.hub?.bodies.add(parent.id);
+  openSchemaBodies.add(topic+':'+parent.id);schemaView?.hub?.bodies.add(parent.id);schemaView?.hub?.groups.add(parent.id);
  }else{
-  if(p.kind==='subhead'&&!parent&&!dest.allowRoot){touchStatus('Coloca el subepígrafe dentro de su epígrafe.');return false;}
+  if((p.kind==='subhead'||p.kind==='part')&&!parent&&!dest.allowRoot){touchStatus('Coloca el subepígrafe dentro de su epígrafe.');return false;}
   if(p.kind==='title'&&parent){touchStatus('Coloca el título entre los grupos principales.');return false;}
   const depth=parent?outlineDepth(all,parent.id)+1:0;
   const height=source?Math.max(0,...outlineDescendants(all,source.id).map(x=>outlineDepth(all,x.id)-outlineDepth(all,source.id))):0;
   if(depth+height>3){touchStatus('No hay espacio para otro nivel debajo de ese grupo.');return false;}
   const id=source?.id||'touch-'+outlineHash(src.row+':'+src.before);
+  entity='n:'+id;
   if(!source){
    if(!src.label||src.label.length>170){touchStatus('Para convertirlo en título, acorta primero el texto del bocadillo.');return false}
    if(byId.has(id)||manual.some(v=>v.id===id)){touchStatus('Ese bocadillo ya tiene su propio grupo.');return false}
@@ -4761,6 +4823,16 @@ function applyTouchPlacement(dest){
   siblings.splice(i<0?siblings.length:i+(dest.before?0:1),0,id);
   next.order[parent?.id||'$root']=siblings;
   if(parent){touchClosed.delete(topic+':'+parent.id);schemaView?.hub?.groups.add(parent.id);}
+ }
+ if(parent&&entity){
+  const sourceEntity=src.row?'p:'+src.row:'n:'+src.id;
+  const lane=outlineLane(topic,parent).map(x=>x.entity).filter(x=>x!==entity&&x!==sourceEntity);
+  const anchor=dest.anchor||(dest.sibling?'n:'+dest.sibling:'');
+  const at=lane.indexOf(anchor), own=src.row?lane.indexOf('n:'+src.owner):-1;
+  lane.splice(at>=0?at+(dest.before?0:1):p.kind!=='normal'&&own>=0?own+1:lane.length,0,entity);
+  next.lanes[parent.id]=lane;
+  const names=lane.filter(k=>k.startsWith('n:')).map(k=>k.slice(2));
+  if(names.length)next.order[parent.id]=names;
  }
  db.outlineTouch??={};db.outlineParents??={};db.epigrafes??={};db.outlineHidden??={};
  db.outlineTouch[topic]=next;db.outlineParents[topic]=parents;db.epigrafes[topic]=manual;db.outlineHidden[topic]=hidden;
@@ -4787,14 +4859,14 @@ function clearTouchTarget(){
 function findTouchCard(el){return el?.closest?.('[data-touch-card]')}
 function beginTouchGesture(el,x,y,id,touch){
  const card=findTouchCard(el);
- if(!touchTopicReady()||!card||touchGesture)return;
+ if(!touchTopicReady()||!card||touchGesture||touchPlan?.pending)return;
  const g={card,x,y,id,touch,active:false,dragging:false};
  touchGesture=g;
  g.timer=setTimeout(()=>{
   if(touchGesture!==g||!g.card.isConnected)return;
-  g.active=touchPlan?.el===card&&touchPlan.selected||beginSchemaTouch(card);
+  g.active=touchPlan?.el===card||beginSchemaTouch(card);
  },390);
- if(touchPlan?.el===card&&touchPlan.selected){g.active=true;clearTimeout(g.timer);}
+ if(touchPlan?.el===card){g.active=true;clearTimeout(g.timer);}
 }
 function touchMove(x,y,ev){
  const g=touchGesture;if(!g)return;
@@ -4823,7 +4895,7 @@ function endTouchGesture(ev,cancel=false){
  clearTimeout(g.timer);touchGesture=null;$('schemaTouchGhost')?.remove();$('guideOutlineDialog')?.removeAttribute('data-touch-drag');
  if(g.active&&ev?.cancelable)ev.preventDefault();
  if(g.active){touchClickUntil=Date.now()+320;touchSuppressed=g.card;}
- if(g.dragging&&!cancel&&g.dest)applyTouchPlacement(g.dest);
+ if(g.dragging&&!cancel&&g.dest)queueTouchPlacement(g.dest);
  else if(g.dragging)clearTouchTarget();
 }
 document.addEventListener('touchstart',e=>{if(e.touches.length!==1){endTouchGesture(null,true);return}const t=e.changedTouches[0];beginTouchGesture(e.target,t.clientX,t.clientY,t.identifier,true);},{passive:true,capture:true});
@@ -4838,11 +4910,11 @@ document.addEventListener('click',e=>{
  const card=findTouchCard(e.target);
  if(!card||!touchTopicReady())return;
  if(card===touchSuppressed&&Date.now()<touchClickUntil){touchClickUntil=0;e.preventDefault();e.stopImmediatePropagation();return}
- if(schemaView?.hub?.tapEdit&&!touchPlan?.selected){e.preventDefault();e.stopImmediatePropagation();beginSchemaTouch(card);return;}
- if(!touchPlan?.selected)return;
+ if(touchPlan?.pending){e.preventDefault();e.stopImmediatePropagation();return;}
+ if(!touchPlan){if(schemaView?.hub?.tapEdit){e.preventDefault();e.stopImmediatePropagation();beginSchemaTouch(card);}return;}
  const r=card.getBoundingClientRect(),y=e.detail?e.clientY:r.top+r.height/2;
  const dest=touchDestination(card,y);
- if(dest){e.preventDefault();e.stopImmediatePropagation();applyTouchPlacement(dest);}
+ if(dest){e.preventDefault();e.stopImmediatePropagation();queueTouchPlacement(dest);}
 },true);
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&touchPlan){e.stopImmediatePropagation();e.preventDefault();finishSchemaTouch();}
@@ -4861,6 +4933,7 @@ function paintGuideOutlineEdit(){
   const hint=guidedActive&&Object.hasOwn(g?.results||{},s.id)?' · Recorrido':'';
   const display=outlineShownLabel(topic,s),children=guidedChildren(all,s.id), title=`${esc(display)}<small>${esc(kind+hint+(fallback?' · empieza en '+fallback.label:''))}</small>`;
   const control=edit?`<button type="button" class="schema-node-title" data-touch-card data-part="${esc(s.id)}" onclick="toggleTouchGroup(this)" title="Mantén pulsado para mover" aria-expanded="${!!(schemaView?.hub?.groups.has(s.id)||schemaView?.hub?.bodies.has(s.id))}">${title}</button><button type="button" class="guide-outline-pencil" aria-label="Editar: ${esc(s.label)}" data-part="${esc(s.id)}" onclick="openOutlineEdit('edit',this.dataset.part,true)" ${schemaBulk?'hidden':''}>✎</button>`:`<button type="button" data-part="${esc(s.id)}" ${s.id===current?'aria-current="true"':''} aria-label="Ir a: ${esc(s.label)}" onclick="goToGuidedPart(this.dataset.part)">${title}</button>`;
+  if(edit&&schemaView?.hub)return `<li><div class="guide-outline-row">${control}</div>${hubLaneHtml(topic,s,children,node)}</li>`;
   const nested=children.length?'<ul>'+children.map(node).join('')+'</ul>':'';
   const branch=edit&&nested?`<details class="schema-group-body" data-touch-group="${esc(s.id)}" ${schemaView?.hub?(schemaView.hub.groups.has(s.id)?'open':''):(touchClosed.has(topic+':'+s.id)?'':'open')} ontoggle="touchGroupOpen(this)"><summary>${children.length} ${children.length===1?'apartado':'apartados'}</summary>${nested}</details>`:nested;
   return `<li><div class="guide-outline-row">${control}</div>${edit?outlineBodyPanel(topic,s):''}${branch}</li>`;
@@ -5695,8 +5768,8 @@ function paintGuidedPanel(){
  const topic=$('ct').value, order=guidedSequence(topic), at=order.indexOf(part?.id);
  const previous=at>0?all.find(p=>p.id===order[at-1]):null;
  const next=all.find(p=>p.id===g.ids[g.index+1]);
- const labelPart=p=>p?.parent?'Subepígrafe':(guidedChildren(all,p?.id).length?'Introducción':'Epígrafe');
- const kind=parent?'Subepígrafe':g.intro?'Introducción':'Epígrafe';
+ const labelPart=p=>p?(p.parent?outlineEditorialType(all,p,topic):(guidedChildren(all,p.id).length?'Introducción':outlineEditorialType(all,p,topic))):'';
+ const kind=parent?outlineEditorialType(all,part,topic):g.intro?'Introducción':part?outlineEditorialType(all,part,topic):'Epígrafe';
  const passed=g.ids.filter(id=>Number.isFinite(g.results?.[id])).length;
  card.toggleAttribute('data-guide-take',g.step==='attempt'&&!!(g.captured||voiceDraft()));
  const step=['reading','repeat','attempt'].indexOf(g.step);
@@ -5729,7 +5802,7 @@ function paintGuidedPanel(){
    <div class="guide-checks guide-open-reps"><button id="guideRep" type="button" onclick="guidedMark()">✓ He repetido una vez más</button><button type="button" class="primary" onclick="guidedReady()">Ya estoy lista para grabar</button></div>
    ${g.laps?.length?`<details class="guide-compact"><summary>Tiempo de cada vuelta</summary><ol start="${Math.max(1,g.reps-g.laps.length+1)}">${g.laps.map(t=>`<li>${guidedTimeLabel(t)}</li>`).join('')}</ol>${observedDifficultyHtml($('ct').value)}</details>`:''}`;tickGuidedRep();return;
  }
- const prompt=parent?'Ahora canta el subepígrafe':g.intro?'Ahora canta solo la introducción del epígrafe':'Ahora canta el epígrafe';
+ const prompt=g.intro?'Ahora canta solo la introducción del epígrafe':'Ahora canta el '+kind.toLocaleLowerCase('es');
  const result=r?.noCriteria?'No quedan ideas evaluables en esta referencia.':
   r?(r.passed?'Coincide en lo esencial.':r.missedArticles?.length?'Revisa el fragmento literal marcado.':r.citations?.length&&r.grade>=guidedPassGrade?'Coincide en las ideas; revisa alguna cita.':r.matched?'Coincide en parte.':'No he detectado las ideas principales.'):'';
  const label=`<strong id="guideCurrent">${prompt}: ${esc(part?.label||'')}</strong>`;
