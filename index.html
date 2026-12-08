@@ -1223,7 +1223,12 @@ html[data-theme] .schema-paragraph[data-read-full]>span,html[data-theme] .schema
 #docSubheadingAction[hidden]{display:none}
 #docSubheadingAction button{min-height:44px;margin:0}
 #docSubheadingNote{color:var(--studio-subtle);font-size:.85em}
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.52</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+
+#docJoinAction{display:flex;align-items:center;gap:.45rem .7rem;flex-wrap:wrap;margin:.1rem 0 .85rem}
+#docJoinAction[hidden]{display:none}
+#docJoinAction button{min-height:44px;margin:0}
+#docJoinNote{color:var(--studio-subtle);font-size:.85em}
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.53</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -3316,6 +3321,7 @@ function docEditorDialog(){return `
      <div id="docSourcePad" hidden>
       <label>Texto del párrafo<textarea id="docSourceInput" oninput="captureDocSourceEdit()"></textarea></label>
       <div id="docSubheadingAction" hidden><button type="button" onpointerdown="keepDocInputFocused(event)" onclick="createDocSubheading()">Crear subepígrafe</button><small id="docSubheadingNote" aria-live="polite"></small></div>
+      <div id="docJoinAction" hidden><button type="button" onpointerdown="keepDocInputFocused(event)" onclick="joinDocWithNext()">Unir con el siguiente</button><small id="docJoinNote" aria-live="polite"></small></div>
       <label>Tipo de párrafo<select id="docSourceRole" onchange="captureDocSourceEdit()"><option value="">Automático</option><option value="heading">Título</option><option value="epigraph">Epígrafe</option><option value="subhead">Subepígrafe</option><option value="normal">Contenido</option><option value="list">Enumeración</option><option value="article">Artículo (literal)</option></select></label>
       <label id="docSourceUseLabel" hidden>Para el cante<select id="docSourceUse" onchange="captureDocSourceEdit()"><option value="keep">Incluir</option><option value="omit">Dejar fuera</option></select></label>
       <div class="row"><button class="primary" type="button" onclick="saveDocSourceEdit()">Guardar corrección</button><button type="button" onclick="cancelDocSourceEdit()">Cancelar edición</button></div>
@@ -4545,6 +4551,8 @@ function openDocSourceEdit(){
  $('docSourceInput').value=value;$('docSourceRole').value=role;
  $('docSubheadingAction').hidden=!d.schema;
  $('docSubheadingNote').textContent='Selecciona el título. Si no seleccionas nada, se usa la primera línea.';
+ $('docJoinAction').hidden=!docNeighborForJoin(d);
+ $('docJoinNote').textContent='Combina estos dos párrafos en un solo bloque.';
  $('docSourceRole').options[0].textContent='Automático ('+docRoleLabels[guessDocRole(d)]+')';
  paintDocParagraph();
  $('docSourceInput').focus({preventScroll:true});
@@ -4584,6 +4592,66 @@ function createDocSubheading(){
  }
  d.sourceEdit=null;
  d.createdSubheading='touch-'+outlineHash(src.row+':'+src.before);
+ $('docEditor').close();
+}
+
+function docNeighborForJoin(d=docEdit){
+ if(!d?.schema||!d.sourceEdit||!touchTopicReady()||d.topic!==schemaTopic())return null;
+ const all=sectionList(d.topic),owner=all.find(n=>n.id===d.section),i=d.sourceEdit.index;
+ if(!owner||i!==d.page)return null;
+ const info=docSourcePatchInfo(d,i);
+ if(!info)return null;
+ const row=touchRowEntity(d,i,owner.id),lane=outlineLane(d.topic,owner,guidedChildren(all,owner.id));
+ const at=lane.findIndex(x=>x.entity===row),cur=at<0?null:lane[at],next=at<0?null:lane[at+1];
+ if(!cur||!next||next.child)return null;
+ const other=docSourcePatchInfo(next.d,next.i);
+ if(!other)return null;
+ const heading=x=>['heading','title','epigraph','subhead','part'].includes(x);
+ if(heading(d.sourceEdit.role||info.rec?.role||guessDocRole(d,i))||
+    heading(other.rec?.role||guessDocRole(next.d,next.i)))return null;
+ const check=docSourcePatchInfo(cur.d,cur.i);
+ if(check?.key!==info.key||check.before!==info.before)return null;
+ return {owner,info,other,cur,next,lane};
+}
+function joinOcrParagraphText(first,second){
+ let a=first.trimEnd(),b=second.trimStart();
+ // A soft hyphen explicitly marks a word broken by the renderer/OCR.
+ // Visible hyphens may be meaningful, so keep them attached.
+ if(a.endsWith('\u00ad'))return a.slice(0,-1)+b;
+ return a+(/[-‐‑]$/.test(a)&&/^\p{L}/u.test(b)?'':' ')+b;
+}
+function joinDocWithNext(){
+ const d=docEdit, status=$('docJoinNote'),t=$('docSourceInput');
+ if(!d?.sourceEdit||!status||!t)return;
+ captureDocSourceEdit();
+ const q=docNeighborForJoin(d);
+ if(!q){status.textContent='No hay otro párrafo de desarrollo justo después.';return;}
+ const {owner,info,other,cur,next,lane}=q,edit=d.sourceEdit;
+ const literal=edit.role==='article'?true:edit.startRole==='article'&&edit.role!==edit.startRole?false:!!docIsLiteral(info);
+ const omitNext=docRowOmitted(next.d,next.i,other),literalNext=!!docIsLiteral(other);
+ if(edit.omit!==omitNext||literal!==literalNext){
+  status.textContent='Los párrafos tienen marcas de evaluación distintas. Iguala esas marcas antes de unirlos.';return;
+ }
+ const first=t.value.trim(),second=shownDocText(other).trim();
+ if(!first||!second){status.textContent='Los dos párrafos deben tener texto.';return;}
+ const joined=joinOcrParagraphText(first,second);
+ if(joined.length>Math.max(40000,info.before.length+other.before.length+1)){status.textContent='Este párrafo es demasiado largo para unirlo.';return;}
+ const topic=d.topic,old=db.outlineTouch?.[topic],state=old||{};
+ const layout={...state,rows:{...state.rows},lanes:{...state.lanes}};
+ const a=cur.entity.slice(2),b=next.entity.slice(2),key='join:'+outlineHash(a+'|'+b);
+ if(!a||!b||a===b||layout.rows[key]){status.textContent='No se ha podido unir sin duplicar el texto.';return;}
+ const from1=cur.d.origin?.[cur.i]?.owner||owner.id,from2=next.d.origin?.[next.i]?.owner||owner.id;
+ layout.rows[a]={...layout.rows[a],from:from1,host:owner.id,before:info.before,heading:true};
+ layout.rows[b]={...layout.rows[b],from:from2,host:owner.id,before:other.before,heading:true};
+ const role=edit.role||(!edit.startRole?info.rec?.role:'')||'';
+ layout.rows[key]={from:from1,host:owner.id,before:joined,fromTitle:true,fragment:{role,omit:edit.omit||info.rec?.omit!==undefined||other.rec?.omit!==undefined?edit.omit:undefined,literal:literal||info.rec?.literal!==undefined||other.rec?.literal!==undefined?literal:undefined}};
+ layout.lanes[owner.id]=lane.filter(x=>x.entity!==next.entity).map(x=>x.entity===cur.entity?'p:'+key:x.entity);
+ db.outlineTouch??={};db.outlineTouch[topic]=layout;
+ if(!save()){
+  if(old===undefined)delete db.outlineTouch[topic];else db.outlineTouch[topic]=old;
+  status.textContent='No se pudo guardar. Tu texto sigue abierto.';return;
+ }
+ d.sourceEdit=null;d.joinedRow=key;
  $('docEditor').close();
 }
 
@@ -5184,7 +5252,11 @@ function clearDocEditor(dialog){
  docEdit=null;
  if(source&&$('guideOutlineDialog')?.open&&schemaView?.topic===source.topic){
   paintGuideOutlineEdit();
-  if(source.createdSubheading){
+  if(source.joinedRow){
+   const b=[...$('guideOutlineRows').querySelectorAll('.schema-paragraph')].find(x=>x.dataset.node===source.section&&pickedOutlinePart(source.topic,x)?.row===source.joinedRow);
+   b?.focus({preventScroll:true});b?.scrollIntoView?.({block:'nearest'});
+   touchStatus('Párrafos unidos. Puedes deshacerlo.');
+  }else if(source.createdSubheading){
    const b=[...$('guideOutlineRows').querySelectorAll('[data-part]')].find(x=>x.dataset.part===source.createdSubheading);
    b?.focus({preventScroll:true});b?.scrollIntoView?.({block:'nearest'});
   }else [...$('guideOutlineRows').querySelectorAll('.schema-paragraph')].find(x=>x.dataset.node===source.section&&+x.dataset.index===source.page)?.focus({preventScroll:true});
