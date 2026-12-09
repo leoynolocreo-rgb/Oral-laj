@@ -1691,6 +1691,16 @@ html[data-theme=light] .exam-feedback-laws[data-exam-flagged=true]{border-color:
  html[data-study-mirror].exam-call-open #practiceCard[data-exam-call] #examSelfShelf:not(:has(>:not([hidden]))){display:none}
 }
 @media(max-width:649px){#studyMirrorRail,#studyMirrorToggle{display:none!important}}
+
+ .pl-summary{margin:1.35rem 0 .4rem;padding:1rem;border:1px solid var(--studio-line,#d4d4d8);border-radius:1rem;background:var(--studio-card,#fff);min-width:0}
+ .pl-summary h3{margin:0 0 .75rem}.pl-summary-dates{display:flex;flex-wrap:wrap;gap:.55rem 1rem}
+ .pl-summary-dates label{display:flex;align-items:center;gap:.45rem}.pl-summary-dates input{max-width:100%;margin:0}
+ .pl-summary-scroll{overflow:auto;max-width:100%}.pl-summary table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:clamp(.72rem,2.4vw,.94rem)}
+ .pl-summary th,.pl-summary td{padding:.52rem .3rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--studio-line,#d4d4d8);overflow-wrap:anywhere}
+ .pl-summary th:first-child{width:24%}.pl-summary th:last-child{width:13%}.pl-summary tbody small{display:block;margin-top:.16rem;line-height:1.45}
+ .pl-summary tfoot{background:var(--studio-soft,rgba(120,120,128,.13))}.pl-summary tfoot th,.pl-summary tfoot td{border-bottom:0}
+ .pl-summary caption.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ @media(max-width:540px){.pl-summary{padding:.65rem}.pl-summary-dates{gap:.4rem .8rem}.pl-summary th,.pl-summary td{padding:.4rem .2rem}}
  .pl-simple-selector>h2{margin:.45rem 0 .85rem}.pl-simple-selector .pl-check-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}.pl-simple-selector .pl-grid-week{max-width:31rem;width:100%}
  .pl-grid-week{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.5rem;align-items:end}
  .pl-grid-week label{min-width:0}.pl-grid-week input{width:100%;box-sizing:border-box}
@@ -1713,7 +1723,7 @@ html[data-theme=light] .exam-feedback-laws[data-exam-flagged=true]{border-color:
  .pl-mode-cover h2{margin:.25rem 0}.pl-mode-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.5rem .85rem}
  .pl-mode-fields label{min-width:0}.pl-mode-fields input{width:100%;box-sizing:border-box}
  .pl-mode-check{display:flex;gap:.45rem;align-items:center;margin:.7rem 0}.pl-mode-check input{width:auto;margin:0}.pl-mode-result details{margin:.65rem 0}
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.84</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button><button type="button" id="studyMirrorToggle" onclick="switchStudyMirror()" aria-pressed="false" hidden>Activar espejo</button></div></header><div id="oralWorkspace" class="study-mirror-column"><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><aside id="studyMirrorRail" aria-label="Espejo fijo de estudio" hidden>
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.85</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button><button type="button" id="studyMirrorToggle" onclick="switchStudyMirror()" aria-pressed="false" hidden>Activar espejo</button></div></header><div id="oralWorkspace" class="study-mirror-column"><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><aside id="studyMirrorRail" aria-label="Espejo fijo de estudio" hidden>
  <div id="studyMirrorIdle"><video id="studyMirrorVideo" autoplay muted playsinline disablepictureinpicture disableremoteplayback aria-label="Vista en directo de la cámara frontal"></video></div>
  <div id="studyMirrorCapture" hidden></div>
  <small id="studyMirrorStatus" role="status" hidden></small>
@@ -2342,7 +2352,7 @@ function undoPlanningAdjustment(fromPrep=false){
  $('adjNotice').textContent='Reparto anterior recuperado.';$(fromPrep?'prepAdjOpen':'adjOpen')?.focus({preventScroll:true});
 }
 
-let manualPlanDraft=null,planningGoalShown=false,manualPlanSaved='';
+let manualPlanDraft=null,planningGoalShown=false,manualPlanSaved='', planningSummaryRange=null;
 function planningGoalRange(){
  const c=db.goals?.coverage,g=db.goals?.gridRange;
  if(coverageOk(c))return {start:c.start,due:c.due,grace:c.grace};
@@ -2458,7 +2468,9 @@ function paintManualPlan(){
   return `<label class="pl-check-cell${elsewhere&&!locked?' pl-check-elsewhere':''}" title="${esc(locked?'Ya está hecho':elsewhere?'También figura en la semana del '+nice(other.get(t.id)[0]):'Tema '+t.n)}">
    <input type="checkbox" aria-label="${esc(s)} tema ${t.n}${locked?', hecho':elsewhere?', otra semana':''}" value="${t.id}" ${d.selected.has(t.id)?'checked':''} ${locked?'disabled':''} onchange="toggleManualPlan(this)"><span>${t.n}</span></label>`;
  }).join('')}</div></fieldset>`).join('')}</div>
- <div class="pl-grid-foot"><p id="plManualStatus" role="status">${d.selected.size} temas seleccionados</p><button class="primary" id="saveManualWeek" type="button" onclick="saveManualPlan()">Guardar semana</button></div>`;
+ <div class="pl-grid-foot"><p id="plManualStatus" role="status">${d.selected.size} temas seleccionados</p><button class="primary" id="saveManualWeek" type="button" onclick="saveManualPlan()">Guardar semana</button></div>
+ ${page==='Planning'?planningSummaryMarkup():''}`;
+ paintPlanningSummary();
  if(d.focus==='date')$('plManualWeek')?.focus({preventScroll:true});if(manualPlanSaved===d.w){$('plManualStatus').textContent='Semana guardada · '+d.selected.size+' temas';manualPlanSaved='';}
 }
 function manualPlanChangeAllowed(){
@@ -2468,10 +2480,66 @@ function manualPlanChangeAllowed(){
 }
 function manualPlanWeekChange(el){if(!manualPlanDraft)return;if(!validDate(el.value)||!manualPlanChangeAllowed()){el.value=manualPlanDraft.w;return}loadManualPlan(el.value)}
 function stepManualPlan(dir){if(manualPlanChangeAllowed())loadManualPlan(offset(manualPlanDraft.w,dir*7))}
+function planningSummaryBounds(){
+ const w=manualPlanDraft.w;
+ return planningSummaryRange||{from:w,to:offset(w,6)};
+}
+function planningSummaryMarkup(){
+ const {from,to}=planningSummaryBounds();
+ return `<section class="pl-summary" aria-labelledby="planSummaryTitle">
+ <h3 id="planSummaryTitle">Resumen semanal</h3>
+ <div class="pl-summary-dates">
+ <label>Desde <input id="plSummaryFrom" type="date" value="${from}" onchange="changePlanningSummary(this,'from')"></label>
+ <label>Hasta <input id="plSummaryTo" type="date" value="${to}" onchange="changePlanningSummary(this,'to')"></label>
+ </div>
+ <p class="study-helper">Se incluyen semanas completas, de jueves a miércoles. Si un tema se repite, solo suma una vez al total del periodo.</p>
+ <div id="plSummaryResults"></div></section>`;
+}
+function changePlanningSummary(el,edge){
+ if(!manualPlanDraft)return;
+ if(!validDate(el.value)){el.value=planningSummaryBounds()[edge];return}
+ const {from,to}=planningSummaryBounds();
+ const weekStart=weeklyKey(el.value),weekEnd=offset(weekStart,6);
+ planningSummaryRange=edge==='from'
+  ?{from:weekStart,to:weekStart>to?weekEnd:to}
+  :{from:weekEnd<from?weekStart:from,to:weekEnd};
+ $('plSummaryFrom').value=planningSummaryRange.from;
+ $('plSummaryTo').value=planningSummaryRange.to;
+ paintPlanningSummary();
+}
+function planningSummaryData(from,to,d,plans){
+ const weekly=new Map();
+ for(const [w,rows] of Object.entries(plans||{})){
+  if(!validDate(w)||w<from||w>to||!Array.isArray(rows)||w===d.w)continue;
+  const ids=new Set(rows.map(r=>r?.id));if(ids.size)weekly.set(w,ids);
+ }
+ if(d.w>=from&&d.w<=to)weekly.set(d.w,d.selected);
+ const rangeIds=new Set(), bySubject=ids=>subjects.map((_,i)=>topics.filter(t=>t.i===i&&ids.has(t.id)).map(t=>t.n));
+ const rows=[...weekly].sort(([a],[b])=>a.localeCompare(b)).map(([w,ids])=>{
+  const groups=bySubject(ids);
+  groups.forEach((nums,i)=>nums.forEach(n=>rangeIds.add(i+'-'+n)));
+  return {w,groups,total:groups.reduce((n,g)=>n+g.length,0)};
+ });
+ return {rows,groups:bySubject(rangeIds),total:rangeIds.size};
+}
+function paintPlanningSummary(){
+ const el=$('plSummaryResults'),d=manualPlanDraft;if(!el||!d)return;
+ const {from,to}=planningSummaryBounds(), data=planningSummaryData(from,to,d,db.plans);
+ const renderGroup=nums=>`<td><b>${nums.length} ${nums.length===1?'tema':'temas'}</b><small>${nums.length?nums.join(', '):'—'}</small></td>`;
+ const draft=d.w>=from&&d.w<=to&&(new Set(d.rows.map(r=>r.id)).size!==d.selected.size||d.rows.some(r=>!d.selected.has(r.id)));
+ el.innerHTML=`${draft?'<p class="study-helper">El resumen incluye la selección sin guardar.</p>':''}
+ <div class="pl-summary-scroll" tabindex="0" role="region" aria-label="Tabla de temas por semana"><table>
+ <caption class="sr-only">Temas previstos del ${nice(from)} al ${nice(to)}</caption>
+ <thead><tr><th scope="col">Semana</th>${subjects.map(s=>`<th scope="col">${esc(s)}</th>`).join('')}<th scope="col">Total</th></tr></thead>
+ <tbody>${data.rows.map(r=>`<tr><th scope="row">${nice(r.w)}–${nice(offset(r.w,6))}</th>${r.groups.map(renderGroup).join('')}<td><b>${r.total}</b></td></tr>`).join('')||'<tr><td colspan="5">Sin temas previstos en este periodo.</td></tr>'}</tbody>
+ <tfoot><tr><th scope="row">Total del periodo</th>${data.groups.map(g=>`<td><b>${g.length}</b></td>`).join('')}<td><b>${data.total}</b></td></tr></tfoot>
+ </table></div>`;
+}
 function toggleManualPlan(el){
  const d=manualPlanDraft;if(!d)return;
  if(el.checked)d.selected.add(el.value);else d.selected.delete(el.value);
  $('plManualStatus').textContent=d.selected.size+' temas seleccionados';
+ paintPlanningSummary();
 }
 function saveManualPlan(){
  const d=manualPlanDraft,status=$('plManualStatus');if(!d||!status)return;
@@ -2519,7 +2587,7 @@ function visualPlanning(plan,compact=false){
    ${manualPlanningDialogMarkup()}
   </section>
   ${actualToday?`<div class="pl-today-brief"><div><strong>Hoy</strong><span>${actualToday.items.length?actualToday.items.filter(x=>!x.done).length+' pendientes de '+actualToday.items.length:'Sin temas asignados'}</span></div><button onclick="jumpVisualToday()">Ver hoy ↓</button></div>`:pickedCurrent?'':`<div class="pl-today-brief"><div><strong>Otra tanda</strong><span>El ritmo de estudio sigue mostrando el día real de hoy.</span></div><button onclick="selection=null;render()">Tanda actual</button></div>`}
-  ${compact?'':`<details class="study-disclosure"><summary>Ritmo y ajustes de repaso</summary><div class="pl-scenario">${scenarioBanner()}</div><div class="pl-pace">${pacePanel()}</div></details>`}
+  ${compact?'':`<details class="study-disclosure"><summary>Ritmo y ajustes de repaso</summary><div class="pl-scenario">${scenarioBanner()}</div></details>`}
   <section class="pl-agenda" aria-label="Temas por día"><div class="pl-agenda-head"><div><p class="pl-overline">DE JUEVES A MIÉRCOLES</p><h2>Temas por día</h2></div><small>${all.length} en la tanda</small></div>
     ${planningShareMarkup()}
     ${!all.length?`<p class="pl-empty">Todavía no hay temas en esta tanda. ${compact?'Usa Ver propuesta para organizar los temas.':'Genera el planning o elige un ritmo para empezar.'}</p>`:''}
@@ -3285,7 +3353,7 @@ function studioRing(done,total){
 }
 
 const oralNavGroups=[
- {id:'planning',title:'Planning',home:'Planning',pages:[['Inicio','Ritmo de hoy'],['Planning','Semana'],['Objetivos','Objetivos']]},
+ {id:'planning',title:'Planning',home:'Planning',pages:[['Inicio','Inicio'],['Planning','Semana'],['Objetivos','Objetivos']]},
  {id:'cante',title:'Cante',home:'Cantes',pages:[['Cantes','Practicar']]},
  {id:'temario',title:'Temario',home:'Temario',pages:[['Temario','Temario']]},
  {id:'radiografia',title:'Radiografía',home:'Radiografía',pages:[['Radiografía','Radiografía']]},
@@ -3315,7 +3383,7 @@ function studioSettingsIcons(root){
  const glyphs=['ajustes','ink','spark','temario','exam','planning','temario','ink','schema','schema'];
  for(const [i,h] of [...root.querySelectorAll(':scope > section > h2')].entries())h.insertAdjacentHTML('afterbegin',studioIcon(glyphs[i]||'ajustes'));
 }
-function render(){restoreStudyMirrorPanels();roundRelease();queueMicrotask(()=>{loadTopicRoundThumbs();refreshFocusPoints();paintStudyMirror();});if(page!=='Cantes'&&guideClock)guideClockPause();if(page!=='Cantes')document.body?.classList?.remove('guided-immersive','mental-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); paintMainNavigation();let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){
+function render(){restoreStudyMirrorPanels();roundRelease();queueMicrotask(()=>{loadTopicRoundThumbs();refreshFocusPoints();paintStudyMirror();});if(page!=='Cantes'&&guideClock)guideClockPause();if(page!=='Cantes')document.body?.classList?.remove('guided-immersive','mental-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); paintMainNavigation();let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>`; }if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){
  v.innerHTML='<section class="pl-simple-selector" aria-labelledby="planSimpleTitle"><h2 id="planSimpleTitle">Planning</h2><div id="plManualBody"></div></section>';
  const progressStart=window.oralStudyProgressStart();
  const w=selection||(progressStart>today()?weeklyKey(progressStart):week());
