@@ -1259,7 +1259,25 @@ html[data-theme] .schema-paragraph[data-read-full]>span,html[data-theme] .schema
 #practiceCard[data-hub-exam]:not(:has(#canteCapture:not([hidden]))) .exam-audio-import{display:block;margin:.75rem 0 .45rem}
 .exam-audio-import summary{min-height:44px;cursor:pointer;align-content:center;color:var(--studio-subtle)}
 .exam-audio-import input{max-width:100%}
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.60</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+#voiceMirror[hidden]{display:none}
+#voiceMirror{min-width:0;margin:.8rem auto 0;width:min(100%,16rem);display:grid;gap:.32rem}
+#voiceMirror video{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#16181d;border-radius:.72rem;transform:scaleX(-1)}
+#voiceMirror header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;color:inherit;background:none;padding:0;box-shadow:none;border:0}
+#voiceMirror header strong{font-size:.875rem}
+#voiceMirror button{min-height:44px;font-size:.8rem;padding:.3rem .6rem}
+#voiceMirror small{font-size:.75rem;line-height:1.2}
+@media(min-width:730px){#voiceMirror{margin-left:0}}
+@media(max-height:520px){#voiceMirror{width:min(100%,12rem)}}
+#voiceCaption[hidden],#voiceReviewField[hidden],#voiceReviewText[hidden]{display:none}
+#voiceCaption{margin:.5rem auto 0;width:min(100%,36rem);border-radius:.7rem;padding:.65rem .85rem;background:#1a2030;color:#fbfbff}
+#voiceCaption small{display:block;color:#ced5eb;font-size:.74rem;margin:0 0 .25rem}
+#voiceCaptionText{margin:0;color:inherit;font-size:clamp(1.05rem,3.8vw,1.42rem);line-height:1.35;overflow-wrap:anywhere}
+#voiceReviewDialog{width:min(calc(100vw - 1.5rem),48rem);border-radius:1rem}
+#voiceReviewText,#voiceReviewField{width:100%;margin-block:1rem;font:inherit;font-size:clamp(1.1rem,3vw,1.36rem);line-height:1.72;overflow-wrap:anywhere}
+#voiceReviewText p{margin:0 0 .95em}
+#voiceReviewField{min-height:45vh;resize:vertical}
+#voiceReviewOpen[hidden]{display:none}
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.61</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -3619,12 +3637,19 @@ function practiceView(){
      <div class="cante-capture-head"><div class="cante-capture-copy"><p id="captureContext"></p><strong id="captureTitle"></strong><p id="captureKind"></p></div>
       <span class="voice-live" id="voiceLive"><span id="voiceLiveLabel" role="status">Grabando</span><span id="owlCaptureClock" class="owl-capture"><span id="owlCaptureIcon" hidden>${studyOwl()}</span><span id="voiceElapsed" aria-label="Tiempo de grabación">00:00</span></span></span></div>
      <div class="cante-capture-actions"><button id="voicePause" type="button" onclick="pauseVoice()" hidden>Pausar</button><button id="voiceResume" type="button" class="primary" onclick="resumeVoice()" hidden>Reanudar</button><button id="voiceStop" type="button" class="primary" onclick="stopVoice()" hidden>Detener</button><button id="voiceRetry" type="button" onclick="retryVoiceSpeech()" hidden>Reanudar dictado</button></div>
-     <p id="voiceGuide" hidden></p>
+     <div id="voiceMirror" role="region" aria-label="Espejo en directo" hidden>
+      <header><strong>Cámara frontal</strong><button type="button" onclick="closeVoiceMirror()">Cerrar espejo</button></header>
+      <video id="voiceMirrorVideo" aria-label="Vista en directo de la cámara frontal" autoplay muted playsinline disablepictureinpicture disableremoteplayback></video>
+      <small>Solo tú ves la imagen. No se guarda vídeo.</small>
+     </div>
+     <aside id="voiceCaption" aria-label="Subtítulos en directo" hidden><small>Subtítulos en directo</small><p id="voiceCaptionText"></p></aside>
+     <p id="voiceGuide" role="status" hidden></p>
     </div>
     <p class="study-helper" id="voicePrivacy">El audio se guarda en tu dispositivo. El dictado puede procesar tu voz en línea; «Solo audio» no usa ese servicio.</p>
     <p id="voiceSupport" class="study-helper" hidden>Si aquí no hay dictado automático, toca el micrófono del teclado en «Tu transcripción».</p>
     <p id="voiceStatus" class="study-helper" role="status"></p><p id="voiceInterim" class="study-helper" aria-hidden="true"></p>
-   <button id="guidedVoiceDetails" class="guide-link" type="button" aria-controls="guideTakeDetails" aria-expanded="false" onclick="toggleGuidedVoiceDetails()">Ver transcripción y audio</button>
+   <button id="voiceReviewOpen" type="button" class="guide-link" onclick="openVoiceReview()" hidden>Transcripción</button>
+   <button id="guidedVoiceDetails class="guide-link" type="button" aria-controls="guideTakeDetails" aria-expanded="false" onclick="toggleGuidedVoiceDetails()">Ver transcripción y audio</button>
    <div id="guideTakeDetails" class="guide-take-details">
    <button id="guideReadWrite" type="button" class="guide-link" onclick="revealGuideReadingText()" hidden>Escribir en vez de dictar</button>
    <button id="docEditorOpen" class="doc-edit-entry" type="button" onclick="openDocEditor()">Editar y cotejar</button> <button id="docEditorScanOpen" class="doc-edit-entry" type="button" onclick="openDocEditor('image')">Ver escaneo</button>
@@ -3713,7 +3738,13 @@ function outlineDialogs(){return `
   </dialog>
 `;}
 function docEditorDialog(){return `
-  <dialog id="docEditor" class="cante-edit doc-editor" aria-labelledby="docEditTitle" onclose="clearDocEditor(this)" oncancel="cancelDocEditor(event)">
+  <dialog id="voiceReviewDialog" aria-labelledby="voiceReviewTitle" onclose="$('voiceReviewStatus').textContent=''">
+   <h2 id="voiceReviewTitle" tabindex="-1">Transcripción</h2><p id="voiceReviewPart"></p>
+   <div id="voiceReviewText"></div>
+   <textarea id="voiceReviewField" aria-label="Editar la transcripción" oninput="saveVoiceReview(this)" hidden></textarea>
+   <div class="row"><button id="voiceReviewEdit" type="button" onclick="toggleVoiceReviewEdit()">Editar texto</button><button type="button" class="primary" onclick="$('voiceReviewDialog').close()">Cerrar</button></div><p id="voiceReviewStatus" role="status"></p>
+  </dialog>
+  <dialog id="docEditor class="cante-edit doc-editor" aria-labelledby="docEditTitle" onclose="clearDocEditor(this)" oncancel="cancelDocEditor(event)">
    <header><div class="doc-edit-head"><div><h2 id="docEditTitle" tabindex="-1"></h2><p id="docEditPart"></p></div><button id="docCompactScan" type="button" onclick="toggleCompactDocScan()" hidden>Ver escaneo</button></div>
     <div id="docEditSwitch" class="doc-edit-switch" role="group" aria-label="Vista del editor">
      <button type="button" data-panel="draft" onclick="setDocPanel('draft')">Mi texto</button>
@@ -3810,6 +3841,7 @@ function voiceTranscriptAppend(s,text){
  db.practiceDrafts??={};db.practiceDrafts[s.key]=next;save();
  if(voiceKey()===s.key&&$('transcript')){$('transcript').value=next;paintCanteEvalButton()}
  s.words=true;
+ s.captionText=[s.captionText,fragment].filter(Boolean).join(' ').slice(-1600);
 }
 function voiceSetStatus(s){
  if(voiceKey()!==s.key||!$('voiceStatus'))return;
@@ -3832,7 +3864,9 @@ function voiceEngine(s){
     const result=e.results[i];if(result.isFinal){voiceTranscriptAppend(s,result[0]?.transcript);last=i+1}
     else interim+=result[0]?.transcript||'';
    }
-   if(voiceKey()===s.key&&$('voiceInterim'))$('voiceInterim').textContent=s.pausedAt===null?interim:'';
+   s.interim=s.pausedAt===null?interim:'';
+   if(voiceKey()===s.key&&$('voiceInterim'))$('voiceInterim').textContent=s.openMirror?'':s.interim;
+   paintLiveVoiceCaption(s);
   };
   recog.onerror=e=>{
    if(!usable()||s.stopping||s.pausedAt!==null)return;
@@ -3843,6 +3877,7 @@ function voiceEngine(s){
   recog.onend=()=>{
    if(!usable())return;
    s.recognition=null;s.pauseClosing=false;clearTimeout(s.speechTimeout);clearTimeout(s.pauseLimit);
+   s.interim='';
    if(voiceKey()===s.key&&$('voiceInterim'))$('voiceInterim').textContent='';
    if(s.stopping){voiceMaybeFinish(s);return}
    if(s.pausedAt!==null){voiceButtons();return}
@@ -3899,13 +3934,14 @@ function voiceButtons(){
  stop.textContent=own?.longTake?'Terminar y guardar':'Detener';
  stop.hidden=!own;stop.disabled=!!own?.stopping;
  retry.hidden=!own?.retrySpeech||!own?.rec||!!own?.recognition||!!own?.stopping||own?.pausedAt!=null;
+ paintLiveVoiceCaption(own);paintVoiceReviewEntry(s);
  const paused=own?.pausedAt!=null, canPause=!!own?.started&&!own.pending&&!own.stopping&&(!own.rec||(typeof own.rec.pause==='function'&&typeof own.rec.resume==='function'));
  const pause=$('voicePause'),resume=$('voiceResume');
  if(pause)pause.hidden=!canPause||paused;
  if(resume){resume.hidden=!canPause||!paused;resume.disabled=!!own?.pauseClosing}
  const owlIcon=$('owlCaptureIcon');if(owlIcon)owlIcon.hidden=!(guidedActive||mentalMode);
  const liveLabel=$('voiceLiveLabel');
- if(liveLabel)liveLabel.textContent=own?.stopping?'Guardando…':own?.pending?'Micrófono…':paused?'En pausa':own?.textOnly?'Dictando':'Grabando';
+ if(liveLabel)liveLabel.textContent=own?.stopping?'Guardando…':own?.pending?'Preparando…':paused?'En pausa':own?.textOnly?'Dictando':'Grabando';
  const dock=$('canteCapture'), select=$('canteScopeVoice');
  if(dock){
   dock.hidden=!own;
@@ -3923,7 +3959,10 @@ function voiceButtons(){
  const optional=$('guidedBoard')?.querySelectorAll('button:not(#guidedPracticeSlot button)')||[];
  for(const b of optional)b.disabled=!!s;
  const guide=$('voiceGuide');
- if(guide){guide.hidden=!own?.pending;guide.textContent=own?.pending?'Permite el acceso al micrófono para empezar.':''}
+ if(guide){
+  const note=own&&!own.stopping?(own.pending?(own.openMirror&&!own.noMirror?'Permite el micrófono y la cámara frontal. Solo se graba el audio.':'Permite el micrófono para empezar.'):own.noMirror?'Cámara frontal no disponible. El audio sigue grabándose.':''):'';
+  guide.hidden=!note;guide.textContent=note;
+ }
  $('voiceLive')?.setAttribute?.('data-paused',String(paused));
  paintInkRecorder(own,canPause);
  start.disabled=audio.disabled=!!s;
@@ -4098,7 +4137,125 @@ function nextCantePart(){
 function openNextCantePart(){
  const next=nextCantePart();if(next)chooseOutline(next.id);
 }
+function paintLiveVoiceCaption(s,interim=s?.interim||''){
+ const box=$('voiceCaption'),line=$('voiceCaptionText');
+ if(!box||!line)return;
+ const visible=!!(s?.openMirror&&s.wantWords&&s.started&&!s.stopping);
+ box.hidden=!visible;
+ if(!visible){line.textContent='';return;}
+ const combined=s.pausedAt!==null?'':[
+  String(s.captionText||'').trim(), String(interim||'').trim()
+ ].filter(Boolean).join(' ');
+ // Show only the latest words, never the older recording's draft.
+ const words=combined.split(/\s+/).filter(Boolean);
+ const text=s.pausedAt!==null?'Subtítulos en pausa.':s.retrySpeech&&!interim?'Dictado en pausa. El audio sigue grabándose.':words.slice(-34).join(' ')||'Los subtítulos aparecerán aquí al hablar.';
+ if(line.textContent!==text)line.textContent=text;
+}
+function voiceReviewPart(){
+ const topic=topics.find(t=>t.id===$('ct')?.value);
+ const name=currentSection()?.label||'Tema completo';
+ return (topic?topic.m+' · Tema '+topic.n+' · ':'')+name;
+}
+function voiceReviewChunks(text){
+ return String(text).trim().split(/\n\s*\n/).flatMap(par=>{
+  const out=[], sentences=par.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)|[.!?]+/g)||[par];
+  let buf='';
+  function emit(){if(buf.trim())out.push(buf.trim());buf='';}
+  for(const sentence of sentences){
+   const wide=sentence.trim().split(/\s+/);
+   if(wide.length>72){emit();for(let i=0;i<wide.length;i+=65)out.push(wide.slice(i,i+65).join(' '));continue;}
+   if(buf.length&&(buf.length+sentence.length>420))emit();
+   buf+=(buf?' ':'')+sentence.trim();
+  }
+  emit();return out;
+ });
+}
+function paintVoiceReview(edit=false){
+ const text=$('transcript')?.value||'', read=$('voiceReviewText'), field=$('voiceReviewField');
+ read.replaceChildren();
+ for(const paragraph of voiceReviewChunks(text)){const p=document.createElement('p');p.textContent=paragraph;read.append(p);}
+ if(!read.children.length)read.textContent='Esta toma aún no tiene texto. Puedes pegar o escribir la transcripción.';
+ read.hidden=edit;field.hidden=!edit;field.value=text;
+ $('voiceReviewEdit').textContent=edit?'Volver a lectura':'Editar texto';
+}
+function openVoiceReview(){
+ const d=$('voiceReviewDialog');
+ if(!d||d.open||voiceSession||readingMode||mentalMode||!voiceKey())return;
+ $('voiceReviewPart').textContent=voiceReviewPart();
+ paintVoiceReview(false);d.showModal();$('voiceReviewTitle').focus({preventScroll:true});
+}
+function toggleVoiceReviewEdit(){
+ const edit=$('voiceReviewField').hidden;
+ paintVoiceReview(edit);
+ if(edit)$('voiceReviewField').focus();
+}
+function saveVoiceReview(input){
+ const text=$('transcript');if(!text||voiceSession)return;
+ const before=text.value;text.value=input.value;
+ if(keepPracticeDraft(input.value))$('voiceReviewStatus').textContent='Guardado.';
+ else {text.value=before;$('voiceReviewStatus').textContent='No he podido guardar el cambio. Copia el texto antes de cerrar.';}
+}
+function paintVoiceReviewEntry(s){
+ const b=$('voiceReviewOpen');
+ if(b)b.hidden=!!s||readingMode||!!mentalMode||!(voiceDraft()||voiceFailed.has(voiceKey())||$('transcript')?.value.trim());
+}
+
+let voiceMirrorOwner=null;
+function hideVoiceMirror(session=voiceMirrorOwner){
+ if(!session)return;
+ for(const track of session.stream?.getVideoTracks?.()||[])track.stop();
+ if(voiceMirrorOwner!==session)return;
+ voiceMirrorOwner=null;
+ const v=$('voiceMirrorVideo');
+ if(v){v.pause();v.srcObject=null;}
+ if($('voiceMirror'))$('voiceMirror').hidden=true;
+}
+function closeVoiceMirror(){
+ const session=voiceMirrorOwner;
+ hideVoiceMirror(session);
+ $('voiceStop')?.focus?.({preventScroll:true});
+}
+function showVoiceMirror(s){
+ if(voiceSession!==s||s.stopping||document.hidden){hideVoiceMirror(s);return;}
+ const track=s.stream?.getVideoTracks?.()[0];
+ const v=$('voiceMirrorVideo'), box=$('voiceMirror');
+ if(!track||!v||!box||track.readyState!=='live'||track.getSettings?.().facingMode==='environment'){
+  hideVoiceMirror(s);s.noMirror=!!s.openMirror;return;
+ }
+ try{
+  voiceMirrorOwner=s;
+  v.muted=true;v.defaultMuted=true;v.playsInline=true;
+  v.srcObject=new MediaStream([track]);
+  box.hidden=false;
+  Promise.resolve(v.play()).catch(()=>{if(voiceMirrorOwner===s)voiceMirrorFailed(s);});
+  track.addEventListener('ended',()=>{if(voiceMirrorOwner===s)voiceMirrorFailed(s);},{once:true});
+ }catch{voiceMirrorFailed(s);}
+}
+function voiceMirrorFailed(s){
+ hideVoiceMirror(s);s.noMirror=true;
+ if(voiceSession===s&&!s.stopping)voiceButtons();
+}
+async function requestVoiceMedia(s){
+ if(s.openMirror){
+  const mobile=/iPad|iPhone|iPod|Android/i.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+  try{
+   return await navigator.mediaDevices.getUserMedia({audio:true,video:{
+    facingMode:mobile?{exact:'user'}:{ideal:'user'},width:{ideal:480},height:{ideal:360},frameRate:{ideal:15,max:20}
+   }});
+  }catch{
+   if(voiceSession!==s||s.stopping||document.hidden)return null;
+   s.noMirror=true;
+  }
+ }
+ return navigator.mediaDevices.getUserMedia({audio:true});
+}
+window.addEventListener('pagehide',()=>{
+ const s=voiceSession;
+ if(s){hideVoiceMirror(s);if(!s.stopping)stopVoice();}
+});
+
 function voiceEndTracks(s){
+ hideVoiceMirror(s);
  s.stream?.getTracks?.().forEach(t=>t.stop());
 }
 async function startVoice(wantWords){
@@ -4108,7 +4265,7 @@ async function startVoice(wantWords){
  else if(textOnly)wantWords=true;
  const canAudio=!textOnly&&!!(navigator.mediaDevices?.getUserMedia&&globalThis.MediaRecorder);
  if((!canAudio&&!wantWords)||(wantWords&&!VoiceRecognition)){voiceMessage(longTake?'Este navegador no permite grabar la toma.':'Usa el micrófono del teclado para dictar en el cuadro.');return}
- const s={key,textOnly,longTake,timeMark:0,scope:captureScope(),guided:guidedCaptureTicket(),pending:canAudio,chunks:[],audioDone:!canAudio,requestedAt:Date.now(),wantWords,pausedAt:null,pausedMs:0,pauseClosing:false,
+ const s={key,textOnly,longTake,openMirror:canAudio&&!mentalMode&&(!!currentSection()||longTake),timeMark:0,scope:captureScope(),guided:guidedCaptureTicket(),pending:canAudio,chunks:[],audioDone:!canAudio,requestedAt:Date.now(),wantWords,pausedAt:null,pausedMs:0,pauseClosing:false,
    speechStatus:canAudio?'Permite el acceso al micrófono para empezar.':''};
  voiceSession=s;voiceButtons();voiceSetStatus(s);
  if(!canAudio){
@@ -4118,12 +4275,16 @@ async function startVoice(wantWords){
   return;
  }
  try{
-  s.stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  s.stream=await requestVoiceMedia(s);
+  if(!s.stream){if(voiceSession===s&&!s.stopping)stopVoice();return;}
   if(voiceSession!==s||s.stopping){voiceEndTracks(s);return}
   if(document.hidden){stopVoice();voiceEndTracks(s);return}
+  // Preview and recording never share a video track. The saved container is audio-only.
+  const audio=new MediaStream(s.stream.getAudioTracks());
+  if(!audio.getAudioTracks().length)throw Error('No hay pista de audio');
   let recorder;
-  try{recorder=new MediaRecorder(s.stream,{audioBitsPerSecond:64000})}
-  catch{recorder=new MediaRecorder(s.stream)}
+  try{recorder=new MediaRecorder(audio,{audioBitsPerSecond:64000})}
+  catch{recorder=new MediaRecorder(audio)}
   s.rec=recorder;s.pending=false;
   recorder.ondataavailable=e=>{if(e.data?.size)s.chunks.push(e.data)};
   recorder.onstop=()=>{
@@ -4142,6 +4303,7 @@ async function startVoice(wantWords){
    track.addEventListener('mute',()=>voiceInterrupt(s,'El sistema interrumpió el acceso al micrófono.'),{once:true});
   }
   recorder.start(1000);s.started=Date.now();s.speechStatus='';readingFreshRecording(s);
+  if(s.openMirror&&!s.noMirror)showVoiceMirror(s);
   requestVoiceWake(s);
   if(wantWords)voiceEngine(s);
   voiceSetStatus(s);voiceButtons();armVoiceLimit(s);
@@ -4154,7 +4316,7 @@ async function startVoice(wantWords){
 }
 function stopVoice(){
  const s=voiceSession;if(!s||s.stopping)return;
- s.stopping=true;s.endedAt??=Date.now();clearTimeout(s.limit);clearTimeout(s.speechTimeout);clearTimeout(s.pauseLimit);voiceButtons();
+ s.stopping=true;s.endedAt??=Date.now();hideVoiceMirror(s);clearTimeout(s.limit);clearTimeout(s.speechTimeout);clearTimeout(s.pauseLimit);voiceButtons();
  if(s.pending){voiceSession=null;voiceButtons();voiceMessage('Grabación cancelada.');return}
  if(voiceKey()===s.key)voiceMessage('Guardando…');
  if(s.recognition&&!s.pauseClosing){try{s.recognition.stop()}catch{s.recognition=null}}
@@ -4272,7 +4434,9 @@ async function openSavedVoice(button){
 if(typeof document.addEventListener==='function'){
  document.addEventListener('visibilitychange',()=>{
   const s=voiceSession;
-  if(!document.hidden||!s||s.pending)return;
+  if(!document.hidden||!s)return;
+  hideVoiceMirror(s);
+  if(s.pending){stopVoice();return;}
   if(s.longTake)voiceInterrupt(s,'La grabación se interrumpió al salir de esta pantalla o bloquear el dispositivo.');
   else stopVoice();
  });
@@ -4556,7 +4720,7 @@ function keepPracticeDraft(value){
  db.practiceDrafts??={};const before=db.practiceDrafts[key];
  if(value.trim())db.practiceDrafts[key]=value;else delete db.practiceDrafts[key];
  if(!save()){if(before===undefined)delete db.practiceDrafts[key];else db.practiceDrafts[key]=before;return false}
- paintCanteEvalButton();guidedInvalidate();updateGuideReadingInput();
+ paintCanteEvalButton();guidedInvalidate();updateGuideReadingInput();paintVoiceReviewEntry(voiceSession);
  if(mentalMode==='build')paintMentalDraftSteps();
  if(mentalMode==='recall'){const r=$('mentalResult');if(r)r.textContent='Si corregiste la transcripción, vuelve a comparar.';}
  return true;
