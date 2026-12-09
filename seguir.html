@@ -38,14 +38,19 @@ button[aria-pressed=true]{background:var(--green);color:#142a27;font-weight:670}
 .reader-index-guide{margin:.65rem 0 0}
 .reader-index-guide ol{padding-inline-start:1.55rem;margin:.5rem 0 0}
 .reader-index-guide li{margin:.25rem 0}
+ .follow-help{margin-inline-start:auto;display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit}
+ .follow-help span{display:grid;place-items:center;width:22px;height:22px;border:1px solid currentColor;border-radius:50%;font-weight:750}
+ #followHelp{width:min(33rem,calc(100% - 1.5rem));max-height:calc(100dvh - 2rem);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:.85rem;padding:1rem}
+ #followHelp::backdrop{background:#0008}#followHelp button{min-height:44px}
 </style>
-<header><a href="./">‹ Volver a Oral LAJ</a><h1>Audiolectura</h1></header>
-<main><section aria-labelledby="archiveHeading"><h2 id="archiveHeading">Mis temas de audiolectura</h2><div class="bar"><label>Importar paquete de temas <input id="audioPack" type="file" accept=".zip,application/zip"></label><select id="savedPacks" aria-label="Temas de audiolectura guardados"><option value="">Cargando…</option></select><button id="packOpen" type="button" disabled>Abrir tema</button></div><p id="packStatus" class="note" role="status"></p><small class="note">Los paquetes y enlaces se guardan en este navegador. Conserva tus archivos para usarlos en otro dispositivo.</small></section><details id="setup" open><summary>Elegir archivos de un tema</summary>
-<p class="note">Tus archivos se abren en este navegador. El lector no los sube ni los publica.</p>
+<header><a href="./">‹ Volver a Oral LAJ</a><h1>Audiolectura</h1><button class="follow-help" type="button" aria-label="Ayuda sobre Audiolectura" aria-haspopup="dialog" onclick="document.getElementById('followHelp').showModal()"><span aria-hidden="true">?</span></button></header>
+<dialog id="followHelp" aria-labelledby="followHelpTitle"><h2 id="followHelpTitle">Ayuda sobre Audiolectura</h2><p>Importa el paquete ZIP sin descomprimirlo y elige «Abrir tema». Si usas tus propios archivos, elige el PDF del tema, una nota de voz y una transcripción con tiempos si quieres seguir el audio. El lector no transcribe por sí solo.</p><p>Los paquetes y enlaces se guardan en este navegador; no se suben ni se publican. Conserva los archivos para otros dispositivos.</p><form method="dialog"><button autofocus>Cerrar</button></form></dialog>
+<main><section aria-labelledby="archiveHeading"><h2 id="archiveHeading">Mis temas de audiolectura</h2><div class="bar"><label>Importar paquete de temas <input id="audioPack" type="file" accept=".zip,application/zip"></label><select id="savedPacks" aria-label="Temas de audiolectura guardados"><option value="">Cargando…</option></select><button id="packOpen" type="button" disabled>Abrir tema</button></div><p id="packStatus" class="note" role="status"></p></section><details id="setup" open><summary>Elegir archivos de un tema</summary>
+
 <div class="files">
-<label>PDF con OCR<input id="pdf" type="file" accept=".pdf,application/pdf"><small>Mejor el PDF del tema, no el tomo entero.</small></label>
+<label>PDF con OCR<input id="pdf" type="file" accept=".pdf,application/pdf"></label>
 <label>Nota de voz<input id="srcAudio" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.mp4,.ogg,.webm"></label>
-<label>Transcripción con tiempos<input id="srcCue" type="file" accept=".json,.srt,.vtt"><small>Hace falta para sincronizar. El lector no transcribe por sí solo.</small></label>
+<label>Transcripción con tiempos<input id="srcCue" type="file" accept=".json,.srt,.vtt"></label>
 </div><p id="fileStatus" role="status" class="note"></p>
 </details>
 <div class="player" id="player" hidden>
