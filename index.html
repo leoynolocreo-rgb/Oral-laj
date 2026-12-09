@@ -1382,7 +1382,16 @@ html[data-theme] #practiceCard[data-guided=attempt] #canteCapture:not([hidden]){
  #practiceCard[data-guided=attempt] #canteCapture button:hover{cursor:pointer;outline:1px solid currentColor}
 }
 #practiceCard[data-exam-call] #captureTitle:focus{outline:none}
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.63</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+.focus-points{margin:0 0 .9rem;padding:.9rem 1rem;border:1px solid var(--studio-line);border-radius:1rem;background:var(--studio-panel,transparent)}
+.focus-head{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.focus-head h3,.focus-head p{margin:0}
+.focus-head p,.focus-points small{color:var(--studio-subtle);font-size:.82rem}
+.focus-head strong{font-size:clamp(1.35rem,4vw,2rem);font-variant-numeric:tabular-nums;white-space:nowrap}
+.focus-points summary{cursor:pointer;min-height:44px;align-content:center}
+.focus-points ul{display:grid;gap:.45rem;list-style:none;padding:0}
+.focus-points li{display:flex;justify-content:space-between;align-items:center;gap:.55rem;border-top:1px solid var(--studio-line);padding:.5rem 0}
+.focus-points small{display:block}
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.64</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -2656,7 +2665,7 @@ function studioSettingsIcons(root){
  const glyphs=['ajustes','ink','spark','temario','exam','planning','temario','ink','schema','schema'];
  for(const [i,h] of [...root.querySelectorAll(':scope > section > h2')].entries())h.insertAdjacentHTML('afterbegin',studioIcon(glyphs[i]||'ajustes'));
 }
-function render(){roundRelease();queueMicrotask(()=>loadTopicRoundThumbs());if(page!=='Cantes'&&guideClock)guideClockPause();if(page!=='Cantes')document.body?.classList?.remove('guided-immersive','mental-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); paintMainNavigation();let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}${fullArchiveSettings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${localPackSettings()}${paceConfig()}${pushSettings()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Escaneos del temario</h2><p id="scanCount">Consultando los escaneos guardados…</p><label>Importar los ZIP de apuntes y el índice de páginas <input id="scanZipFiles" type="file" accept=".zip,.json,.gz,application/zip" multiple onchange="importUserScans(this)"></label><p id="scanImportStatus" role="status" aria-live="polite"></p><small>Selecciona los ZIP originales A5 y, si lo tienes, el índice de páginas. No hace falta descomprimirlos. Se guardan en este dispositivo y no se suben a internet.</small></section><section><h2>Cotejo de los apuntes</h2><p id="cotejoStatus" role="status">${cotejoStatusText()}</p><label>Importar el archivo de cotejo<input type="file" accept=".json,application/json" onchange="importarCotejo(this)"></label><small>Corrige erratas confirmadas también en párrafos editados cuando el fragmento aún coincide. Conserva el OCR original, tus marcas y tus cantes. El archivo se guarda solo en este dispositivo.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount();refreshScanCount();studioSettingsIcons(v);void window.OralPushSettings?.()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}if(page==='Radiografía'){v.innerHTML=`<section class="studio-report">${studioOrbit()}<p class="studio-report-kicker">${studioIcon('radiografia')} TU PROGRESO</p><h2>Radiografía</h2><p>Tu tiempo, tus vueltas y las partes que más te cuestan.</p></section><div id="oralInsights"></div>`;window.OralInsights.render($('oralInsights'),{topics})}}let ocrDb;
+function render(){roundRelease();queueMicrotask(()=>{loadTopicRoundThumbs();refreshFocusPoints();});if(page!=='Cantes'&&guideClock)guideClockPause();if(page!=='Cantes')document.body?.classList?.remove('guided-immersive','mental-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); paintMainNavigation();let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}${fullArchiveSettings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${localPackSettings()}${paceConfig()}${pushSettings()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Escaneos del temario</h2><p id="scanCount">Consultando los escaneos guardados…</p><label>Importar los ZIP de apuntes y el índice de páginas <input id="scanZipFiles" type="file" accept=".zip,.json,.gz,application/zip" multiple onchange="importUserScans(this)"></label><p id="scanImportStatus" role="status" aria-live="polite"></p><small>Selecciona los ZIP originales A5 y, si lo tienes, el índice de páginas. No hace falta descomprimirlos. Se guardan en este dispositivo y no se suben a internet.</small></section><section><h2>Cotejo de los apuntes</h2><p id="cotejoStatus" role="status">${cotejoStatusText()}</p><label>Importar el archivo de cotejo<input type="file" accept=".json,application/json" onchange="importarCotejo(this)"></label><small>Corrige erratas confirmadas también en párrafos editados cuando el fragmento aún coincide. Conserva el OCR original, tus marcas y tus cantes. El archivo se guarda solo en este dispositivo.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount();refreshScanCount();studioSettingsIcons(v);void window.OralPushSettings?.()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}if(page==='Radiografía'){v.innerHTML=`<section class="studio-report">${studioOrbit()}<p class="studio-report-kicker">${studioIcon('radiografia')} TU PROGRESO</p><h2>Radiografía</h2><p>Tu tiempo, tus vueltas y las partes que más te cuestan.</p></section><div id="focusPointsPanel"></div><div id="oralInsights"></div>`;window.OralInsights.render($('oralInsights'),{topics})}}let ocrDb;
 /* Local archive. No network I/O; no database replacement or key deletion. */
 const fullArchiveDBs={
  'oral-laj-originals':{texts:openOcrDb},
@@ -4306,6 +4315,78 @@ function paintVoiceReviewEntry(s){
  if(b)b.hidden=!!s||readingMode||!!mentalMode||!(voiceDraft()||voiceFailed.has(voiceKey())||$('transcript')?.value.trim());
 }
 
+const focusAward=10,focusCost=2,focusGrace=20000;
+const focusClock=new Intl.DateTimeFormat('sv-SE',{
+ timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',
+ hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+});
+function focusWhen(ms=Date.now()){
+ const parts=Object.fromEntries(focusClock.formatToParts(ms).map(x=>[x.type,x.value]));
+ const tick=Number(parts.hour)*60+Number(parts.minute);
+ return {day:parts.year+'-'+parts.month+'-'+parts.day, time:parts.hour+':'+parts.minute,
+  block:tick>=540&&tick<840?'mañana':tick>=960&&tick<1200?'tarde':''};
+}
+function focusWeek(day){
+ const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+3)%7);
+ return d.toISOString().slice(0,10);
+}
+function focusData(){
+ const raw=db.focusPoints;
+ return {events:Array.isArray(raw?.events)?raw.events:[],pending:Array.isArray(raw?.pending)?raw.pending:[]};
+}
+function saveFocusPoints(next){
+ const old=db.focusPoints;db.focusPoints=next;
+ if(save())return true;
+ if(old===undefined)delete db.focusPoints;else db.focusPoints=old;
+ return false;
+}
+function queueFocusExit(s,now=Date.now()){
+ if(!s?.started||s.pending||s.stopping||s.pausedAt!==null||s.textOnly||(!s.longTake&&s.guided==null)||!focusWhen(now).block)return false;
+ const topic=s.key?.split(':')[0];if(!topics.some(x=>x.id===topic))return false;
+ const id='salida:'+topic+':'+s.started;
+ const ledger=focusData();
+ if(ledger.pending.some(e=>e.id===id)||ledger.events.some(e=>e.id===id))return false;
+ return saveFocusPoints({...ledger,pending:[...ledger.pending,{id,topic,at:now}]});
+}
+function settleFocusExits(now=Date.now()){
+ const ledger=focusData();if(!ledger.pending.length)return false;
+ const debit=ledger.pending.filter(e=>now-e.at>=focusGrace&&!ledger.events.some(x=>x.id===e.id)).map(x=>({...x,points:-focusCost}));
+ if(!saveFocusPoints({events:[...ledger.events,...debit],pending:[]}))return false;
+ return !!debit.length;
+}
+function recordFocusFinish(r){
+ if(!r?.startedAt||!r?.finishedAt||r.finishedAt<r.startedAt||!focusWhen(r.startedAt).block||!focusWhen(r.finishedAt).block)return false;
+ const ledger=focusData(), id='vuelta:'+r.id;
+ if(ledger.events.some(e=>e.id===id))return false;
+ return saveFocusPoints({...ledger,events:[...ledger.events,{id,topic:r.topic,at:r.finishedAt,points:focusAward}]});
+}
+function voidFocusExit(btn){
+ const id=btn?.dataset.id, ledger=focusData(), row=ledger.events.find(x=>x.id===id);
+ if(!row||row.points!==-focusCost||row.void)return;
+ if(saveFocusPoints({...ledger,events:ledger.events.map(x=>x.id===id?{...x,void:true}:x)}))paintFocusPoints();
+}
+function paintFocusPoints(){
+ const panel=$('focusPointsPanel');
+ if(!panel)return;
+ const key=focusWeek(focusWhen().day),rows=focusData().events.filter(x=>focusWeek(focusWhen(x.at).day)===key);
+ const total=rows.reduce((n,x)=>n+(x.void?0:x.points),0);
+ const details=panel.querySelector('details')?.open;
+ panel.innerHTML=`<section class="focus-points"><div class="focus-head"><div><h3>Puntos de constancia</h3><p>Esta semana · jueves a miércoles</p></div><strong role="status">${total>0?'+':''}${total} pt</strong></div>
+  <p>+10 por una vuelta completa registrada dentro de tu horario. −2 si sales a mitad de grabación y tardas 20 s o más en volver. Pausar no resta.</p>
+  <details ${details?'open':''}><summary>Movimientos y horario</summary><p>09:00–14:00 y 16:00–20:00 · hora peninsular. Solo en este dispositivo.</p>
+  ${rows.length?'<ul>'+[...rows].reverse().map(x=>{
+   const t=topics.find(y=>y.id===x.topic), stamp=focusWhen(x.at);
+   return '<li><span><b>'+esc(x.void?'Salida corregida':x.points>0?'+10 · Vuelta completa':'−2 · Salida durante un cante')+'</b><small>'+esc(nice(stamp.day)+' · '+stamp.time+(t?' · '+t.m+' '+t.n:''))+'</small></span>'+
+    (x.points<0&&!x.void?'<button type="button" class="guide-link" data-id="'+esc(x.id)+'" onclick="voidFocusExit(this)">No fue una salida</button>':'')+'</li>';
+  }).join('')+'</ul>':'<p>Todavía no hay movimientos esta semana.</p>'}
+  </details></section>`;
+}
+function refreshFocusPoints(){
+ if(document.hidden)return;
+ settleFocusExits();paintFocusPoints();
+}
+window.addEventListener('pageshow',refreshFocusPoints);
+
 let pendingExamRound=null,roundConfirmBusy=false;
 const roundImageURLs=new Map();
 const roundRows=topic=>Array.isArray(db.topicRounds?.[topic])?db.topicRounds[topic]:[];
@@ -4334,13 +4415,13 @@ function roundLogicInShot(s,v){
 }
 function trackExamRound(s,audio){
  if(!s.longTake||s.audioError||(!s.userFinished&&!s.reachedLimit)||!s.started||audio.seconds<1)return;
- pendingExamRound={id:audio.id,topic:s.key.split(':')[0],at:iso(new Date(s.endedAt||audio.at)),seconds:audio.seconds,kind:'exam',photo:s.roundPhoto||null,proof:null};
+ pendingExamRound={id:audio.id,topic:s.key.split(':')[0],at:iso(new Date(s.endedAt||audio.at)),seconds:audio.seconds,kind:'exam',startedAt:s.started,finishedAt:s.endedAt||audio.at,photo:s.roundPhoto||null,proof:null};
 }
 function guidedCompletion(topic,g){
  if(!g||g.step!=='done'||!g.sessionId||!g.wholeScope)return null;
  const units=guidedSequence(topic);
  if(!units.length||!units.every(k=>g.work?.[k]==='recorded'&&Number.isFinite(g.results?.[k])))return null;
- return {id:g.sessionId,topic,at:g.completedAt||today(),seconds:(g.elapsed||0)/1000,kind:'guide',photo:null};
+ return {id:g.sessionId,topic,at:g.completedAt||today(),seconds:(g.elapsed||0)/1000,kind:'guide',startedAt:g.focusStarted||0,finishedAt:g.focusFinished||0,photo:null};
 }
 function roundCandidate(kind,topic=$('ct')?.value){
  if(!topic||voiceSession)return null;
@@ -4424,6 +4505,7 @@ async function confirmTopicRound(kind){
    if(storedPhoto)await mentalPhotoValue('delete',file).catch(()=>{});
    throw Error('save');
   }
+  recordFocusFinish(r);
   if(kind==='exam'&&pendingExamRound?.id===r.id)pendingExamRound.photo=null;
   refreshTopicRoundPanel();
  }catch{if(line?.isConnected){line.hidden=false;line.textContent='No he podido guardar la vuelta. Puedes volver a intentarlo.'}}
@@ -4521,7 +4603,7 @@ async function requestVoiceMedia(s){
 }
 window.addEventListener('pagehide',()=>{
  const s=voiceSession;
- if(s){hideVoiceMirror(s);if(!s.stopping)stopVoice();}
+ if(s){queueFocusExit(s);hideVoiceMirror(s);if(!s.stopping)stopVoice();}
 });
 
 function voiceEndTracks(s){
@@ -4708,7 +4790,9 @@ async function openSavedVoice(button){
 if(typeof document.addEventListener==='function'){
  document.addEventListener('visibilitychange',()=>{
   const s=voiceSession;
-  if(!document.hidden||!s)return;
+  if(!document.hidden){refreshFocusPoints();return;}
+  if(!s)return;
+  queueFocusExit(s);
   hideVoiceMirror(s);
   if(s.pending){stopVoice();return;}
   if(s.longTake)voiceInterrupt(s,'La grabación se interrumpió al salir de esta pantalla o bloquear el dispositivo.');
@@ -7936,7 +8020,14 @@ function saveGuided(update,reset=false){
  const now=performance.now(), running=guideClock?.topic===id, oldBest=db.guideBest?.[id];
  const elapsed=(Number(old?.elapsed)||0)+(running?Math.max(0,now-guideClock.at):0);
  g.sessionId=(!reset&&old?.wholeScope===g.wholeScope?old?.sessionId:null)||globalThis.crypto?.randomUUID?.()||'sesion-'+Date.now();
- if(g.step==='done')g.completedAt=old?.step==='done'&&old.completedAt?old.completedAt:today();
+ if(!reset&&old?.sessionId===g.sessionId){
+  if(old.focusStarted&&!g.focusStarted)g.focusStarted=old.focusStarted;
+  if(old.focusLastCante&&!g.focusLastCante)g.focusLastCante=old.focusLastCante;
+ }
+ if(g.step==='done'){
+  g.completedAt=old?.step==='done'&&old.completedAt?old.completedAt:today();
+  g.focusFinished=old?.focusFinished||g.focusLastCante||Date.now();
+ }
  g.timed=reset||(old?.timed===true);
  g.elapsed=reset?0:elapsed;
  g.work=reset?{}:g.work??(old?.wholeScope===g.wholeScope?old?.work:null)??{};
@@ -8103,7 +8194,7 @@ function guidedCaptureTicket(){
 function guidedCaptureDone(s){
  const g=guidedState();
  if(!guidedActive||s.guided==null||g?.step!=='attempt'||s.guided!==g.round||!(s.words||s.blob&&voiceDraft(s.key)))return;
- if(!saveGuided({...g,captured:voiceDraft(s.key)?.id||'speech',captureSignal:globalThis.crypto?.randomUUID?.()||String(Date.now()),review:null}))return;
+ if(!saveGuided({...g,focusStarted:g.focusStarted||s.started,focusLastCante:s.endedAt||Date.now(),captured:voiceDraft(s.key)?.id||'speech',captureSignal:globalThis.crypto?.randomUUID?.()||String(Date.now()),review:null}))return;
  if($('transcript')?.value?.trim())evaluateGuided(true);
  else {paintGuidedPanel();if(!$('practiceCard').hasAttribute('data-guide-details'))toggleGuidedVoiceDetails();}
 }
