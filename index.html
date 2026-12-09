@@ -1565,7 +1565,38 @@ html[data-theme=light] .exam-feedback-laws[data-exam-flagged=true]{border-color:
 @media(max-width:375px){
  #oralTourDialog :is(.oral-tour-head,.oral-tour-content,.oral-tour-actions){padding:.77rem}
 }
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.69</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+
+#oralTourDialog{width:min(40rem,calc(100% - 1.15rem))}
+#oralTourDialog .oral-tour-content{padding-top:.75rem}
+#oralTourDialog .tour-step-head{display:flex;justify-content:space-between;align-items:center;gap:.45rem;margin-bottom:.6rem}
+#oralTourDialog .tour-step-head select{width:auto;min-width:0;max-width:60%;margin:0;font:inherit;font-size:.86rem;min-height:44px;padding:.26rem .44rem}
+#oralTourDialog .tour-demo{padding:.68rem;border-radius:.72rem;border:1px solid var(--studio-line);background:var(--studio-soft)}
+#oralTourDialog .tour-demo-buttons{display:flex;flex-wrap:wrap;gap:.36rem;margin:.34rem 0}
+#oralTourDialog .tour-demo button{font-size:.86rem;white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:100%}
+#oralTourDialog .tour-demo button[aria-pressed=true]{border:2px solid currentColor;font-weight:780}
+#oralTourDialog .tour-demo textarea{width:100%;margin:.22rem 0;min-height:4.7rem;box-sizing:border-box;font:inherit}
+#oralTourDialog .tour-demo select{margin:.22rem 0;min-height:44px;font:inherit}
+#oralTourDialog .tour-demo label{display:block;font-size:.88rem;font-weight:680}
+#oralTourDialog .tour-demo-chip,#oralTourDialog .tour-sample-copy,#oralTourDialog .tour-lechuza{margin:.2rem 0 .45rem;font-size:.92rem;line-height:1.42;overflow-wrap:anywhere}
+#oralTourDialog .tour-demo-list{list-style:none;padding:0;margin:.12rem 0 .57rem}
+#oralTourDialog .tour-demo-list li{display:flex;justify-content:space-between;align-items:center;gap:.6rem;font-size:.89rem;padding:.28rem .14rem}
+#oralTourDialog .tour-demo-list li+li{border-top:1px solid var(--studio-line)}
+#oralTourDialog #oralTourFeedback{margin:.4rem 0 0;font-size:.89rem;line-height:1.35;color:var(--studio-accent);font-weight:680;min-height:1.1em}
+#oralTourDialog #oralTourFeedback:empty{margin:0;min-height:0}
+#oralTourDialog #oralTourPath{font-size:.83rem;margin-bottom:0}
+#oralTourDialog .tour-demo-clock{font:700 clamp(1.65rem,6vw,2.4rem)/1.07 system-ui;font-variant-numeric:tabular-nums;margin:.14rem 0 .42rem}
+#oralTourDialog .tour-sample-alert{border-left:3px solid #e66c59;padding-left:.5rem}
+#oralTourDialog .tour-compare dt{font-weight:720;font-size:.88rem}
+#oralTourDialog .tour-compare dd{margin:.12rem 0 .4rem;font-size:.9rem}
+#oralTourDialog .tour-compare{margin:.4rem 0}
+#oralTourDialog .tour-mirror-zone{height:5.7rem;display:flex;align-items:center;border:1px dashed var(--studio-line);border-radius:.5rem;padding:.24rem;margin:.2rem 0 .45rem}
+#oralTourDialog .tour-mirror-sample{background:var(--studio-card);border:1px solid var(--studio-line);border-radius:.4rem;width:4.14rem;height:3.1rem;display:grid;place-items:center;font-size:1.17rem}
+#oralTourDialog .tour-mirror-sample[data-large=true]{width:6.25rem;height:4.7rem;font-size:1.46rem}
+#oralTourDialog .tour-mirror-sample[data-right=true]{margin-left:auto}
+#oralTourDialog .tour-metrics{display:grid;gap:.36rem;padding:.4rem 0}
+#oralTourDialog .tour-metrics>div{display:grid;grid-template-columns:4rem minmax(0,1fr) 1.4rem;gap:.5rem;align-items:center;font-size:.9rem}
+#oralTourDialog .tour-metrics meter{width:100%}
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.70</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -9024,7 +9055,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pagehide',guideClockPause);
 window.addEventListener('pageshow',guideClockResume);
-for(const event of ['pointerdown','keydown'])document.addEventListener(event,()=>{if(!document.hidden)window.OralInsights.noteUse();},{passive:true});
+for(const event of ['pointerdown','keydown'])document.addEventListener(event,e=>{if(!document.hidden&&!e.target?.closest?.('#oralTourDialog'))window.OralInsights.noteUse();},{passive:true});
 function guideAwardFor(g){
  if(g?.step!=='done'||!g.timed||!g.ids.length)return null;
  const marks=g.ids.map(id=>g.work?.[id]);
@@ -11698,80 +11729,205 @@ function initOralPush(){
  void updatePushJobs();
 }
 
-/* A walkthrough of the app, not an interactive cante. It does not open
-   any feature, alter study progress, request permissions or start a camera. */
+/* All guided exercises are temporary examples. Only the fact the tour opened
+   is persisted; none of these controls call the corresponding real feature. */
 const OralTour=(()=>{
  const key='oral-laj-tour-v1';
- const known=new Set(['oral-laj-v1','oral-laj-insights-v1','oral-laj-theme','oral-laj-reading-size','oral-laj-tour-v1']);
  const hasPrevious=(()=>{
   try{
-   for(let i=0;i<localStorage.length;i++){
-    const name=localStorage.key(i);
-    if(known.has(name)||/^oral[-_]laj(?:[-_:]|$)/i.test(name||''))return true;
-   }
+   for(let i=0;i<localStorage.length;i++)if(/^oral[-_]laj(?:[-_:]|$)/i.test(localStorage.key(i)||''))return true;
    return false;
-  }catch{return true;} // If permanence cannot be assured, do not auto-open.
+  }catch{return true;}
  })();
  const pages=[
-  ['Planning','Prepara la semana','En Planning puedes repartir los temas de jueves a miércoles. Si cambias de ritmo, reajusta lo pendiente sin perder lo hecho.','Para empezar: Planning → Semana.'],
-  ['Cante','Ve a lo que toca esta semana','En Cante aparecen los temas de tu planning. En «Con mi preparador» puedes anotar qué te preguntó, cómo te salió y cuánto tardaste.','Para empezar: Cante → Con mi preparador.'],
-  ['Temario','Haz tuyo el esquema','Busca un tema de Civil, Procesal Civil o Procesal Penal. En su esquema puedes arreglar los epígrafes y marcar qué párrafos cuentan y cuáles vas a decir literalmente.','Para empezar: Temario → Elige tema → Esquema.'],
-  ['Estudio guiado','Lee, repite y canta','La lechuza te acompaña por epígrafes principales. Lee primero, repite sin mirar tantas veces como quieras y luego canta el epígrafe.','En el tema: Estudio guiado.'],
-  ['Esquema mental','Ensaya el guion sin mirar','Dicta el recorrido del tema o guarda una foto de tu esquema a mano. Practica cómo reconstruirlo de memoria en tres minutos.','En el tema: Esquema mental.'],
-  ['Simulacro','Canta el tema entero','Tras la cuenta atrás aparece «Comienza». El reloj te avisa en los minutos 7 y 14. Al terminar puedes comparar el dictado con tus apuntes, párrafo a párrafo.','En el tema: Simulacro → Empezar simulacro.'],
-  ['Radiografía','Detecta qué te cuesta','Consulta tu tiempo de estudio, tus repeticiones y las interrupciones registradas. Úsalo para comparar lo que esperabas con lo que te ha costado cada tema.','En el menú: Radiografía.'],
-  ['Ajustes','Trae tus apuntes y protege el progreso','Desde Ajustes puedes importar apuntes, guardar una copia completa y revisar una copia antes de incorporar datos. Volver a esta guía no cambia lo que llevas hecho.','Para repetir estos pasos: Ajustes → Tour de la app.']
+  ['Planning','Reparte la semana','Marca un tema como hecho y prueba a reajustar el pendiente. Luego mira qué le enviarías a tu preparador.','Planning → Semana'],
+  ['Cante','Del planning al cante','Abre el tema de la semana o registra un cante de ejemplo con tu preparador.','Cante → Cantes semanales / Con mi preparador'],
+  ['Temario','Navega y corrige el esquema','Despliega un epígrafe. Prueba a editar un párrafo y a decir cómo quieres que cuente en el cante.','Temario → Elige tema → Esquema'],
+  ['Estudio guiado','Lee, repite y canta','Sigue a la lechuza: lee el epígrafe, ocúltalo, marca las vueltas que necesites y practica el cante.','En el tema → Estudio guiado'],
+  ['Esquema mental','Recupera el orden sin mirar','Mira el guion, ocúltalo y reconstruye su orden. En tu tema puedes dictar tu esquema o añadir una foto y practicar con tres minutos.','En el tema → Esquema mental'],
+  ['Simulacro','Canta el tema entero','Prueba la cuenta atrás y adelanta el reloj. Aquí no se activa la cámara ni el micrófono.','En el tema → Simulacro'],
+  ['Corrección','Revisa qué faltó','En este ejemplo el dictado no captó una cita. Abre el párrafo y decide qué pasó.','En el tema → Simulacro → Comprobar cante'],
+  ['Espejo','Coloca el espejo a tu gusto','Prueba el tamaño y cambia la posición. En la app puedes arrastrar el control central o moverlo con las flechas.','Espejo flotante → − / mover / +'],
+  ['Radiografía','Lee tus propios datos','Cambia de semana a mes y compara las repeticiones. Estos datos son ficticios.','Radiografía → Semana / Mes'],
+  ['Ajustes','Cuida tus apuntes y tu progreso','Ensaya cómo preparar y revisar una copia. En este tour no se descarga ni se restaura ningún archivo.','Ajustes → Copia de seguridad completa']
  ];
- let dialog=null,startButton=null,index=0,begun=false;
- function remember(){
-  try{localStorage.setItem(key,'1');return true;}catch{return false;}
- }
- function ensure(){
+ const safe=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const btn=(id,label,p,main=false)=>`<button type="button" class="${main?'primary':''}" data-demo="${id}"${p===undefined?'':' aria-pressed="'+p+'"'}>${label}</button>`;
+ const chip=text=>'<p class="tour-demo-chip">'+safe(text)+'</p>';
+ const groups=(...items)=>'<div class="tour-demo-buttons">'+items.join('')+'</div>';
+ const stanza=(shown=false)=>shown?'<p class="tour-sample-copy">Para exponer con claridad, anuncia el concepto, desarrolla sus requisitos y termina con los efectos.</p>':'';
+ let dialog=null,startButton=null,index=0,begun=false,states=[],timer=0;
+ const newStates=()=>pages.map(()=>({}));
+ const ensure=()=>{
   if(dialog)return dialog;
-  const d=document.createElement('dialog');
-  d.id='oralTourDialog';
-  d.setAttribute('aria-labelledby','oralTourTitle');
-  d.setAttribute('aria-describedby','oralTourDescription');
+  const d=document.createElement('dialog');d.id='oralTourDialog';
+  d.setAttribute('aria-labelledby','oralTourTitle');d.setAttribute('aria-describedby','oralTourDescription');
+  const options=pages.map(([name],i)=>'<option value="'+i+'">'+safe(name)+'</option>').join('');
   d.innerHTML=`
-   <header class="oral-tour-head"><span class="oral-tour-badge" aria-hidden="true">Oral LAJ</span><button type="button" class="oral-tour-skip" data-oral-tour-action="skip">Saltar tour</button></header>
+   <header class="oral-tour-head"><span class="oral-tour-badge">Practica con un ejemplo</span><button type="button" data-tour="skip">Salir del tour</button></header>
    <div class="oral-tour-content">
-    <p class="oral-tour-progress" id="oralTourProgress"></p>
+    <div class="tour-step-head"><p class="oral-tour-progress" id="oralTourProgress"></p><select id="oralTourJump" aria-label="Ir a una función">${options}</select></div>
     <div class="oral-tour-track" aria-hidden="true"></div>
     <h2 tabindex="-1" id="oralTourTitle"></h2>
     <p id="oralTourDescription"></p>
+    <div class="tour-demo" id="oralTourExercise"></div>
+    <p id="oralTourFeedback" role="status" aria-atomic="true"></p>
     <p id="oralTourPath"></p>
    </div>
-   <footer class="oral-tour-actions"><button type="button" data-oral-tour-action="previous">Anterior</button><button type="button" class="primary" data-oral-tour-action="next">Siguiente</button></footer>`;
-  d.addEventListener('click',e=>{
-   const action=e.target.closest?.('[data-oral-tour-action]')?.dataset.oralTourAction;
-   if(action==='skip'){d.close();return;}
-   if(action==='next'){if(index===pages.length-1){d.close();return;}index++;draw();return;}
-   if(action==='previous'&&index){index--;draw();}
+   <footer class="oral-tour-actions"><button type="button" data-tour="previous">Anterior</button><button type="button" class="primary" data-tour="next">Siguiente</button></footer>`;
+  d.addEventListener('click',event=>{
+   const button=event.target.closest?.('button');if(!button)return;
+   if(button.dataset.tour==='skip'){d.close();return;}
+   if(button.dataset.tour==='previous'){if(index)go(index-1);return;}
+   if(button.dataset.tour==='next'){if(index===pages.length-1)d.close();else go(index+1);return;}
+   if(button.dataset.demo)exercise(button);
   });
-  d.addEventListener('close',()=>{
-   if(startButton?.isConnected)startButton.focus({preventScroll:true});
-   startButton=null;
+  d.addEventListener('change',e=>{
+   if(e.target.id==='oralTourJump')go(Number(e.target.value));
+   if(e.target.id==='tourSourceUse'){states[index].role=e.target.value;feedback('Marcado solo en el ejemplo: '+e.target.options[e.target.selectedIndex].text+'.');}
   });
-  document.body.append(d);
-  return dialog=d;
+  d.addEventListener('input',e=>{if(e.target.id==='tourDemoParagraph')states[index].draft=e.target.value;});
+  d.addEventListener('keydown',e=>{
+   if(e.target.dataset.demo!=='move')return;
+   if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();states[index].side=e.key==='ArrowRight'||e.key==='ArrowDown';drawExercise('move');}
+  });
+  d.addEventListener('close',()=>{clearInterval(timer);timer=0;states=[];if(startButton?.isConnected)startButton.focus({preventScroll:true});startButton=null;});
+  document.body.append(d);dialog=d;return d;
+ };
+ function markup(){
+  const s=states[index];if(!s)return '';
+  switch(index){
+   case 0:
+    return '<ul class="tour-demo-list"><li><strong>Civil · Tema de ejemplo A</strong><small>Jueves</small></li><li><strong>Procesal Civil · Tema de ejemplo B</strong><small>'+(s.moved?'Martes':'Viernes')+'</small></li></ul>'+
+     groups(btn('done',s.done?'Desmarcar A':'Marcar A como hecho',!!s.done),btn('remap','Reajustar pendientes'),btn('share','Ver lista para compartir'))+
+     (s.share?chip('Temas para el cante: Civil A · Procesal Civil B. Sin días ni horas.'):'');
+   case 1:
+    return groups(btn('weekly','Cantes semanales',!s.prep),btn('prep','Con mi preparador',!!s.prep))+
+     (s.prep?(s.asked?chip('Tema A · 14 min · Bien') : chip('Temas para llevar: A y B. Preguntó uno.'))+groups(btn('log',s.asked?'Quitar resultado de ejemplo':'Anotar A · 14 min · Bien',undefined,true))
+       :chip('Civil · Tema A de esta semana')+groups(btn('topic',s.open?'Cerrar ficha de ejemplo':'Abrir tema A',!!s.open))+
+        (s.open?chip('Esquema · Estudio guiado · Esquema mental · Simulacro'):''));
+   case 2:{
+    const options=[['own','Con mis palabras'],['literal','Literal'],['omit','Fuera de la evaluación']];
+    return groups(btn('outline',s.outline?'▾ Concepto y requisitos':'▸ Concepto y requisitos',!!s.outline))+(s.outline?
+     (s.edit?'<label for="tourDemoParagraph">Párrafo de ejemplo</label><textarea rows="2" id="tourDemoParagraph">'+safe(s.draft??s.paragraph??'Primero, presenta el concepto. Después, explica los requisitos.')+'</textarea>':
+      chip(s.paragraph??'Primero, presenta el concepto. Después, explica los requisitos.'))+
+     groups(btn('edit',s.edit?'Guardar texto de ejemplo':'Editar párrafo',undefined,true))+
+     '<label for="tourSourceUse">Cómo cuenta en el cante</label><select id="tourSourceUse">'+options.map(([v,t])=>'<option value="'+v+'"'+((s.role||'own')===v?' selected':'')+'>'+t+'</option>').join('')+'</select>':'');
+   }
+   case 3:
+    return '<p class="tour-lechuza"><strong>La lechuza</strong> · '+(s.canted?'Epígrafe practicado':s.read?'Repite sin mirar':'Lee el epígrafe')+'</p>'+
+     stanza(!s.read)+(!s.read?groups(btn('read','Ya lo he leído',undefined,true)):groups(btn('rep','Una vuelta más'),btn('cante','Simular cante',undefined,true)))+
+     (s.read?chip('Vueltas marcadas: '+(s.reps||0)):'')+(s.canted?chip('Siguiente epígrafe disponible')+groups(btn('guideReset','Volver a practicar')):'');
+   case 4:{
+    const labels=['Concepto','Requisitos','Efectos'], order=s.route||[];
+    return s.hide?chip(order.length?order.join(' → '):'Elige qué venía primero')+
+      groups(...[2,0,1].filter(i=>!order.includes(labels[i])).map(i=>btn('route'+i,labels[i])),
+       btn('mentalReset','Volver a ver el guion')):chip(labels.join(' → '))+groups(btn('hide','Ocultar y reconstruir',undefined,true));
+   }
+   case 5:{
+    const time=s.count||s.examClock||'00:00';
+    return '<p class="tour-demo-clock" aria-label="Cronómetro de ejemplo">'+safe(time)+'</p>'+
+     (s.count?'<p class="tour-sample-copy">Cuenta atrás de ejemplo</p>':s.examClock?
+       groups(btn('seven','Ir al minuto 7'),btn('fourteen','Ir al minuto 14'),btn('finish','Terminar simulacro',undefined,true)):
+       groups(btn('start',s.ended?'Repetir cuenta atrás':'Empezar simulacro',undefined,true)));
+   }
+   case 6:
+    return '<p class="tour-sample-copy tour-sample-alert"><strong>Cita no detectada</strong> · El dictado no captó el artículo del ejemplo.</p>'+
+      groups(btn('compare',s.open?'Ocultar párrafo':'Ver párrafo y transcripción',!!s.open))+(s.open?
+      '<dl class="tour-compare"><dt>Referencia</dt><dd>Primero se cita la norma y después el artículo.</dd><dt>Dictado</dt><dd>«Primero se cita la norma […]»</dd></dl>'+
+      groups(btn('relevant','Omisión relevante',s.decision==='relevant'),btn('excluded','No era relevante',s.decision==='excluded'),btn('spoken','Lo dije, no se captó',s.decision==='spoken')):'');
+   case 7:
+    return '<div class="tour-mirror-zone"><div class="tour-mirror-sample" data-large="'+!!s.large+'" data-right="'+!!s.side+'" aria-label="Vista de espejo ficticia"><span aria-hidden="true">◉</span></div></div>'+
+     groups(btn('smaller','− Más pequeño'),btn('move','Mover'),btn('larger','+ Más grande'));
+   case 8:{
+    const numbers=s.month?[12,8,4]:[5,3,2];
+    return groups(btn('week','Esta semana',!s.month),btn('month','Este mes',!!s.month))+
+     '<div class="tour-metrics">'+numbers.map((n,i)=>'<div><span>Tema '+['A','B','C'][i]+'</span><meter min="0" max="'+(s.month?12:5)+'" value="'+n+'" aria-label="Repeticiones del tema '+['A','B','C'][i]+'"></meter><span>'+n+'</span></div>').join('')+'</div>';
+   }
+   case 9:
+    return groups(btn('prepare','Preparar copia de ejemplo',undefined,true),
+      s.ready?btn('reviewArchive','Revisar sin modificar datos'):'')+
+      (s.review?chip('Copia de ejemplo: 2 temas, 1 planificación y 1 sesión. No se ha añadido nada.'):
+       s.ready?chip('Copia preparada. En el uso real se guarda en Archivos.'):'');
+  }
+  return '';
  }
+ function drawExercise(focusId){
+  const host=dialog.querySelector('#oralTourExercise');host.innerHTML=markup();
+  if(focusId){const target=host.querySelector('[data-demo="'+focusId+'"]')||host.querySelector('button');target?.focus({preventScroll:true});}
+ }
+ function feedback(message){states[index].feedback=message;dialog.querySelector('#oralTourFeedback').textContent=message;}
+ function go(i){clearInterval(timer);timer=0;if(states[index]?.count)delete states[index].count;index=i;draw();}
  function draw(){
-  const [feature,title,desc,path]=pages[index];
-  const d=ensure();
+  const [name,title,desc,path]=pages[index],d=ensure();
   d.querySelector('#oralTourTitle').textContent=title;
   d.querySelector('#oralTourDescription').textContent=desc;
-  d.querySelector('#oralTourProgress').textContent=feature+' · Paso '+(index+1)+' de '+pages.length;
+  d.querySelector('#oralTourProgress').textContent='Paso '+(index+1)+' de '+pages.length;
+  d.querySelector('#oralTourJump').value=String(index);
   d.querySelector('.oral-tour-track').style.setProperty('--oral-tour-pct',((index+1)/pages.length*100)+'%');
-  d.querySelector('#oralTourPath').textContent=path;
-  d.querySelector('[data-oral-tour-action="previous"]').disabled=index===0;
-  d.querySelector('[data-oral-tour-action="next"]').textContent=index===pages.length-1?'Terminar':'Siguiente';
+  d.querySelector('#oralTourPath').textContent='En tu app: '+path;
+  d.querySelector('#oralTourFeedback').textContent=states[index]?.feedback||'';
+  d.querySelector('[data-tour="previous"]').disabled=index===0;
+  d.querySelector('[data-tour="next"]').textContent=index===pages.length-1?'Terminar':'Siguiente';
+  drawExercise();
   if(d.open){d.querySelector('.oral-tour-content').scrollTop=0;d.querySelector('#oralTourTitle').focus({preventScroll:true});}
+ }
+ function exercise(button){
+  const s=states[index], action=button.dataset.demo;
+  let message='',focus=action;
+  switch(action){
+   case 'done':s.done=!s.done;message=s.done?'A queda hecho. Reajusta para recolocar solo lo pendiente.':'A vuelve a quedar pendiente.';break;
+   case 'remap':s.moved=true;message='B pasa del viernes al martes. El estado de A no cambia.';break;
+   case 'share':s.share=!s.share;message=s.share?'Esta vista no comparte tus horarios.':'';break;
+   case 'weekly':s.prep=false;break;
+   case 'prep':s.prep=true;break;
+   case 'topic':s.open=!s.open;message=s.open?'Desde la ficha se elige cómo practicar.':'';break;
+   case 'log':s.asked=!s.asked;message=s.asked?'Resultado registrado solo en el ejemplo.':'Resultado de ejemplo quitado.';break;
+   case 'outline':s.outline=!s.outline;break;
+   case 'edit':
+    if(s.edit){s.paragraph=s.draft?.trim()||'Primero, presenta el concepto. Después, explica los requisitos.';s.edit=false;message='Texto guardado solo en esta práctica.';}
+    else{s.edit=true;drawExercise();dialog.querySelector('#tourDemoParagraph').focus();return;}
+    break;
+   case 'read':s.read=true;focus='rep';message='El texto se oculta. Marca cada repetición sin mirar.';break;
+   case 'rep':s.reps=(s.reps||0)+1;message='Vuelta '+s.reps+' marcada. No hay un máximo.';break;
+   case 'cante':s.canted=true;message='En una sesión real grabarías el epígrafe principal completo; aquí no usamos el micrófono.';break;
+   case 'guideReset':states[index]={};focus='read';break;
+   case 'hide':s.hide=true;s.route=[];focus='route0';break;
+   case 'mentalReset':s.hide=false;s.route=[];focus='hide';break;
+   case 'route0':case 'route1':case 'route2':{
+    const options=['Concepto','Requisitos','Efectos'];s.route.push(options[Number(action.at(-1))]);
+    if(s.route.length===3)message=s.route.join()===options.join()?'Has seguido el orden completo.':'El recorrido era Concepto → Requisitos → Efectos. Puedes repetir.';
+    break;
+   }
+   case 'start':{
+    let t=3;s.count='3';feedback('En tu simulacro se toma una foto antes de empezar. Aquí solo verás la cuenta atrás.');
+    drawExercise();timer=setInterval(()=>{
+     t--;if(t>0){s.count=String(t);drawExercise();return;}
+     clearInterval(timer);timer=0;delete s.count;s.examClock='00:00';
+     drawExercise('seven');feedback('Comienza. Usa los botones para ver los avisos de tiempo.');
+    },600);return;
+   }
+   case 'seven':s.examClock='07:00';message='En el simulacro real suena una tos discreta. Aquí no se reproduce sonido.';break;
+   case 'fourteen':s.examClock='14:00';message='Te queda 1 minuto.';break;
+   case 'finish':s.examClock='';s.ended=true;focus='start';message='Al terminar, usa «Comprobar cante» para revisar lo transcrito. Pruébalo en el siguiente paso.';break;
+   case 'compare':s.open=!s.open;break;
+   case 'relevant':case 'excluded':case 'spoken':
+    s.decision=s.decision===action?'':action;message=s.decision?'Decisión aplicada solo a este ejemplo. Puedes pulsar otra vez para desmarcarla.':'Decisión desmarcada.';break;
+   case 'larger':s.large=true;message='Espejo de ejemplo ampliado.';break;
+   case 'smaller':s.large=false;message='Espejo de ejemplo reducido.';break;
+   case 'move':s.side=!s.side;message='Espejo de ejemplo movido.';break;
+   case 'month':s.month=true;message='Vista mensual. El tema A acumuló más repeticiones.';break;
+   case 'week':s.month=false;message='Vista semanal. El tema A fue el más repetido.';break;
+   case 'prepare':s.ready=true;focus='reviewArchive';message='Copia de ejemplo preparada. Ningún archivo real se ha creado.';break;
+   case 'reviewArchive':s.review=true;message='Revisión completada sin modificar tus datos.';break;
+  }
+  drawExercise(focus);feedback(message);
  }
  function open(button=null){
   const d=ensure();
   if(d.open||typeof d.showModal!=='function'||document.querySelector('dialog[open]:not(#oralTourDialog)'))return;
-  startButton=button;index=0;draw();
-  try{d.showModal();remember();draw();}catch{startButton=null;}
+  startButton=button;index=0;states=newStates();draw();
+  try{d.showModal();try{localStorage.setItem(key,'1');}catch{}draw();}catch{startButton=null;}
  }
  function boot(){
   if(begun||hasPrevious||typeof HTMLDialogElement==='undefined')return;
@@ -11779,14 +11935,12 @@ const OralTour=(()=>{
   const run=()=>{
    if(document.hidden)return;
    document.removeEventListener('visibilitychange',run);
-   // A storage event in another tab may have already shown the tour.
    try{if(localStorage.getItem(key))return;}catch{return;}
    open();
   };
-  if(document.hidden)document.addEventListener('visibilitychange',run);
-  else run();
+  if(document.hidden)document.addEventListener('visibilitychange',run);else run();
  }
- const settings=()=>'<section><h2>Ayuda</h2><p class="study-helper">Una guía breve para saber dónde está cada función.</p><button type="button" onclick="OralTour.open(this)">Tour de la app</button></section>';
+ const settings=()=>'<section><h2>Ayuda</h2><p class="study-helper">Practica las funciones con datos de ejemplo, sin tocar tu progreso.</p><button type="button" onclick="OralTour.open(this)">Tour de la app</button></section>';
  return {open,boot,settings};
 })();
 
