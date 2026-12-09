@@ -1366,11 +1366,29 @@ html[data-theme] #practiceCard[data-guided=attempt] #canteCapture:not([hidden]){
  box-shadow:none;border:1px solid var(--studio-line);border-radius:1rem;
 }
 #practiceCard[data-guided=attempt] #canteCapture .cante-capture-head{order:0}
-#practiceCard[data-guided=attempt] #voiceMirror:not([hidden]){
- order:1;width:min(100%,18rem);margin:.25rem auto 0;
+#practiceCard[data-guided=attempt] #examSelfShelf:not(:has(> :not([hidden]))){display:none}
+#practiceCard[data-guided=attempt] #examSelfShelf:has(> :not([hidden])){
+ display:grid;order:1;grid-template-columns:minmax(0,1fr) minmax(0,1.52fr);gap:clamp(.45rem,2vw,1rem);align-items:start;min-width:0;width:100%;
 }
-#practiceCard[data-guided=attempt] #voiceMirror video{max-height:min(28dvh,12.5rem);border:1px solid var(--studio-line)}
-#practiceCard[data-guided=attempt] #voiceCaption:not([hidden]){order:2;width:min(100%,34rem);margin:.08rem auto 0}
+#practiceCard[data-guided=attempt] #examSelfShelf:is(:has(#voiceMirror[hidden]),:has(#voiceCaption[hidden])){grid-template-columns:minmax(0,1fr)}
+#practiceCard[data-guided=attempt] #voiceMirror:not([hidden]){width:100%;margin:0;align-content:start}
+#practiceCard[data-guided=attempt] #voiceMirrorFrame{grid-row:1;border:1px solid var(--studio-line)}
+#practiceCard[data-guided=attempt] #voiceMirror video{aspect-ratio:4/3;max-height:12.5rem;object-fit:cover}
+#practiceCard[data-guided=attempt] #voiceCaption:not([hidden]){
+ width:100%;margin:0;min-width:0;height:clamp(9.2rem,30dvh,14rem);overflow:hidden;
+ box-sizing:border-box;display:flex;flex-direction:column;padding:clamp(.55rem,1.6vw,.85rem);background:var(--studio-panel,#161b25);
+ color:var(--studio-text,#f5f7fc);border:1px solid var(--studio-line);align-self:start;
+}
+#practiceCard[data-guided=attempt] #voiceCaption small{color:var(--studio-subtle,#ced5eb);font-weight:650;flex:none}
+#practiceCard[data-guided=attempt] #voiceCaptionText{
+ min-height:0;overflow:auto;overscroll-behavior:contain;scroll-behavior:auto;
+ font-size:clamp(1.09rem,2.4vw,1.65rem);font-weight:650;line-height:1.32
+}
+@media(max-width:520px){
+ #practiceCard[data-guided=attempt] #examSelfShelf:has(#voiceMirror:not([hidden])):has(#voiceCaption:not([hidden])){grid-template-columns:minmax(0,.82fr) minmax(0,1.43fr)}
+ #practiceCard[data-guided=attempt] #voiceMirror header strong{display:none}
+ #practiceCard[data-guided=attempt] #voiceFramingLabel{display:grid;gap:.18rem}
+}
 #practiceCard[data-guided=attempt] #voiceGuide{order:3}
 #practiceCard[data-guided=attempt] #canteCapture .cante-capture-actions{order:4;justify-content:center}
 #captureKeys{display:none}
@@ -1403,32 +1421,6 @@ html[data-theme] #practiceCard[data-guided=attempt] #canteCapture:not([hidden]){
  #practiceCard[data-exam-call] #voiceFramingLabel{grid-column:1;flex-direction:column;align-items:flex-start;gap:.12rem}
  #practiceCard[data-exam-call] #voiceFraming{width:100%}
 }
-.ambient-mirror{
- position:fixed;z-index:84;right:max(.7rem,env(safe-area-inset-right));bottom:max(.7rem,env(safe-area-inset-bottom));
- width:min(8.7rem,34vw);padding:.35rem;border:1px solid #53627a;border-radius:.72rem;
- background:#161e2e;color:#f5f7fc;box-shadow:0 .25rem .8rem #080c1870;
-}
-.ambient-mirror[hidden],.ambient-mirror [hidden]{display:none!important}
-.ambient-mirror.ambient-reading{width:min(14rem,40vw)}
-.ambient-mirror video{display:block;width:100%;aspect-ratio:4/3;max-height:23dvh;object-fit:contain;transform:scaleX(-1);border-radius:.5rem;background:#111725}
-.ambient-mirror small{display:block;margin:.23rem 0 0;font-size:.67rem;color:#c6d1e5;line-height:1.2}
-.ambient-top{display:flex;justify-content:space-between;align-items:center;gap:.22rem}
-.ambient-top strong{font-size:.77rem}
-.ambient-mirror button{background:#26334a;color:#f5f7fc;font-family:inherit;font-size:.72rem;border:1px solid #64748e;border-radius:.62rem;padding:.27rem .32rem;min-height:44px}
-#ambientOn{width:100%;cursor:pointer}
-.ambient-mirror button:focus-visible{outline:2px solid #bed5ff;outline-offset:2px}
-html.ambient-expanded #guidedReadCards{scroll-padding-bottom:6rem}
-@media(min-width:1050px){
- html.ambient-expanded #view:has(#guidedReadPreview:not([hidden])){padding-right:min(14.8rem,22vw)}
-}
-@media(max-width:500px){
- .ambient-mirror{bottom:max(.45rem,env(safe-area-inset-bottom))}
- .ambient-mirror.ambient-reading{width:min(9rem,37vw)}
-}
-.ambient-owl{width:1rem;height:1rem;flex:none;color:#bcd3ff}
-.ambient-owl svg{display:block;width:100%;height:100%}
-.ambient-top strong{min-width:0;font-size:.73rem;line-height:1.04}
-.ambient-top button{min-width:2.55rem;font-size:.65rem}
 /* One place to read/edit the transcript, one place to listen. Reading/dictation is unchanged. */
 #practiceCard[data-hub-exam] .study-transcript:has(#transcript),
 #practiceCard[data-guided=attempt] .study-transcript:has(#transcript){display:none!important}
@@ -1452,25 +1444,6 @@ html.ambient-expanded #guidedReadCards{scroll-padding-bottom:6rem}
 .coach-return-actions button{background:#293951;color:#fff;border:1px solid #7487a6;border-radius:.65rem;min-height:44px;font-size:.81rem;padding:.35rem .65rem}
 .coach-return-actions button.primary{background:#3f5b88;border-color:#96abce}
 .coach-return-actions button:focus-visible{outline:2px solid #c8dfff;outline-offset:2px}
-html:has(#coachReturnCard:not([hidden])) #ambientMirror{z-index:82}
-@media(max-width:550px){html:has(#coachReturnCard:not([hidden])) #ambientMirror{display:none}}
-.ambient-mirror.ambient-positioned{width:var(--ambient-float-width);box-sizing:border-box;max-height:calc(100dvh - 20px);overflow:auto}
-.ambient-mirror.ambient-positioned video{max-height:48dvh}
-.ambient-mirror:not(:has(#ambientPanel:not([hidden]))){width:min(9rem,39vw);right:max(.7rem,env(safe-area-inset-right));bottom:max(.7rem,env(safe-area-inset-bottom))}
-#ambientTopControls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.19rem;margin:.28rem 0 0}
-#ambientTopControls button{min-width:0;min-height:44px;font-size:.95rem;line-height:1;padding:.2rem .25rem;cursor:pointer}
-#ambientTopControls button:disabled{opacity:.52}
-#ambientTopControls #ambientDrag{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-.ambient-dragging #ambientTopControls #ambientDrag{cursor:grabbing}
-.ambient-dragging{user-select:none;-webkit-user-select:none}
-html.ambient-expanded[data-ambient-position=custom] #view:has(#guidedReadPreview:not([hidden])){padding-right:0}
-
-.ambient-mirror{padding:.12rem;border-color:#53627a99;border-radius:.72rem;box-shadow:0 .24rem .75rem #080c1848}
-.ambient-mirror .ambient-top{padding:0 .18rem 0 .36rem}
-.ambient-mirror #ambientCoachLine{padding:0 .26rem .15rem}
-.ambient-mirror video{border-radius:.58rem}
-#ambientTopControls{margin:.12rem .08rem 0;gap:.12rem}
-#ambientTopControls button{border-color:transparent;background:#26334acc}
 #examSelfShelf{display:contents}
 #examCountdown:not([hidden]){display:grid;place-items:center;position:absolute;inset:0;pointer-events:none;color:#fff;background:#1017268f;font-size:clamp(2rem,8vw,4.5rem);font-weight:750;border-radius:inherit;z-index:2}
 #voiceMirrorFrame{position:relative}
@@ -1525,12 +1498,6 @@ html.ambient-expanded[data-ambient-position=custom] #view:has(#guidedReadPreview
 #examCue[data-state=mark]{background:#dde7ff;color:#152741}
 #practiceCard[data-exam-call][data-exam-time-warning] .cante-capture-head{border-color:#ffbd66}
 #practiceCard[data-exam-call][data-exam-time-warning] #voiceElapsed{color:#ffd598}
-#ambientTopControls{grid-template-columns:repeat(4,minmax(0,1fr));gap:.1rem;margin:.13rem .08rem .08rem}
-#ambientTopControls button{font-weight:550;min-height:40px;padding:.13rem;border-radius:.38rem;background:#1f293de8}
-#ambientTopControls button:hover{background:#374862}
-@media(max-width:640px){
- html:not([data-theme=eink]) .ambient-mirror:not(.ambient-positioned):not(:has(#ambientPanel:not([hidden]))){bottom:calc(4.5rem + env(safe-area-inset-bottom))}
-}
 .exam-feedback-laws,.exam-feedback-delivery{overflow-wrap:anywhere}
 .exam-feedback-laws[data-exam-flagged=true]{border:2px solid #e66c59;border-left-width:6px;padding:.9rem 1rem;background:color-mix(in srgb,#e66c59 11%,var(--surface,#142034))}
 html[data-theme=light] .exam-feedback-laws[data-exam-flagged=true]{border-color:#b94738;background:#fff2ef}
@@ -1605,7 +1572,7 @@ html[data-theme=light] .exam-feedback-laws[data-exam-flagged=true]{border-color:
 .round-doodle.is-grr{color:var(--studio-danger,#c14f52)}
 .round-doodle .spark{stroke-width:1.55}
 .round-doodle .topic-round-thumb{position:absolute;inset:auto;top:.19rem;left:50%;transform:translateX(-50%);width:1.16rem;height:1.16rem;min-width:0;max-width:none;object-fit:cover;border-radius:50%;border:1px solid currentColor}
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.74</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.75</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -2880,7 +2847,7 @@ function studioSettingsIcons(root){
  const glyphs=['ajustes','ink','spark','temario','exam','planning','temario','ink','schema','schema'];
  for(const [i,h] of [...root.querySelectorAll(':scope > section > h2')].entries())h.insertAdjacentHTML('afterbegin',studioIcon(glyphs[i]||'ajustes'));
 }
-function render(){roundRelease();queueMicrotask(()=>{loadTopicRoundThumbs();refreshFocusPoints();syncAmbientMirror();});if(page!=='Cantes'&&guideClock)guideClockPause();if(page!=='Cantes')document.body?.classList?.remove('guided-immersive','mental-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); paintMainNavigation();let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}${fullArchiveSettings()}${OralTour.settings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${localPackSettings()}${paceConfig()}${pushSettings()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Escaneos del temario</h2><p id="scanCount">Consultando los escaneos guardados…</p><label>Importar los ZIP de apuntes y el índice de páginas <input id="scanZipFiles" type="file" accept=".zip,.json,.gz,application/zip" multiple onchange="importUserScans(this)"></label><p id="scanImportStatus" role="status" aria-live="polite"></p><small>Selecciona los ZIP originales A5 y, si lo tienes, el índice de páginas. No hace falta descomprimirlos. Se guardan en este dispositivo y no se suben a internet.</small></section><section><h2>Cotejo de los apuntes</h2><p id="cotejoStatus" role="status">${cotejoStatusText()}</p><label>Importar el archivo de cotejo<input type="file" accept=".json,application/json" onchange="importarCotejo(this)"></label><small>Corrige erratas confirmadas también en párrafos editados cuando el fragmento aún coincide. Conserva el OCR original, tus marcas y tus cantes. El archivo se guarda solo en este dispositivo.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount();refreshScanCount();studioSettingsIcons(v);void window.OralPushSettings?.()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}if(page==='Radiografía'){v.innerHTML=`<section class="studio-report">${studioOrbit()}<p class="studio-report-kicker">${studioIcon('radiografia')} TU PROGRESO</p><h2>Radiografía</h2><p>Tu tiempo, tus vueltas y las partes que más te cuestan.</p></section><div id="focusPointsPanel"></div><div id="oralInsights"></div>`;window.OralInsights.render($('oralInsights'),{topics})}if((page==='Inicio'||page==='Planning')&&!$('coachCampaign'))v.insertAdjacentHTML('afterbegin','<div id="coachCampaign"></div>');}let ocrDb;
+function render(){roundRelease();queueMicrotask(()=>{loadTopicRoundThumbs();refreshFocusPoints();});if(page!=='Cantes'&&guideClock)guideClockPause();if(page!=='Cantes')document.body?.classList?.remove('guided-immersive','mental-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); paintMainNavigation();let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}${fullArchiveSettings()}${OralTour.settings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${localPackSettings()}${paceConfig()}${pushSettings()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Escaneos del temario</h2><p id="scanCount">Consultando los escaneos guardados…</p><label>Importar los ZIP de apuntes y el índice de páginas <input id="scanZipFiles" type="file" accept=".zip,.json,.gz,application/zip" multiple onchange="importUserScans(this)"></label><p id="scanImportStatus" role="status" aria-live="polite"></p><small>Selecciona los ZIP originales A5 y, si lo tienes, el índice de páginas. No hace falta descomprimirlos. Se guardan en este dispositivo y no se suben a internet.</small></section><section><h2>Cotejo de los apuntes</h2><p id="cotejoStatus" role="status">${cotejoStatusText()}</p><label>Importar el archivo de cotejo<input type="file" accept=".json,application/json" onchange="importarCotejo(this)"></label><small>Corrige erratas confirmadas también en párrafos editados cuando el fragmento aún coincide. Conserva el OCR original, tus marcas y tus cantes. El archivo se guarda solo en este dispositivo.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount();refreshScanCount();studioSettingsIcons(v);void window.OralPushSettings?.()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}if(page==='Radiografía'){v.innerHTML=`<section class="studio-report">${studioOrbit()}<p class="studio-report-kicker">${studioIcon('radiografia')} TU PROGRESO</p><h2>Radiografía</h2><p>Tu tiempo, tus vueltas y las partes que más te cuestan.</p></section><div id="focusPointsPanel"></div><div id="oralInsights"></div>`;window.OralInsights.render($('oralInsights'),{topics})}if((page==='Inicio'||page==='Planning')&&!$('coachCampaign'))v.insertAdjacentHTML('afterbegin','<div id="coachCampaign"></div>');}let ocrDb;
 /* Local archive. No network I/O; no database replacement or key deletion. */
 const fullArchiveDBs={
  'oral-laj-originals':{texts:openOcrDb},
@@ -3971,7 +3938,7 @@ function practiceView(){
       <div id="voiceMirrorFrame"><video id="voiceMirrorVideo" aria-label="Vista en directo de la cámara frontal" autoplay muted playsinline disablepictureinpicture disableremoteplayback></video></div>
       <label id="voiceFramingLabel" for="voiceFraming">Encuadre<select id="voiceFraming" aria-describedby="voiceFramingHint" onchange="changeMirrorFraming(this)"><option value="open">Plano abierto</option><option value="normal">Normal</option><option value="close">Más cerca</option><option value="wide" hidden disabled>Gran angular</option></select></label>
       <small id="voiceFramingHint" role="status"></small>
-      <small id="voiceMirrorPrivacy">Solo tú ves la imagen. No se guarda vídeo.</small><small id="voiceRoundNotice"></small>
+      <small id="voiceMirrorPrivacy">Oral LAJ no guarda vídeo.</small><small id="voiceRoundNotice"></small>
      </div>
      <aside id="voiceCaption" aria-label="Subtítulos en directo" hidden><small>Subtítulos en directo</small><p id="voiceCaptionText"></p></aside></div>
      <small id="captureKeys">Espacio: pausa o reanuda · Tab: recorre los controles</small><p id="voiceGuide" role="status" hidden></p>
@@ -4335,7 +4302,7 @@ function voiceButtons(){
  updateGuideReadingInput();
  if($('voiceLive'))$('voiceLive').hidden=!own;
  if($('voiceAnother'))$('voiceAnother').hidden=!voiceDraft()||!voiceRow;
- tickVoiceClock();paintCanteEvalButton();paintHubExam();syncAmbientMirror();paintCoachReturn();
+ tickVoiceClock();paintCanteEvalButton();paintHubExam();paintCoachReturn();
 }
 function voiceActiveMs(s,now=Date.now()){
  const origin=s.started??s.requestedAt, end=s.endedAt??now;
@@ -4508,7 +4475,10 @@ function paintLiveVoiceCaption(s,interim=s?.interim||''){
  // Show only the latest words, never the older recording's draft.
  const words=combined.split(/\s+/).filter(Boolean);
  const text=s.pausedAt!==null?'Subtítulos en pausa.':s.retrySpeech&&!interim?(s.examDictation?'Dictado interrumpido. El texto captado se conserva.':'Dictado en pausa. El audio sigue grabándose.'):words.slice(-(s.examDictation?28:34)).join(' ')||'Los subtítulos aparecerán aquí al hablar.';
- if(line.textContent!==text)line.textContent=text;
+ if(line.textContent!==text){
+  line.textContent=text;
+  if($('practiceCard')?.dataset.guided==='attempt')line.scrollTop=line.scrollHeight;
+ }
 }
 function voiceReviewPart(){
  const topic=topics.find(t=>t.id===$('ct')?.value);
@@ -5008,7 +4978,6 @@ async function startExamDictation(key){
  pendingExamRound=null;voiceSession=s;createExamCueAudio(s);voiceButtons();voiceSetStatus(s);
  const active=()=>voiceSession===s&&!s.stopping&&!document.hidden;
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
- await pauseAmbientForCapture();
  if(!active())return;
  try{
   if(navigator.mediaDevices?.getUserMedia){
@@ -5413,237 +5382,10 @@ async function changeMirrorFraming(select){
  }
 }
 
-let coachLastInput=Date.now();
-function oralCoachMessage(view,tab,step,inBlock,idle){
- if(!inBlock)return 'Fuera de tu bloque. Puedes parar sin perder puntos.';
- if(view==='Cantes'){
-  if(tab==='guide'||step)return step==='done'?'Cierra la vuelta si está completa.':'Sigue el paso que te marca la lechuza.';
-  if(tab==='mental')return 'Reconstruye tu esquema antes de volver a mirarlo.';
-  if(tab==='exam')return 'Empieza cuando estés lista. Luego comprueba el cante.';
-  return 'Abre el tema que toca y elige cómo vas a practicarlo.';
- }
- if(view==='Temario')return idle?'Vuelve al tema que ibas a preparar. Abre uno y empieza.':'Elige un tema y ponte con él.';
- if(view==='Radiografía')return 'Mira qué te costó y vuelve a tu siguiente tema.';
- if(view==='Ajustes')return 'Cuando termines aquí, vuelve al estudio.';
- return idle?'Vuelve al planning. Abre el siguiente tema y empieza.':'Mira qué toca ahora en tu planning y ponte con ello.';
-}
-function paintCoachPresence(){
- const line=$('ambientCoachLine');
- if(!line||$('ambientMirror')?.hidden)return;
- const step=guidedActive?guidedState()?.step:'',tab=activeTopicHub()?.tab;
- const idle=Date.now()-coachLastInput>=300000;
- const message=step&&step!=='done'?'Sesión simulada · cámara privada':idle&&focusWhen().block&&!['Ajustes','Inicio','Planning'].includes(page)?coachTodayLine():oralCoachMessage(page,tab,step,!!focusWhen().block,idle);
- if(line.textContent!==message)line.textContent=message;
-}
-for(const type of ['pointerdown','keydown']){
- document.addEventListener(type,()=>{coachLastInput=Date.now();paintCoachPresence();},{passive:true});
-}
-setInterval(()=>{if(!document.hidden)paintCoachPresence();},15000);
-
-const floatPrefsKey='oral-laj-mirror-placement-v1',floatSizes=[142,185,235,285,340];
-const ambientClamp=(v,min,max)=>Math.min(max,Math.max(min,v));
-let floatPrefs={},floatDrag=null,floatFrame=0;
-try{
- const data=JSON.parse(localStorage.getItem(floatPrefsKey)||'{}');
- if(data&&typeof data==='object'&&!Array.isArray(data))floatPrefs=data;
-}catch{}
-function saveFloatPrefs(){
- try{localStorage.setItem(floatPrefsKey,JSON.stringify(floatPrefs));}catch{}
-}
-function ambientSizeMode(dock){return dock.classList.contains('ambient-reading')?'reading':'normal'}
-function ambientSizeIndex(dock){
- const mode=ambientSizeMode(dock), i=floatPrefs[mode];
- return Number.isInteger(i)?ambientClamp(i,0,floatSizes.length-1):mode==='reading'?(innerWidth<510?1:2):0;
-}
-function ambientFloatBounds(dock){
- const v=window.visualViewport;
- const width=v?.width||document.documentElement.clientWidth, height=v?.height||document.documentElement.clientHeight;
- const top=(v?.offsetTop||0)+10,left=(v?.offsetLeft||0)+10;
- const nav=$('nav'),fixedNav=nav&&getComputedStyle(nav).position==='fixed'&&getComputedStyle(nav).visibility!=='hidden';
- const floor=fixedNav?Math.min(top+height-10,nav.getBoundingClientRect().top-6):top+height-10;
- return {left,top,right:Math.max(left,left+width-dock.offsetWidth-20),bottom:Math.max(top,floor-dock.offsetHeight-10)};
-}
-function floatSetAt(dock,x,y,user=false){
- const b=ambientFloatBounds(dock), dx=Math.max(0,b.right-b.left),dy=Math.max(0,b.bottom-b.top);
- const left=ambientClamp(x,b.left,b.right),top=ambientClamp(y,b.top,b.bottom);
- dock.style.left=left+'px';dock.style.top=top+'px';dock.style.right='auto';dock.style.bottom='auto';
- if(user){
-  floatPrefs.x=dx?(left-b.left)/dx:0;floatPrefs.y=dy?(top-b.top)/dy:0;
-  document.documentElement.dataset.ambientPosition='custom';
- }
-}
-function paintAmbientFloat(dock=$('ambientMirror')){
- if(!dock||dock.hidden||!ambientStream)return;
- const i=ambientSizeIndex(dock), width=window.visualViewport?.width||innerWidth;
- const available=Math.max(0,Math.min(width-20,400));
- dock.style.setProperty('--ambient-float-width',Math.min(floatSizes[i],available)+'px');
- dock.classList.add('ambient-positioned');
- if(!floatDrag){
-  const b=ambientFloatBounds(dock), x=Number.isFinite(floatPrefs.x)?ambientClamp(floatPrefs.x,0,1):1,
-   y=Number.isFinite(floatPrefs.y)?ambientClamp(floatPrefs.y,0,1):1;
-  floatSetAt(dock,b.left+(b.right-b.left)*x,b.top+(b.bottom-b.top)*y);
- }
- if(Number.isFinite(floatPrefs.x)||Number.isFinite(floatPrefs.y))document.documentElement.dataset.ambientPosition='custom';
- else delete document.documentElement.dataset.ambientPosition;
- $('ambientSmaller').disabled=i===0;
- $('ambientLarger').disabled=i>=floatSizes.length-1||floatSizes[i]>=available;
-}
-function queueAmbientFloat(){
- if(floatFrame)return;
- floatFrame=requestAnimationFrame(()=>{floatFrame=0;paintAmbientFloat();});
-}
-function changeAmbientSize(delta){
- const dock=$('ambientMirror');
- if(!dock||dock.hidden||!ambientStream)return;
- floatPrefs[ambientSizeMode(dock)]=ambientClamp(ambientSizeIndex(dock)+delta,0,floatSizes.length-1);
- saveFloatPrefs();paintAmbientFloat(dock);
-}
-function startAmbientMove(event){
- const dock=$('ambientMirror');
- if(!dock||!ambientStream||event.button!==0||floatDrag)return;
- const r=dock.getBoundingClientRect();
- floatDrag={pointer:event.pointerId,left:r.left,top:r.top,x:event.clientX,y:event.clientY,moved:false};
- event.currentTarget.setPointerCapture?.(event.pointerId);
- dock.classList.add('ambient-dragging');
-}
-function moveAmbient(event){
- const dock=$('ambientMirror'),d=floatDrag;
- if(!dock||!d||d.pointer!==event.pointerId)return;
- const dx=event.clientX-d.x,dy=event.clientY-d.y;
- if(!d.moved&&Math.abs(dx)+Math.abs(dy)<3)return;
- d.moved=true;
- floatSetAt(dock,d.left+dx,d.top+dy,true);
-}
-function endAmbientMove(event){
- const dock=$('ambientMirror'), d=floatDrag;
- if(!dock||!d||d.pointer!==event.pointerId)return;
- floatDrag=null;dock.classList.remove('ambient-dragging');
- if(d.moved)saveFloatPrefs();paintAmbientFloat(dock);
-}
-function keyAmbientMove(event){
- const dock=$('ambientMirror');
- if(!dock||!ambientStream)return;
- if(event.key==='Home'){
-  event.preventDefault();delete floatPrefs.x;delete floatPrefs.y;saveFloatPrefs();paintAmbientFloat(dock);return;
- }
- const keys={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}, direction=keys[event.key];
- if(!direction)return;
- event.preventDefault();const step=event.shiftKey?46:20,r=dock.getBoundingClientRect();
- floatSetAt(dock,r.left+direction[0]*step,r.top+direction[1]*step,true);saveFloatPrefs();
-}
-function bindAmbientMove(dock){
- const handle=$('ambientDrag');
- if(!handle)return;
- handle.addEventListener('pointerdown',startAmbientMove);
- handle.addEventListener('pointermove',moveAmbient);
- for(const type of ['pointerup','pointercancel','lostpointercapture'])handle.addEventListener(type,endAmbientMove);
- handle.addEventListener('keydown',keyAmbientMove);
- if('ResizeObserver' in window)new ResizeObserver(queueAmbientFloat).observe(dock);
-}
-window.addEventListener('resize',queueAmbientFloat,{passive:true});
-window.visualViewport?.addEventListener('resize',queueAmbientFloat,{passive:true});
-window.visualViewport?.addEventListener('scroll',queueAmbientFloat,{passive:true});
-
-const ambientPrefKey='oral-laj-ambient-mirror-v1';
-let ambientChoice='',ambientStream=null,ambientRequest=null,ambientTicket=0,ambientTrouble=false;
-try{ambientChoice=localStorage.getItem(ambientPrefKey)||'';}catch{}
-function ambientPreference(value){
- ambientChoice=value;
- try{localStorage.setItem(ambientPrefKey,value);}catch{}
-}
-function ensureAmbientMirror(){
- let dock=$('ambientMirror');
- if(dock||!document.body)return dock;
- dock=document.createElement('aside');dock.id='ambientMirror';dock.className='ambient-mirror';dock.setAttribute('aria-label','Espejo de estudio');
- dock.innerHTML=`<button id="ambientOn" type="button" onclick="enableAmbientMirror()">Activar espejo</button><div id="ambientPanel" hidden>
-  <video id="ambientVideo" aria-label="Vista privada de la cámara frontal" autoplay muted playsinline disablepictureinpicture disableremoteplayback></video>
-  <div id="ambientTopControls" role="group" aria-label="Colocar el espejo">
-   <button id="ambientSmaller" type="button" aria-label="Hacer el espejo más pequeño" title="Más pequeño" onclick="changeAmbientSize(-1)">−</button>
-   <button id="ambientDrag" type="button" aria-label="Mover espejo con el ratón o con las flechas" title="Arrastra para mover. Con teclado: flechas para mover e Inicio para restablecer.">✥</button>
-   <button id="ambientLarger" type="button" aria-label="Hacer el espejo más grande" title="Más grande" onclick="changeAmbientSize(1)">+</button>
-   <button id="ambientClose" type="button" title="Ocultar espejo" onclick="disableAmbientMirror()" aria-label="Ocultar espejo de estudio">×</button>
-  </div>
-
- </div><small id="ambientHint" role="status" hidden></small>`;
- document.body.append(dock);bindAmbientMove(dock);return dock;
-}
-function stopAmbientMirror(){
- if(!ambientStream&&!ambientRequest)return;
- ambientTicket++;
- const stream=ambientStream;ambientStream=null;
- stream?.getTracks?.().forEach(t=>t.stop());
- const video=$('ambientVideo');
- if(video?.srcObject){video.pause();video.srcObject=null;}
-}
 function frontVideoConstraints(){
  const mobile=/iPad|iPhone|iPod|Android/i.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
  return {facingMode:mobile?{exact:'user'}:{ideal:'user'},width:{ideal:480},height:{ideal:360},frameRate:{ideal:15,max:20}};
 }
-function pauseAmbientForCapture(){
- const pending=ambientRequest;stopAmbientMirror();
- return pending?pending.catch(()=>{}):Promise.resolve();
-}
-function enableAmbientMirror(){
- ambientPreference('on');ambientTrouble=false;syncAmbientMirror();
-}
-function disableAmbientMirror(){
- ambientPreference('off');ambientTrouble=false;stopAmbientMirror();syncAmbientMirror();
- $('ambientOn')?.focus?.({preventScroll:true});
-}
-function syncAmbientMirror(){
- const dock=ensureAmbientMirror();
- if(!dock)return;
- const blocked=document.hidden||!!(voiceSession&&!voiceSession.textOnly);
- dock.hidden=blocked;
- if(blocked){stopAmbientMirror();return;}
- const large=page==='Cantes'&&!mentalMode&&(readingMode||(guidedActive&&guidedState()?.step==='reading'));
- document.documentElement.classList.toggle('ambient-expanded',large);
- dock.classList.toggle('ambient-reading',large);
- const panel=$('ambientPanel'), on=$('ambientOn'), hint=$('ambientHint');
- paintCoachPresence();
- panel.hidden=!ambientStream;
- if(!ambientStream){
-  dock.classList.remove('ambient-positioned');dock.style.removeProperty('left');dock.style.removeProperty('right');dock.style.removeProperty('top');dock.style.removeProperty('bottom');
- }else paintAmbientFloat(dock);
- on.hidden=!!ambientStream;
- on.disabled=!!ambientRequest;
- on.textContent=ambientRequest?'Abriendo espejo…':'Activar espejo';
- hint.hidden=!ambientTrouble;
- hint.textContent=ambientTrouble?'No pude abrir la cámara frontal. Puedes intentarlo de nuevo.':'';
- if(ambientChoice!=='on'||ambientStream||ambientRequest||ambientTrouble||!navigator.mediaDevices?.getUserMedia)return;
- const ticket=++ambientTicket;
- ambientRequest=navigator.mediaDevices.getUserMedia({video:frontVideoConstraints(),audio:false}).then(stream=>{
-  const track=stream.getVideoTracks()[0];
-  if(ticket!==ambientTicket||document.hidden||ambientChoice!=='on'||voiceSession&&!voiceSession.textOnly||!track||track.getSettings?.().facingMode==='environment'){
-   stream.getTracks().forEach(t=>t.stop());
-   if(ticket===ambientTicket&&!document.hidden)ambientTrouble=true;
-   return;
-  }
-  ambientStream=stream;
-  const video=$('ambientVideo');video.muted=true;video.defaultMuted=true;video.playsInline=true;video.srcObject=stream;
-  Promise.resolve(video.play()).catch(()=>{if(ambientStream===stream){ambientTrouble=true;stopAmbientMirror();syncAmbientMirror();}});
-  track.addEventListener('ended',()=>{if(ambientStream===stream){ambientTrouble=true;stopAmbientMirror();syncAmbientMirror();}},{once:true});
- }).catch(()=>{if(ticket===ambientTicket)ambientTrouble=true;}).finally(()=>{ambientRequest=null;syncAmbientMirror();});
- on.disabled=true;on.textContent='Abriendo espejo…';
-}
-function allowAmbientAfterRecording(){
- if(ambientChoice==='off')return;
- ambientPreference('on');ambientTrouble=false;
-}
-function bootAmbientMirror(){
- syncAmbientMirror();
- if(!ambientChoice&&navigator.permissions?.query){
-  Promise.resolve().then(()=>navigator.permissions.query({name:'camera'})).then(status=>{
-   if(!ambientChoice&&status.state==='granted'){ambientPreference('on');syncAmbientMirror();}
-  }).catch(()=>{});
- }
-}
-window.addEventListener('pageshow',bootAmbientMirror);
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden){stopAmbientMirror();if($('ambientMirror'))$('ambientMirror').hidden=true;}
- else syncAmbientMirror();
-});
-window.addEventListener('pagehide',stopAmbientMirror);
 
 let voiceMirrorOwner=null;
 function hideVoiceMirror(session=voiceMirrorOwner){
@@ -5673,7 +5415,6 @@ function showVoiceMirror(s){
   v.srcObject=new MediaStream([track]);
   box.hidden=false;
   configureMirrorFraming(s,track);
-  allowAmbientAfterRecording();
   roundLogicInShot(s,v);
   Promise.resolve(v.play()).catch(()=>{if(voiceMirrorOwner===s)voiceMirrorFailed(s);});
   track.addEventListener('ended',()=>{if(voiceMirrorOwner===s)voiceMirrorFailed(s);},{once:true});
@@ -5684,7 +5425,6 @@ function voiceMirrorFailed(s){
  if(voiceSession===s&&!s.stopping)voiceButtons();
 }
 async function requestVoiceMedia(s){
- await pauseAmbientForCapture();
  if(voiceSession!==s||s.stopping||document.hidden)return null;
  if(s.openMirror){
   try{return await navigator.mediaDevices.getUserMedia({audio:true,video:frontVideoConstraints()});}
