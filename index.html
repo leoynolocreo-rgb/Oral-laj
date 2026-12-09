@@ -1436,7 +1436,7 @@ html.ambient-expanded #guidedReadCards{scroll-padding-bottom:6rem}
 #practiceCard[data-guided=attempt] #voiceReviewOpen:not([hidden]){min-height:44px}
 #guidedVoiceDetails[hidden]{display:none!important}
 .coach-campaign{display:flex;gap:.75rem;align-items:center;margin:.45rem 0 1rem;padding:.7rem .85rem;border:1px solid var(--studio-line);border-radius:.9rem}
-.coach-campaign-owl{width:3.2rem;flex:none}
+.coach-campaign-owl{width:3.2rem;flex:none;--owl-feather:#c1a8ef;--owl-chest:#fff1dc;--owl-ink:#262035;--owl-accent:#986986}
 .coach-campaign-owl svg{width:100%;height:auto;display:block}
 .coach-campaign h3,.coach-campaign p{margin:0 0 .24rem}
 .coach-campaign h3{font-size:.87rem;font-weight:650}
@@ -1605,7 +1605,7 @@ html[data-theme=light] .exam-feedback-laws[data-exam-flagged=true]{border-color:
 .round-doodle.is-grr{color:var(--studio-danger,#c14f52)}
 .round-doodle .spark{stroke-width:1.55}
 .round-doodle .topic-round-thumb{position:absolute;inset:auto;top:.19rem;left:50%;transform:translateX(-50%);width:1.16rem;height:1.16rem;min-width:0;max-width:none;object-fit:cover;border-radius:50%;border:1px solid currentColor}
-</style><header> class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.73</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.74</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -4563,7 +4563,7 @@ function paintVoiceReviewEntry(s){
 
 const coachQuotes=[
  'No necesitas un día perfecto. Necesitas cerrar el tema que tienes delante.',
- 'La María de marzo se acordará de los temas que hoy no dejaste a medias.',
+ 'El día del examen agradecerás cada tema que hoy no dejaste a medias.',
  'El tema que peor llevas no mejora en la lista. Abre el primer epígrafe y cántalo.',
  'Una vuelta completa te sirve más que tres temas abiertos a la vez.',
  'Lo que puedas aclarar hoy no tendrás que rescatarlo a última hora.',
@@ -4586,7 +4586,6 @@ function coachExamLine(){
  const day=focusWhen().day,date=db.goals?.exam;
  if(/^\d{4}-\d{2}-\d{2}$/.test(date||'')&&Number.isFinite(Date.parse(date+'T12:00:00Z'))&&date>=day)
   return 'Oral: '+nice(date)+'.';
- if(day<='2027-03-29')return 'Oral previsto hacia el 29 de marzo (sin confirmar).';
  return '';
 }
 function coachWeekRounds(){
@@ -4654,9 +4653,11 @@ const focusClock=new Intl.DateTimeFormat('sv-SE',{
 });
 function focusWhen(ms=Date.now()){
  const parts=Object.fromEntries(focusClock.formatToParts(ms).map(x=>[x.type,x.value]));
- const tick=Number(parts.hour)*60+Number(parts.minute);
- return {day:parts.year+'-'+parts.month+'-'+parts.day, time:parts.hour+':'+parts.minute,
-  block:tick>=540&&tick<840?'mañana':tick>=960&&tick<1200?'tarde':''};
+ const tick=Number(parts.hour)*60+Number(parts.minute),pace=readPace();
+ const start=clockMins(pace.start),end=clockMins(pace.end),breakStart=clockMins(pace.breakStart),breakEnd=clockMins(pace.breakEnd);
+ const inBreak=pace.pause&&breakStart<breakEnd&&tick>=breakStart&&tick<breakEnd;
+ const inStudy=tick>=start&&tick<end&&!inBreak;
+ return {day:parts.year+'-'+parts.month+'-'+parts.day,time:parts.hour+':'+parts.minute,block:inStudy?(tick<720?'mañana':'tarde'):''};
 }
 function focusWeek(day){
  const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+3)%7);
@@ -4705,7 +4706,7 @@ function paintFocusPoints(){
  const details=panel.querySelector('details')?.open;
  panel.innerHTML=`<section class="focus-points"><div class="focus-head"><div><h3>Puntos de constancia</h3><p>Esta semana · jueves a miércoles</p></div><strong role="status">${total>0?'+':''}${total} pt</strong></div>
   <p>+10 por una vuelta completa registrada dentro de tu horario. −2 si sales a mitad de grabación y tardas 20 s o más en volver. Pausar no resta.</p>
-  <details ${details?'open':''}><summary>Movimientos y horario</summary><p>09:00–14:00 y 16:00–20:00 · hora peninsular. Solo en este dispositivo.</p>
+  <details ${details?'open':''}><summary>Movimientos y horario</summary><p>El horario se toma de Ajustes → Avisos de ritmo. Los puntos se guardan en este dispositivo.</p>
   ${rows.length?'<ul>'+[...rows].reverse().map(x=>{
    const t=topics.find(y=>y.id===x.topic), stamp=focusWhen(x.at);
    return '<li><span><b>'+esc(x.void?'Salida corregida':x.points>0?'+10 · Vuelta completa':'−2 · Salida durante un cante')+'</b><small>'+esc(nice(stamp.day)+' · '+stamp.time+(t?' · '+t.m+' '+t.n:''))+'</small></span>'+
