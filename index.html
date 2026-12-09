@@ -1277,7 +1277,16 @@ html[data-theme] .schema-paragraph[data-read-full]>span,html[data-theme] .schema
 #voiceReviewText p{margin:0 0 .95em}
 #voiceReviewField{min-height:45vh;resize:vertical}
 #voiceReviewOpen[hidden]{display:none}
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.61</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+.topic-rounds{margin:.65rem 0 0;border:1px solid var(--line,#87929c);border-radius:.7rem;padding:.45rem .65rem}
+.topic-rounds summary{min-height:44px;cursor:pointer;font-weight:650}
+.topic-rounds summary span{vertical-align:middle}
+.topic-rounds ul{list-style:none;padding:.25rem 0;margin:0;display:grid;gap:.45rem}
+.topic-rounds li{display:flex;align-items:center;gap:.65rem}
+.topic-rounds small{display:block}
+.topic-round-thumb{width:2.1rem;height:2.1rem;object-fit:cover;border-radius:50%;vertical-align:middle;margin-left:.45rem;background:#ccd3da}
+.topic-round-thumb[hidden]{display:none}
+#roundConfirm-exam[hidden],#roundConfirm-guide[hidden]{display:none}
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.62</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -2384,7 +2393,7 @@ function temarioCards(group){
    <div class="tm-fields">
      <label>Lo he visto<select aria-label="Lo he visto, tema ${t.n}" onchange="rateTemario('${t.id}','seen',this)"><option value="0">Sin indicar</option>${TM_SEEN.map(([n,v])=>`<option value="${n}" ${n===seen?'selected':''}>${v}</option>`).join('')}</select></label>
      <label>Dificultad<select class="diff-select" data-diff="${diff}" aria-label="Dificultad, tema ${t.n}" onchange="rateTemario('${t.id}','diff',this)">${opt(TM_DIFF,diff)}</select></label>
-   </div>
+   </div>${roundDropdown(t.id)}
   </article>`;
  }).join('');
 }
@@ -2392,7 +2401,7 @@ function setTemarioSubject(i){
  if(!subjects[i]||i===filter)return;
  filter=i;render();document.querySelector?.('.tm-subject[aria-pressed="true"]')?.focus();
 }
-function filterTemario(value){
+function filterTemario(value){roundRelease();queueMicrotask(()=>loadTopicRoundThumbs());
  temarioSearch=String(value).slice(0,30);
  const group=temarioScope();
  $('tmGrid').innerHTML=temarioCards(group);
@@ -2551,7 +2560,7 @@ function studioSettingsIcons(root){
  const glyphs=['ajustes','ink','spark','temario','exam','planning','temario','ink','schema','schema'];
  for(const [i,h] of [...root.querySelectorAll(':scope > section > h2')].entries())h.insertAdjacentHTML('afterbegin',studioIcon(glyphs[i]||'ajustes'));
 }
-function render(){if(page!=='Cantes'&&guideClock)guideClockPause();if(page!=='Cantes')document.body?.classList?.remove('guided-immersive','mental-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); paintMainNavigation();let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}${fullArchiveSettings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${localPackSettings()}${paceConfig()}${pushSettings()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Escaneos del temario</h2><p id="scanCount">Consultando los escaneos guardados…</p><label>Importar los ZIP de apuntes y el índice de páginas <input id="scanZipFiles" type="file" accept=".zip,.json,.gz,application/zip" multiple onchange="importUserScans(this)"></label><p id="scanImportStatus" role="status" aria-live="polite"></p><small>Selecciona los ZIP originales A5 y, si lo tienes, el índice de páginas. No hace falta descomprimirlos. Se guardan en este dispositivo y no se suben a internet.</small></section><section><h2>Cotejo de los apuntes</h2><p id="cotejoStatus" role="status">${cotejoStatusText()}</p><label>Importar el archivo de cotejo<input type="file" accept=".json,application/json" onchange="importarCotejo(this)"></label><small>Corrige erratas confirmadas también en párrafos editados cuando el fragmento aún coincide. Conserva el OCR original, tus marcas y tus cantes. El archivo se guarda solo en este dispositivo.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount();refreshScanCount();studioSettingsIcons(v);void window.OralPushSettings?.()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}if(page==='Radiografía'){v.innerHTML=`<section class="studio-report">${studioOrbit()}<p class="studio-report-kicker">${studioIcon('radiografia')} TU PROGRESO</p><h2>Radiografía</h2><p>Tu tiempo, tus vueltas y las partes que más te cuestan.</p></section><div id="oralInsights"></div>`;window.OralInsights.render($('oralInsights'),{topics})}}let ocrDb;
+function render(){roundRelease();queueMicrotask(()=>loadTopicRoundThumbs());if(page!=='Cantes'&&guideClock)guideClockPause();if(page!=='Cantes')document.body?.classList?.remove('guided-immersive','mental-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); paintMainNavigation();let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}${fullArchiveSettings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${localPackSettings()}${paceConfig()}${pushSettings()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Escaneos del temario</h2><p id="scanCount">Consultando los escaneos guardados…</p><label>Importar los ZIP de apuntes y el índice de páginas <input id="scanZipFiles" type="file" accept=".zip,.json,.gz,application/zip" multiple onchange="importUserScans(this)"></label><p id="scanImportStatus" role="status" aria-live="polite"></p><small>Selecciona los ZIP originales A5 y, si lo tienes, el índice de páginas. No hace falta descomprimirlos. Se guardan en este dispositivo y no se suben a internet.</small></section><section><h2>Cotejo de los apuntes</h2><p id="cotejoStatus" role="status">${cotejoStatusText()}</p><label>Importar el archivo de cotejo<input type="file" accept=".json,application/json" onchange="importarCotejo(this)"></label><small>Corrige erratas confirmadas también en párrafos editados cuando el fragmento aún coincide. Conserva el OCR original, tus marcas y tus cantes. El archivo se guarda solo en este dispositivo.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount();refreshScanCount();studioSettingsIcons(v);void window.OralPushSettings?.()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}if(page==='Radiografía'){v.innerHTML=`<section class="studio-report">${studioOrbit()}<p class="studio-report-kicker">${studioIcon('radiografia')} TU PROGRESO</p><h2>Radiografía</h2><p>Tu tiempo, tus vueltas y las partes que más te cuestan.</p></section><div id="oralInsights"></div>`;window.OralInsights.render($('oralInsights'),{topics})}}let ocrDb;
 /* Local archive. No network I/O; no database replacement or key deletion. */
 const fullArchiveDBs={
  'oral-laj-originals':{texts:openOcrDb},
@@ -2580,7 +2589,7 @@ function fullArchiveStorageKey(kind,key){
 function fullArchiveAddress(kind,db,store,key){
  if(kind==='local'||kind==='session')return db===null&&store===null&&fullArchiveStorageKey(kind,key);
  return kind==='idb'&&Object.hasOwn(fullArchiveDBs,db)&&Object.hasOwn(fullArchiveDBs[db],store)&&
-  (store==='audio'?typeof key==='string'&&key.length>0&&key.length<=125&&/^[a-zA-Z0-9._:-]+$/.test(key)&&!fullArchiveUnsafe.has(key):fullArchiveTopic(key));
+  (store==='audio'?typeof key==='string'&&key.length>0&&key.length<=125&&/^[a-zA-Z0-9._:-]+$/.test(key)&&!fullArchiveUnsafe.has(key):store==='photos'&&typeof key==='string'&&/^vuelta-[a-zA-Z0-9._:-]{1,110}$/.test(key)||fullArchiveTopic(key));
 }
 function fullArchiveJSON(raw){
  const value=JSON.parse(raw);
@@ -3636,11 +3645,11 @@ function practiceView(){
     <div id="canteCapture" class="cante-capture" role="region" aria-label="Grabación en curso" hidden>
      <div class="cante-capture-head"><div class="cante-capture-copy"><p id="captureContext"></p><strong id="captureTitle"></strong><p id="captureKind"></p></div>
       <span class="voice-live" id="voiceLive"><span id="voiceLiveLabel" role="status">Grabando</span><span id="owlCaptureClock" class="owl-capture"><span id="owlCaptureIcon" hidden>${studyOwl()}</span><span id="voiceElapsed" aria-label="Tiempo de grabación">00:00</span></span></span></div>
-     <div class="cante-capture-actions"><button id="voicePause" type="button" onclick="pauseVoice()" hidden>Pausar</button><button id="voiceResume" type="button" class="primary" onclick="resumeVoice()" hidden>Reanudar</button><button id="voiceStop" type="button" class="primary" onclick="stopVoice()" hidden>Detener</button><button id="voiceRetry" type="button" onclick="retryVoiceSpeech()" hidden>Reanudar dictado</button></div>
+     <div class="cante-capture-actions"><button id="voicePause" type="button" onclick="pauseVoice()" hidden>Pausar</button><button id="voiceResume" type="button" class="primary" onclick="resumeVoice()" hidden>Reanudar</button><button id="voiceStop" type="button" class="primary" onclick="stopVoice('user')" hidden>Detener</button><button id="voiceRetry" type="button" onclick="retryVoiceSpeech()" hidden>Reanudar dictado</button></div>
      <div id="voiceMirror" role="region" aria-label="Espejo en directo" hidden>
       <header><strong>Cámara frontal</strong><button type="button" onclick="closeVoiceMirror()">Cerrar espejo</button></header>
       <video id="voiceMirrorVideo" aria-label="Vista en directo de la cámara frontal" autoplay muted playsinline disablepictureinpicture disableremoteplayback></video>
-      <small>Solo tú ves la imagen. No se guarda vídeo.</small>
+      <small>Solo tú ves la imagen. No se guarda vídeo.</small><small id="voiceRoundNotice"></small>
      </div>
      <aside id="voiceCaption" aria-label="Subtítulos en directo" hidden><small>Subtítulos en directo</small><p id="voiceCaptionText"></p></aside>
      <p id="voiceGuide" role="status" hidden></p>
@@ -3648,8 +3657,9 @@ function practiceView(){
     <p class="study-helper" id="voicePrivacy">El audio se guarda en tu dispositivo. El dictado puede procesar tu voz en línea; «Solo audio» no usa ese servicio.</p>
     <p id="voiceSupport" class="study-helper" hidden>Si aquí no hay dictado automático, toca el micrófono del teclado en «Tu transcripción».</p>
     <p id="voiceStatus" class="study-helper" role="status"></p><p id="voiceInterim" class="study-helper" aria-hidden="true"></p>
-   <button id="voiceReviewOpen" type="button" class="guide-link" onclick="openVoiceReview()" hidden>Transcripción</button>
-   <button id="guidedVoiceDetails class="guide-link" type="button" aria-controls="guideTakeDetails" aria-expanded="false" onclick="toggleGuidedVoiceDetails()">Ver transcripción y audio</button>
+   ${roundConfirmMarkup('exam')}
+   <button id="voiceReviewOpen"  type="button" class="guide-link" onclick="openVoiceReview()" hidden>Transcripción</button>
+   <button id="guidedVoiceDetails" class="guide-link" type="button" aria-controls="guideTakeDetails" aria-expanded="false" onclick="toggleGuidedVoiceDetails()">Ver transcripción y audio</button>
    <div id="guideTakeDetails" class="guide-take-details">
    <button id="guideReadWrite" type="button" class="guide-link" onclick="revealGuideReadingText()" hidden>Escribir en vez de dictar</button>
    <button id="docEditorOpen" class="doc-edit-entry" type="button" onclick="openDocEditor()">Editar y cotejar</button> <button id="docEditorScanOpen" class="doc-edit-entry" type="button" onclick="openDocEditor('image')">Ver escaneo</button>
@@ -3744,7 +3754,7 @@ function docEditorDialog(){return `
    <textarea id="voiceReviewField" aria-label="Editar la transcripción" oninput="saveVoiceReview(this)" hidden></textarea>
    <div class="row"><button id="voiceReviewEdit" type="button" onclick="toggleVoiceReviewEdit()">Editar texto</button><button type="button" class="primary" onclick="$('voiceReviewDialog').close()">Cerrar</button></div><p id="voiceReviewStatus" role="status"></p>
   </dialog>
-  <dialog id="docEditor class="cante-edit doc-editor" aria-labelledby="docEditTitle" onclose="clearDocEditor(this)" oncancel="cancelDocEditor(event)">
+  <dialog id="docEditor" class="cante-edit doc-editor" aria-labelledby="docEditTitle" onclose="clearDocEditor(this)" oncancel="cancelDocEditor(event)">
    <header><div class="doc-edit-head"><div><h2 id="docEditTitle" tabindex="-1"></h2><p id="docEditPart"></p></div><button id="docCompactScan" type="button" onclick="toggleCompactDocScan()" hidden>Ver escaneo</button></div>
     <div id="docEditSwitch" class="doc-edit-switch" role="group" aria-label="Vista del editor">
      <button type="button" data-panel="draft" onclick="setDocPanel('draft')">Mi texto</button>
@@ -3934,7 +3944,7 @@ function voiceButtons(){
  stop.textContent=own?.longTake?'Terminar y guardar':'Detener';
  stop.hidden=!own;stop.disabled=!!own?.stopping;
  retry.hidden=!own?.retrySpeech||!own?.rec||!!own?.recognition||!!own?.stopping||own?.pausedAt!=null;
- paintLiveVoiceCaption(own);paintVoiceReviewEntry(s);
+ paintLiveVoiceCaption(own);paintVoiceReviewEntry(s);paintExamRoundButton();
  const paused=own?.pausedAt!=null, canPause=!!own?.started&&!own.pending&&!own.stopping&&(!own.rec||(typeof own.rec.pause==='function'&&typeof own.rec.resume==='function'));
  const pause=$('voicePause'),resume=$('voiceResume');
  if(pause)pause.hidden=!canPause||paused;
@@ -4200,6 +4210,169 @@ function paintVoiceReviewEntry(s){
  if(b)b.hidden=!!s||readingMode||!!mentalMode||!(voiceDraft()||voiceFailed.has(voiceKey())||$('transcript')?.value.trim());
 }
 
+let pendingExamRound=null,roundConfirmBusy=false;
+const roundImageURLs=new Map();
+const roundRows=topic=>Array.isArray(db.topicRounds?.[topic])?db.topicRounds[topic]:[];
+const roundFileKey=id=>'vuelta-'+id;
+function roundLogicInShot(s,v){
+ if(!s.longTake||activeTopicHub()?.tab!=='exam')return;
+ const grab=()=>{
+  if(voiceSession!==s||voiceMirrorOwner!==s||s.stopping||s.photoTaken||!v.videoWidth||!v.videoHeight)return;
+  s.photoTaken=true;
+  const scale=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight));
+  const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);
+  const x=c.getContext('2d',{alpha:false});
+  if(!x)return;
+  x.translate(c.width,0);x.scale(-1,1);x.drawImage(v,0,0,c.width,c.height);
+  c.toBlob(blob=>{
+   if(!blob?.size||voiceSession!==s||s.stopping)return;
+   s.roundPhoto=blob;
+   if($('voiceRoundNotice'))$('voiceRoundNotice').textContent='Foto provisional tomada. Solo se guarda al confirmar la vuelta completa.';
+  },'image/jpeg',.77);
+ };
+ try{
+  if(typeof v.requestVideoFrameCallback==='function')v.requestVideoFrameCallback(grab);
+  if(v.readyState>=2)grab();
+  else v.addEventListener('loadeddata',grab,{once:true});
+ }catch{}
+}
+function trackExamRound(s,audio){
+ if(!s.longTake||s.audioError||(!s.userFinished&&!s.reachedLimit)||!s.started||audio.seconds<1)return;
+ pendingExamRound={id:audio.id,topic:s.key.split(':')[0],at:iso(new Date(s.endedAt||audio.at)),seconds:audio.seconds,kind:'exam',photo:s.roundPhoto||null,proof:null};
+}
+function guidedCompletion(topic,g){
+ if(!g||g.step!=='done'||!g.sessionId||!g.wholeScope)return null;
+ const units=guidedSequence(topic);
+ if(!units.length||!units.every(k=>g.work?.[k]==='recorded'&&Number.isFinite(g.results?.[k])))return null;
+ return {id:g.sessionId,topic,at:g.completedAt||today(),seconds:(g.elapsed||0)/1000,kind:'guide',photo:null};
+}
+function roundCandidate(kind,topic=$('ct')?.value){
+ if(!topic||voiceSession)return null;
+ if(kind==='guide')return guidedCompletion(topic,guidedState());
+ const r=pendingExamRound;
+ if(!r||r.topic!==topic||!r.proof?.all||r.proof.signature!==outlineHash($('transcript')?.value.trim()||'')||voiceDraft()?.id!==r.id)return null;
+ return r;
+}
+function roundMeasureFull(topic,words,choice){
+ const all=sectionList(topic),units=guidedSequence(topic,all);
+ if(!units.length||!words.trim())return {all:false,total:units.length,found:0};
+ const groups=units.map(id=>{
+  const node=all.find(n=>n.id===id);
+  let ref=choice==='base'?'':(savedReading(topic,'guia-epigrafe:'+id)||savedReading(topic,id))?.text||'';
+  if(!ref)ref=guideWholeReference(topic,node).text;
+  if(!ref){
+   const parts=[node,...outlineDescendants(all,id)].filter(n=>n&&guideRootFor(topic,n.id,all,units)===id);
+   ref=parts.flatMap(n=>{
+    const d=outlineBodyDoc(topic,n.id);
+    return (d?.rows||[]).flatMap((t,i)=>{const a=docSourcePatchInfo(d,i);return docRowOmitted(d,i,a)?[]:[scoreRecoveredText(a,shownDocText(a,t))];});
+   }).join('\n\n');
+  }
+  const lines=oralGroupParagraphs(guidedReferenceForScore(ref),null,null,{},true).groups.flatMap(g=>g.rows);
+  return {id,rows:lines,structural:true};
+ });
+ const clauses=oralClauses(words).slice(0,2600);oralAlign(groups,clauses,true);
+ // Require independent evidence for every main epigraph, not one repeated generic phrase.
+ const candidates=groups.map(g=>[...new Set(g.rows.filter(r=>r.state==='covered').map(r=>r.match?.anchor).filter(Number.isInteger))]);
+ const matched=new Map();
+ function place(i,seen){
+  for(const a of candidates[i]){
+   if(seen.has(a))continue;
+   seen.add(a);
+   if(!matched.has(a)||place(matched.get(a),seen)){matched.set(a,i);return true;}
+  }
+  return false;
+ }
+ let found=0;for(let i=0;i<groups.length;i++)if(place(i,new Set()))found++;
+ return {all:found===units.length,total:units.length,found};
+}
+function updateExamRoundProof(exam,topic,take,words,choice,alt){
+ const r=pendingExamRound;
+ if(!exam||!r||r.topic!==topic||r.id!==take)return;
+ r.proof=alt?null:{...roundMeasureFull(topic,words,choice),signature:outlineHash(words)};
+ paintExamRoundButton();
+}
+function roundConfirmMarkup(mode){
+ return `<button id="roundConfirm-${mode}" type="button" class="guide-link" onclick="confirmTopicRound('${mode}')" hidden>Registrar vuelta completa</button><p class="study-helper" id="roundFeedback-${mode}" role="status" hidden></p>`;
+}
+function paintExamRoundButton(){
+ const b=$('roundConfirm-exam'),line=$('roundFeedback-exam');if(!b||!line)return;
+ const topic=$('ct')?.value,exam=activeTopicHub()?.tab==='exam'&&!voiceSession,r=exam&&pendingExamRound?.topic===topic&&voiceDraft()?.id===pendingExamRound.id?pendingExamRound:null;
+ const found=r?.proof?.signature===outlineHash($('transcript')?.value.trim()||'')?r?.proof:null;
+ const saved=r&&roundRows(topic).some(x=>x.id===r.id);
+ b.hidden=!r||!!saved||!found?.all;
+ b.disabled=roundConfirmBusy;
+ line.hidden=!r;
+ line.textContent=saved?'✓ Vuelta completa registrada en Temario.':found?.total?found.all?'Todos los epígrafes principales detectados.':'Detectados '+found.found+' de '+found.total+' epígrafes principales. La vuelta no se ha registrado.':'Para registrar la vuelta, pega la transcripción del tema y pulsa «Comprobar cante».';
+}
+function paintGuidedRoundButton(){
+ const b=$('roundConfirm-guide'),line=$('roundFeedback-guide');if(!b||!line)return;
+ const r=roundCandidate('guide');
+ const saved=r&&roundRows(r.topic).some(x=>x.id===r.id);
+ b.hidden=!r||!!saved;b.disabled=roundConfirmBusy;
+ line.hidden=!r;
+ line.textContent=saved?'✓ Vuelta completa registrada en Temario.':'Todos los epígrafes principales comprobados.';
+}
+async function confirmTopicRound(kind){
+ if(roundConfirmBusy)return;
+ const r=roundCandidate(kind), line=$('roundFeedback-'+kind);
+ if(!r||roundRows(r.topic).some(x=>x.id===r.id))return;
+ roundConfirmBusy=true;paintExamRoundButton();paintGuidedRoundButton();
+ const file=r.photo instanceof Blob?roundFileKey(r.id):'', previous=db.topicRounds?.[r.topic];
+ let storedPhoto=false;
+ try{
+  if(file){await mentalPhotoValue('put',file,r.photo);storedPhoto=true;}
+  db.topicRounds??={};
+  db.topicRounds[r.topic]=[{id:r.id,at:r.at,kind:r.kind,seconds:r.seconds,photo:file},...roundRows(r.topic)];
+  if(!save()){
+   if(previous)db.topicRounds[r.topic]=previous;else delete db.topicRounds[r.topic];
+   if(storedPhoto)await mentalPhotoValue('delete',file).catch(()=>{});
+   throw Error('save');
+  }
+  if(kind==='exam'&&pendingExamRound?.id===r.id)pendingExamRound.photo=null;
+  refreshTopicRoundPanel();
+ }catch{if(line?.isConnected){line.hidden=false;line.textContent='No he podido guardar la vuelta. Puedes volver a intentarlo.'}}
+ finally{
+  roundConfirmBusy=false;
+  if($('roundConfirm-'+kind))$('roundConfirm-'+kind).disabled=false;
+  if(roundRows(r.topic).some(x=>x.id===r.id)){paintExamRoundButton();paintGuidedRoundButton();}
+ }
+}
+function roundRelease(scope=document){
+ for(const [img,url] of roundImageURLs)if(!img.isConnected||scope.contains(img)){URL.revokeObjectURL(url);roundImageURLs.delete(img);img.removeAttribute('src');}
+}
+async function roundLoadImage(img,owner){
+ if(!img?.isConnected||roundImageURLs.has(img))return;
+ try{
+  const blob=await mentalPhotoValue('get',img.dataset.roundImage);
+  if(!img.isConnected||owner&&!owner.open||!(blob instanceof Blob)||roundImageURLs.has(img))return;
+  const url=URL.createObjectURL(blob);roundImageURLs.set(img,url);img.src=url;img.hidden=false;
+ }catch{}
+}
+function roundThumbMarkup(row){
+ return row?.photo?`<img class="topic-round-thumb" data-round-image="${esc(row.photo)}" alt="Foto de la vuelta completa" hidden>`:'';
+}
+function roundDropdown(topic){
+ const rows=roundRows(topic),n=rows.length,last=rows.find(x=>x.photo);
+ return `<details class="topic-rounds" data-round-topic="${esc(topic)}" ontoggle="paintRoundDropdown(this)"><summary><span>Vueltas completas · ${n}</span>${roundThumbMarkup(last)}</summary><div data-round-list></div></details>`;
+}
+function paintRoundDropdown(d){
+ const list=d.querySelector('[data-round-list]');
+ if(!list)return;
+ if(!d.open){roundRelease(list);list.replaceChildren();return;}
+ if(list.childNodes.length)return;
+ const rows=roundRows(d.dataset.roundTopic);
+ list.innerHTML=rows.length?`<ul>${rows.map((r,i)=>`<li>${roundThumbMarkup(r)}<div><b>Vuelta ${rows.length-i} · ${esc(nice(r.at))}</b><small>${r.kind==='guide'?'Estudio guiado':'Cante de un tirón'}${r.kind==='exam'?' · '+esc(oralDuration(r.seconds)):''}</small></div></li>`).join('')}</ul>`:'<p>Todavía no hay vueltas completas registradas.</p>';
+ list.querySelectorAll('img[data-round-image]').forEach(x=>roundLoadImage(x,d));
+}
+function loadTopicRoundThumbs(root=document){root.querySelectorAll('summary img[data-round-image]').forEach(x=>roundLoadImage(x));}
+function refreshTopicRoundPanel(){
+ const box=$('topicHubRounds'),hub=activeTopicHub();if(!box||!hub)return;
+ const wasOpen=!!box.querySelector('details')?.open;
+ roundRelease(box);box.innerHTML=roundDropdown(hub.id);
+ if(wasOpen)box.querySelector('details').open=true;
+ loadTopicRoundThumbs(box);
+}
+
 let voiceMirrorOwner=null;
 function hideVoiceMirror(session=voiceMirrorOwner){
  if(!session)return;
@@ -4227,6 +4400,7 @@ function showVoiceMirror(s){
   v.muted=true;v.defaultMuted=true;v.playsInline=true;
   v.srcObject=new MediaStream([track]);
   box.hidden=false;
+  roundLogicInShot(s,v);
   Promise.resolve(v.play()).catch(()=>{if(voiceMirrorOwner===s)voiceMirrorFailed(s);});
   track.addEventListener('ended',()=>{if(voiceMirrorOwner===s)voiceMirrorFailed(s);},{once:true});
  }catch{voiceMirrorFailed(s);}
@@ -4265,6 +4439,8 @@ async function startVoice(wantWords){
  else if(textOnly)wantWords=true;
  const canAudio=!textOnly&&!!(navigator.mediaDevices?.getUserMedia&&globalThis.MediaRecorder);
  if((!canAudio&&!wantWords)||(wantWords&&!VoiceRecognition)){voiceMessage(longTake?'Este navegador no permite grabar la toma.':'Usa el micrófono del teclado para dictar en el cuadro.');return}
+ if($('voiceRoundNotice'))$('voiceRoundNotice').textContent='';
+ if(longTake)pendingExamRound=null;
  const s={key,textOnly,longTake,openMirror:canAudio&&!mentalMode&&(!!currentSection()||longTake),timeMark:0,scope:captureScope(),guided:guidedCaptureTicket(),pending:canAudio,chunks:[],audioDone:!canAudio,requestedAt:Date.now(),wantWords,pausedAt:null,pausedMs:0,pauseClosing:false,
    speechStatus:canAudio?'Permite el acceso al micrófono para empezar.':''};
  voiceSession=s;voiceButtons();voiceSetStatus(s);
@@ -4314,8 +4490,9 @@ async function startVoice(wantWords){
   voiceMessage(e?.name==='NotAllowedError'?'No hay permiso para el micrófono. Actívalo en los ajustes del navegador.':s.longTake?'No se pudo iniciar la grabación.':'No se pudo abrir la grabadora. Puedes dictar con el micrófono del teclado.');
  }
 }
-function stopVoice(){
+function stopVoice(reason){
  const s=voiceSession;if(!s||s.stopping)return;
+ s.userFinished=reason==='user';
  s.stopping=true;s.endedAt??=Date.now();hideVoiceMirror(s);clearTimeout(s.limit);clearTimeout(s.speechTimeout);clearTimeout(s.pauseLimit);voiceButtons();
  if(s.pending){voiceSession=null;voiceButtons();voiceMessage('Grabación cancelada.');return}
  if(voiceKey()===s.key)voiceMessage('Guardando…');
@@ -4358,7 +4535,8 @@ async function voiceMaybeFinish(s){
     if(hold){db.voiceTakes[s.key]=hold;db.practiceDrafts[s.key]=oldWords;}
     await voiceStore('delete',row.id).catch(()=>{});throw Error('No se pudo vincular el audio.');
    }
-   if(hold&&s.key===voiceKey()&&$('transcript'))$('transcript').value='';
+   trackExamRound(s,row);
+  if(hold&&s.key===voiceKey()&&$('transcript'))$('transcript').value='';
    message=s.audioError?s.audioError+' Se guardó el audio disponible. Escúchalo para comprobar la toma.':s.reachedLimit?'17 minutos. Toma guardada en este dispositivo.':s.longTake&&seconds<720?'Toma guardada en este dispositivo. Ha durado menos de 12 minutos.':'Audio guardado en este dispositivo.';
   }catch{voiceFailed.set(s.key,row);message='No se pudo guardar en el dispositivo. Descarga el audio antes de cerrar la app.'}
  }
@@ -4720,7 +4898,7 @@ function keepPracticeDraft(value){
  db.practiceDrafts??={};const before=db.practiceDrafts[key];
  if(value.trim())db.practiceDrafts[key]=value;else delete db.practiceDrafts[key];
  if(!save()){if(before===undefined)delete db.practiceDrafts[key];else db.practiceDrafts[key]=before;return false}
- paintCanteEvalButton();guidedInvalidate();updateGuideReadingInput();paintVoiceReviewEntry(voiceSession);
+ paintCanteEvalButton();guidedInvalidate();updateGuideReadingInput();paintVoiceReviewEntry(voiceSession);paintExamRoundButton();
  if(mentalMode==='build')paintMentalDraftSteps();
  if(mentalMode==='recall'){const r=$('mentalResult');if(r)r.textContent='Si corregiste la transcripción, vuelve a comparar.';}
  return true;
@@ -6033,7 +6211,7 @@ function commitDocEditor(){
 let topicHub=null;
 const hubLabels={schema:'Esquema',guide:'Estudio guiado',mental:'Esquema mental',exam:'Simulacro'};
 function activeTopicHub(){return page==='Cantes'&&topicHub?.id===$('ct')?.value?topicHub:null}
-function topicHubMarkup(){return `<div id="topicHub" hidden><button type="button" class="hub-return" onclick="leaveTopicHub()">‹ <span id="hubReturnLabel">Cantes semanales</span></button><div class="hub-actions" role="group" aria-label="Qué quieres hacer con el tema">${Object.entries(hubLabels).map(([id,label])=>`<button type="button" data-hub="${id}" aria-pressed="false" onclick="chooseTopicHub(this.dataset.hub)">${studioIcon(id)}<span>${label}</span></button>`).join('')}</div></div><div id="hubSchemaSlot" hidden></div><div id="hubPracticeSlot" hidden></div>`}
+function topicHubMarkup(){return `<div id="topicHub" hidden><button type="button" class="hub-return" onclick="leaveTopicHub()">‹ <span id="hubReturnLabel">Cantes semanales</span></button><div class="hub-actions" role="group" aria-label="Qué quieres hacer con el tema">${Object.entries(hubLabels).map(([id,label])=>`<button type="button" data-hub="${id}" aria-pressed="false" onclick="chooseTopicHub(this.dataset.hub)">${studioIcon(id)}<span>${label}</span></button>`).join('')}</div><div id="topicHubRounds"></div></div><div id="hubSchemaSlot" hidden></div><div id="hubPracticeSlot" hidden></div>`}
 function openTopicHub(id,from='Cantes'){
  if(!topics.some(t=>t.id===id)||voiceSession)return;
  topicHub={id,from,tab:'schema',groups:new Set(),bodies:new Set(),tapEdit:false};
@@ -6100,6 +6278,7 @@ function paintHubOutline(el,card,h){
  picker.dataset.topicHub=h.tab;picker.removeAttribute('data-unselected');
  const bar=$('topicHub');
  bar.hidden=guidedActive||!!mentalMode;
+ if($('topicHubRounds')?.querySelector('details')?.dataset.roundTopic!==h.id)refreshTopicRoundPanel();
  $('hubReturnLabel').textContent=h.from==='Temario'?'Temario':cantesMode==='week'?'Cantes semanales':'Todo el temario';
  bar.querySelectorAll('[data-hub]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.hub===h.tab)));
  $('hubSchemaSlot').hidden=!editSchema;
@@ -7626,6 +7805,8 @@ function saveGuided(update,reset=false){
  if(!id||!g)return false;
  const now=performance.now(), running=guideClock?.topic===id, oldBest=db.guideBest?.[id];
  const elapsed=(Number(old?.elapsed)||0)+(running?Math.max(0,now-guideClock.at):0);
+ g.sessionId=(!reset&&old?.wholeScope===g.wholeScope?old?.sessionId:null)||globalThis.crypto?.randomUUID?.()||'sesion-'+Date.now();
+ if(g.step==='done')g.completedAt=old?.step==='done'&&old.completedAt?old.completedAt:today();
  g.timed=reset||(old?.timed===true);
  g.elapsed=reset?0:elapsed;
  g.work=reset?{}:g.work??(old?.wholeScope===g.wholeScope?old?.work:null)??{};
@@ -8330,7 +8511,7 @@ function paintGuidedPanel(){
   const time=Number.isFinite(g.elapsed)&&g.timed?oralDuration(Math.ceil(g.elapsed/1000)):'';
   const celebration=award?`<p class="guide-badge"><b>★ ${esc(award.label)}</b><span>${esc(award.target)} de estudio · ${esc(time)}</span></p>`:
    time?`<p>Tiempo de estudio con la sesión abierta: ${esc(time)}.</p>`:'';
-  progress.innerHTML=head+`${owlMessage('done','<b>¡Tema recorrido!</b> Puedes cerrar con el tema completo o con tu esquema mental.', 'finish')}${celebration}<p>Has recorrido ${g.ids.length} epígrafes. ${passed} con cobertura suficiente${passed<g.ids.length?' y '+(g.ids.length-passed)+' sin confirmar':''}.</p><div class="row"><button class="primary" type="button" onclick="fullCanteFromGuide()">Cantar el tema completo</button><button type="button" onclick="openMentalRoute('auto',true)">Mi esquema mental</button></div><details><summary>Más opciones</summary><button type="button" onclick="startGuidedStudy(true)">Empezar otra sesión</button>${best&&best.ms!==award?.ms?`<p>Tu mejor insignia en este tema: <b>${esc(best.label)}</b> · ${esc(oralDuration(Math.ceil(best.ms/1000)))}</p>`:''}${observedDifficultyHtml($('ct').value)}</details>`;foot.innerHTML='';return;
+  progress.innerHTML=head+`${owlMessage('done','<b>¡Tema recorrido!</b> Puedes cerrar con el tema completo o con tu esquema mental.', 'finish')}${celebration}<p>Has recorrido ${g.ids.length} epígrafes. ${passed} con cobertura suficiente${passed<g.ids.length?' y '+(g.ids.length-passed)+' sin confirmar':''}.</p><div class="row"><button class="primary" type="button" onclick="fullCanteFromGuide()">Cantar el tema completo</button><button type="button" onclick="openMentalRoute('auto',true)">Mi esquema mental</button></div><details><summary>Más opciones</summary><button type="button" onclick="startGuidedStudy(true)">Empezar otra sesión</button>${best&&best.ms!==award?.ms?`<p>Tu mejor insignia en este tema: <b>${esc(best.label)}</b> · ${esc(oralDuration(Math.ceil(best.ms/1000)))}</p>`:''}${observedDifficultyHtml($('ct').value)}</details>`;foot.innerHTML=roundConfirmMarkup('guide');paintGuidedRoundButton();return;
  }
  const r=g.step==='attempt'&&g.review?.version===2&&guidedHasTake(g)&&g.review?.signature===guidedSignature()?g.review:null;
  const captured=g.step==='attempt'&&!!(g.captured||voiceDraft());
@@ -9475,6 +9656,7 @@ async function evaluateCante(){
  const topic=$('ct').value, key=practiceDraftId(), take=voiceDraft()?.id;
  const current=()=>serial===oralEvalSeq&&report.isConnected&&key===practiceDraftId()&&take===voiceDraft()?.id;
  const data=text&&reference?oralEvalData(text,reference,section,confirmed?.item||(prepared?.used.length?prepared.item:outlinesInMemory.get(topic)),db.autoSectionLabels?.[topic]):null;
+ updateExamRoundProof(exam,topic,take,text,chosen,alt);
  const extra=text?`<details class="oe-panel"><summary>Artículos, sentencias y posibles muletillas</summary>${evaluationReport(text,reference,label)}</details>`:'';
  const pendingLiteral=text&&confirmed?.articles?.length?confirmed.articles.filter(x=>!orderedArticleMatch(x.text,text)):null;
  const literalSummary=pendingLiteral?`<section class="oe-panel"><h3>Fragmentos marcados como literales</h3><p>${confirmed.articles.length-pendingLiteral.length} de ${confirmed.articles.length} detectados palabra por palabra.</p>${pendingLiteral.length?`<ul>${pendingLiteral.map(x=>'<li>'+esc(x.label)+' · Párrafo '+x.n+'</li>').join('')}</ul><small>Revisa si fue el dictado antes de volver a grabar.</small>`:''}</section>`:'';
