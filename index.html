@@ -1286,7 +1286,103 @@ html[data-theme] .schema-paragraph[data-read-full]>span,html[data-theme] .schema
 .topic-round-thumb{width:2.1rem;height:2.1rem;object-fit:cover;border-radius:50%;vertical-align:middle;margin-left:.45rem;background:#ccd3da}
 .topic-round-thumb[hidden]{display:none}
 #roundConfirm-exam[hidden],#roundConfirm-guide[hidden]{display:none}
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.62</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+/* A dedicated call stage in Simulacro; the cast image and the self-view never overlap. */
+#practiceCard[data-hub-exam][data-exam-call]>.cante-voice{
+ position:fixed!important;z-index:1100;inset:0;box-sizing:border-box;min-width:0;min-height:0;
+ display:grid!important;grid-template:"head head" auto "room self" minmax(0,1fr) "controls controls" auto "notice status" auto / minmax(0,2.25fr) minmax(13rem,1fr);
+ gap:clamp(.65rem,1.7vw,1.2rem);padding:max(.8rem,env(safe-area-inset-top)) max(1.05rem,env(safe-area-inset-right)) max(.85rem,env(safe-area-inset-bottom)) max(1.05rem,env(safe-area-inset-left));
+ align-items:stretch;overflow:auto;overscroll-behavior:contain;color:#f6f7fb;
+ background:radial-gradient(ellipse at 42% 33%,#263147 0%,#151c2d 51%,#111624 100%);
+}
+#practiceCard[data-hub-exam][data-exam-call]>.cante-voice>#canteCapture{display:contents;position:static;inset:auto;box-shadow:none}
+#practiceCard[data-hub-exam][data-exam-call]>.cante-voice>.exam-room{
+ grid-area:room!important;min-height:0;min-width:0;margin:0;display:grid;grid-template-rows:auto minmax(0,1fr);
+ padding:clamp(.55rem,1.4vw,.95rem);border:1px solid #53627a;border-radius:1rem;background:#1a2131;
+}
+#practiceCard[data-exam-call] .exam-room-head{margin:0 0 .45rem}
+#practiceCard[data-exam-call] :is(.exam-room-head strong,#captureContext,#voiceRoundNotice,#voiceMirror small){color:#c6d1e5}
+#practiceCard[data-exam-call] .exam-room-scene:not([hidden]){display:flex;align-items:center;justify-content:center;min-height:0;border:1px solid #526078;background:#121723}
+#practiceCard[data-exam-call] .exam-room-scene img{display:block;width:100%;height:100%;max-height:none;object-fit:contain;aspect-ratio:auto}
+#practiceCard[data-exam-call] .exam-room-head button,#practiceCard[data-exam-call] #voiceMirror button{
+ color:#f0f3ff;background:#262f43;border:1px solid #63728d;border-radius:.65rem;min-height:44px;
+}
+#practiceCard[data-exam-call] .cante-capture-head{
+ grid-area:head;display:flex;justify-content:space-between;align-items:center;gap:1rem;min-width:0;
+ background:#161e2e;border:1px solid #52607a;border-radius:1rem;padding:.65rem .95rem;
+}
+#practiceCard[data-exam-call] #captureTitle{font-size:clamp(1.05rem,2.7vw,1.45rem);margin:.12rem 0 0;color:#f6f7fb}
+#practiceCard[data-exam-call] #captureKind{display:none}
+#practiceCard[data-exam-call] #voiceLive{font-size:.77rem;white-space:nowrap;gap:.12rem}
+#practiceCard[data-exam-call] #voiceLiveLabel{color:#c3dcff}
+#practiceCard[data-exam-call] #voiceLive[data-paused="true"] #voiceLiveLabel{color:#ffdc9a}
+#practiceCard[data-exam-call] #voiceElapsed{
+ font-size:clamp(1.7rem,5vw,2.75rem);letter-spacing:.045em;font-variant-numeric:tabular-nums;
+ border:none;background:transparent;color:#f6f8ff;box-shadow:none;padding:0;
+}
+#practiceCard[data-exam-call] #voiceMirror:not([hidden]){
+ grid-area:self;display:grid;align-content:center;align-self:stretch;width:100%;margin:0;min-height:0;
+ padding:clamp(.55rem,1.35vw,.9rem);border:1px solid #53627a;border-radius:1rem;background:#1a2131;color:#f6f7fb;gap:.42rem;
+}
+#practiceCard[data-exam-call] #voiceMirror video{max-height:clamp(6rem,36dvh,19rem);border:1px solid #63728d;object-fit:contain;background:#121723}
+#practiceCard[data-exam-call] #voiceRoundNotice{font-size:.74rem;line-height:1.28}
+#practiceCard[data-exam-call] #voiceRoundNotice:empty{display:none}
+#practiceCard[data-exam-call] .cante-capture-actions{
+ grid-area:controls;display:flex;justify-content:center;align-items:center;gap:.65rem;margin:0;
+ border-top:1px solid #53627a;padding:.7rem 0 0;background:none;
+}
+#practiceCard[data-exam-call] .cante-capture-actions button{
+ min-height:48px;border-radius:999px;font-weight:650;padding:.55rem .95rem;border:1px solid #70809e;background:#29334a;color:#fff;
+}
+#practiceCard[data-exam-call] .cante-capture-actions #voiceStop{background:#a03653;border-color:#dc718d;color:#fff}
+#practiceCard[data-exam-call] .cante-capture-actions #voiceResume{background:#36548b;border-color:#718dcb}
+#practiceCard[data-exam-call] :is(button:focus-visible,summary:focus-visible){outline:3px solid #bbd4ff;outline-offset:3px}
+#practiceCard[data-exam-call] #voiceGuide{grid-area:notice;margin:0;color:#edce9b}
+#practiceCard[data-exam-call]>.cante-voice>#voiceStatus{grid-area:status!important;margin:0;color:#b9c9e2;text-align:right;font-size:.8rem}
+#practiceCard[data-exam-call]>.cante-voice>:is(#voicePrivacy,#voiceInterim,.voice-controls,#voiceReviewOpen,#roundConfirm-exam,#roundFeedback-exam,#guidedVoiceDetails,#guideTakeDetails,#voiceSupport),
+#practiceCard[data-exam-call] #voiceCaption{display:none!important}
+html.exam-call-open{overflow:hidden}
+@media(max-width:720px),(orientation:portrait){
+ #practiceCard[data-hub-exam][data-exam-call]>.cante-voice{
+  grid-template:"head" auto "room" minmax(145px,1fr) "self" auto "controls" auto "notice" auto "status" auto / minmax(0,1fr);
+  align-content:start;gap:.5rem;
+ }
+ #practiceCard[data-exam-call] #voiceMirror:not([hidden]){
+  justify-self:end;width:min(100%,17rem);padding:.5rem;grid-template-columns: minmax(0,1fr) minmax(5.5rem,1fr);align-content:center;
+ }
+ #practiceCard[data-exam-call] #voiceMirror video{grid-column:2;grid-row:1/span 3;max-height:6.25rem}
+ #practiceCard[data-exam-call] #voiceMirror header{grid-column:1;grid-row:1;flex-direction:column;align-items:stretch;gap:.25rem}
+ #practiceCard[data-exam-call] #voiceMirror small{grid-column:1}
+ #practiceCard[data-exam-call]>.cante-voice>#voiceStatus{text-align:left}
+ #practiceCard[data-exam-call] .cante-capture-actions{position:sticky;bottom:0;background:#151c2d;z-index:1}
+}
+@media(max-height:500px){
+ #practiceCard[data-hub-exam][data-exam-call]>.cante-voice{grid-template-rows:auto minmax(136px,1fr) auto auto}
+ #practiceCard[data-exam-call] #voiceMirror video{max-height:40dvh}
+}
+/* Guided study keeps the owl, current epigraph and recorder in the same flow. */
+html[data-theme] #practiceCard[data-guided=attempt] #canteCapture:not([hidden]){
+ position:relative;inset:auto;z-index:auto;display:flex;flex-direction:column;gap:.45rem;
+ max-width:42rem;width:min(100%,42rem);margin:.45rem auto;padding:clamp(.6rem,2.3vw,1rem);
+ box-shadow:none;border:1px solid var(--studio-line);border-radius:1rem;
+}
+#practiceCard[data-guided=attempt] #canteCapture .cante-capture-head{order:0}
+#practiceCard[data-guided=attempt] #voiceMirror:not([hidden]){
+ order:1;width:min(100%,18rem);margin:.25rem auto 0;
+}
+#practiceCard[data-guided=attempt] #voiceMirror video{max-height:min(28dvh,12.5rem);border:1px solid var(--studio-line)}
+#practiceCard[data-guided=attempt] #voiceCaption:not([hidden]){order:2;width:min(100%,34rem);margin:.08rem auto 0}
+#practiceCard[data-guided=attempt] #voiceGuide{order:3}
+#practiceCard[data-guided=attempt] #canteCapture .cante-capture-actions{order:4;justify-content:center}
+#captureKeys{display:none}
+@media(any-pointer:fine){
+ #practiceCard[data-exam-call] #captureKeys{display:block;grid-area:notice;color:#b9c9e2;font-size:.76rem;align-self:start}
+ #practiceCard[data-exam-call]:has(#voiceGuide:not([hidden])) #captureKeys{display:none}
+ #practiceCard[data-guided=attempt] #captureKeys{display:block;order:5;color:var(--studio-subtle);font-size:.77rem;text-align:center}
+ #practiceCard[data-exam-call] button:hover{filter:brightness(1.13);cursor:pointer}
+ #practiceCard[data-guided=attempt] #canteCapture button:hover{cursor:pointer;outline:1px solid currentColor}
+}
+#practiceCard[data-exam-call] #captureTitle:focus{outline:none}
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.63</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -3643,16 +3739,16 @@ function practiceView(){
     </section>
     <div class="voice-controls"><button id="voiceStart" type="button" class="primary" onclick="startVoice(true)" hidden>Grabar y transcribir</button><button id="voiceAudioOnly" type="button" onclick="startVoice(false)" hidden>Solo audio</button></div>
     <div id="canteCapture" class="cante-capture" role="region" aria-label="Grabación en curso" hidden>
-     <div class="cante-capture-head"><div class="cante-capture-copy"><p id="captureContext"></p><strong id="captureTitle"></strong><p id="captureKind"></p></div>
+     <div class="cante-capture-head"><div class="cante-capture-copy"><p id="captureContext"></p><strong id="captureTitle" tabindex="-1"></strong><p id="captureKind"></p></div>
       <span class="voice-live" id="voiceLive"><span id="voiceLiveLabel" role="status">Grabando</span><span id="owlCaptureClock" class="owl-capture"><span id="owlCaptureIcon" hidden>${studyOwl()}</span><span id="voiceElapsed" aria-label="Tiempo de grabación">00:00</span></span></span></div>
-     <div class="cante-capture-actions"><button id="voicePause" type="button" onclick="pauseVoice()" hidden>Pausar</button><button id="voiceResume" type="button" class="primary" onclick="resumeVoice()" hidden>Reanudar</button><button id="voiceStop" type="button" class="primary" onclick="stopVoice('user')" hidden>Detener</button><button id="voiceRetry" type="button" onclick="retryVoiceSpeech()" hidden>Reanudar dictado</button></div>
+     <div class="cante-capture-actions"><button id="voicePause" aria-keyshortcuts="Space" type="button" onclick="pauseVoice()" hidden>Pausar</button><button id="voiceResume" aria-keyshortcuts="Space" type="button" class="primary" onclick="resumeVoice()" hidden>Reanudar</button><button id="voiceStop" type="button" class="primary" onclick="stopVoice('user')" hidden>Detener</button><button id="voiceRetry" type="button" onclick="retryVoiceSpeech()" hidden>Reanudar dictado</button></div>
      <div id="voiceMirror" role="region" aria-label="Espejo en directo" hidden>
-      <header><strong>Cámara frontal</strong><button type="button" onclick="closeVoiceMirror()">Cerrar espejo</button></header>
+      <header><strong>Tú · cámara frontal</strong><button type="button" onclick="closeVoiceMirror()">Cerrar espejo</button></header>
       <video id="voiceMirrorVideo" aria-label="Vista en directo de la cámara frontal" autoplay muted playsinline disablepictureinpicture disableremoteplayback></video>
       <small>Solo tú ves la imagen. No se guarda vídeo.</small><small id="voiceRoundNotice"></small>
      </div>
      <aside id="voiceCaption" aria-label="Subtítulos en directo" hidden><small>Subtítulos en directo</small><p id="voiceCaptionText"></p></aside>
-     <p id="voiceGuide" role="status" hidden></p>
+     <small id="captureKeys">Espacio: pausa o reanuda · Tab: recorre los controles</small><p id="voiceGuide" role="status" hidden></p>
     </div>
     <p class="study-helper" id="voicePrivacy">El audio se guarda en tu dispositivo. El dictado puede procesar tu voz en línea; «Solo audio» no usa ese servicio.</p>
     <p id="voiceSupport" class="study-helper" hidden>Si aquí no hay dictado automático, toca el micrófono del teclado en «Tu transcripción».</p>
@@ -3958,7 +4054,7 @@ function voiceButtons(){
   if(own){
    const data=own.scope||captureScope();
    $('captureContext').textContent=data.context;
-   $('captureTitle').textContent=data.title;
+   $('captureTitle').textContent=own.longTake&&activeTopicHub()?.tab==='exam'?'Simulacro en curso':data.title;
    $('captureKind').textContent=data.kind+' · '+data.mode;
   }
  }
@@ -6299,7 +6395,41 @@ function paintHubEdit(){
  if(h){b.setAttribute('aria-pressed',String(!!h.tapEdit));b.textContent=h.tapEdit?'Listo':'Editar';}
  $('guideOutlineDialog').toggleAttribute('data-hub-editing',!!h?.tapEdit);paintProseBatch();
 }
+let examCallStage=null;
+function paintExamCallStage(){
+ const card=$('practiceCard'),live=!!(card?.hasAttribute('data-hub-exam')&&voiceSession?.longTake&&voiceSession.key===voiceKey()&&!$('canteCapture')?.hidden);
+ const stage=live?card.querySelector(':scope > .cante-voice'):null;
+ if(stage===examCallStage)return;
+ if(examCallStage){examCallStage.removeAttribute('role');examCallStage.removeAttribute('aria-modal');examCallStage.removeAttribute('aria-label');}
+ examCallStage=stage;
+ card?.toggleAttribute('data-exam-call',!!stage);
+ document.documentElement.classList.toggle('exam-call-open',!!stage);
+ if(stage){
+  stage.setAttribute('role','dialog');stage.setAttribute('aria-modal','true');stage.setAttribute('aria-label','Simulacro en curso');
+  queueMicrotask(()=>{if(examCallStage===stage&&!stage.contains(document.activeElement))$('captureTitle')?.focus?.({preventScroll:true});});
+ }else if(card?.hasAttribute('data-hub-exam')){
+  queueMicrotask(()=>{if(!examCallStage&&card.isConnected)($('voiceReviewOpen')?.hidden?$('practiceHeading'):$('voiceReviewOpen'))?.focus?.({preventScroll:true});});
+ }
+}
+document.addEventListener('keydown',e=>{
+ const stage=examCallStage;
+ const s=voiceSession, own=s?.key===voiceKey();
+ if(e.code==='Space'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&own&&s.started&&!s.stopping&&!s.pending&&
+    (stage?.isConnected||guidedActive&&guidedState()?.step==='attempt')&&
+    !e.target?.closest?.('button,a,input,textarea,select,summary,[contenteditable=true]')){
+  e.preventDefault();if(s.pausedAt===null)pauseVoice();else resumeVoice();return;
+ }
+ if(e.key!=='Tab'||!stage?.isConnected)return;
+ const list=[...stage.querySelectorAll('button:not([disabled]):not([hidden]),[href]')].filter(n=>n.getClientRects().length);
+ if(!list.length)return;
+ const current=document.activeElement, first=list[0],last=list.at(-1);
+ if(!stage.contains(current)||e.shiftKey&&current===first||!e.shiftKey&&current===last){
+  e.preventDefault();(e.shiftKey?last:first).focus();
+ }
+});
+
 function paintHubExam(){
+ paintExamCallStage();
  const card=$('practiceCard');
  if(!card?.hasAttribute('data-hub-exam'))return;
  const took=!!(voiceDraft()||$('transcript')?.value.trim()||$('examAudioFile')?.files?.[0]);
