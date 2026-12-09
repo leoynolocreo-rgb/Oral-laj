@@ -17,9 +17,30 @@ button[aria-pressed=true]{background:var(--green);color:#142a27;font-weight:670}
 #pageNum{min-width:6em;text-align:center}#now{font-size:.89rem;min-height:1.35em;margin:.12rem 0}.pages{justify-content:center;margin:.15rem 0 .45rem}
 #caption{font-size:.9rem;color:var(--mute);margin:.35rem 0;min-height:1em}.split{display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem}
 [hidden]{display:none!important}@media(max-width:700px){header,main{padding:.5rem}.player{grid-template-columns:1fr;gap:.15rem}.player .bar button{font-size:.86rem}}
+.manual{grid-column:1/-1}.manual p{margin:.22rem 0}.manual .manual-quote{font-size:.84rem;max-height:3.3em;overflow:auto;color:var(--mute)}
+#manualEditor{border:1px solid var(--line);border-radius:.5rem;padding:.38rem;margin-top:.25rem}
+#manualEditor select{font:inherit;max-width:100%;min-height:44px;background:var(--panel);color:var(--ink)}#linkStatus:empty{display:none}
+.picking-link #canvas,.picking-link #book p{cursor:crosshair}.picking-link #canvas{outline:2px solid var(--green)}
+#linkStatus{font-size:.85rem;color:var(--green)}
+.audio-record{padding:.55rem .75rem;}
+.audio-record-actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;}
+.audio-record-time{font-variant-numeric:tabular-nums;font-weight:700;min-width:3ch;}
+.audio-record-status:not([hidden]){margin:.5rem 0 0;color:var(--mute);font-size:.875rem;}
+.audio-record-takes:not([hidden]){display:grid;gap:.35rem;list-style:none;padding:0;margin:.5rem 0 0;}
+.audio-record-takes li{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;padding-top:.45rem;border-top:1px solid var(--line);}
+.audio-record-filename{font-size:.875rem;flex-basis:100%;overflow-wrap:anywhere;}
+.reader-index-box{margin:.65rem 0 1rem}
+.reader-index-jump{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:.6rem 0}
+.reader-index-jump select{font:inherit;min-height:44px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:.4rem;padding:.3rem;max-width:100%}
+.reader-index-bookmarks ul{list-style:none;padding:0;max-height:min(20rem,45vh);overflow-y:auto;margin:.4rem 0}
+.reader-index-bookmarks li{padding-inline-start:calc(var(--index-depth,0)*.55rem);margin:.3rem 0}
+.reader-index-bookmarks button{text-align:start;width:100%;overflow-wrap:anywhere}
+.reader-index-guide{margin:.65rem 0 0}
+.reader-index-guide ol{padding-inline-start:1.55rem;margin:.5rem 0 0}
+.reader-index-guide li{margin:.25rem 0}
 </style>
-<header><a href="./">‹ Volver a Oral LAJ</a><h1>Escuchar y leer</h1></header>
-<main><details id="setup" open><summary>Elegir archivos de un tema</summary>
+<header><a href="./">‹ Volver a Oral LAJ</a><h1>Audiolectura</h1></header>
+<main><section aria-labelledby="archiveHeading"><h2 id="archiveHeading">Mis temas de audiolectura</h2><div class="bar"><label>Importar paquete de temas <input id="audioPack" type="file" accept=".zip,application/zip"></label><select id="savedPacks" aria-label="Temas de audiolectura guardados"><option value="">Cargando…</option></select><button id="packOpen" type="button" disabled>Abrir tema</button></div><p id="packStatus" class="note" role="status"></p><small class="note">Los paquetes y enlaces se guardan en este navegador. Conserva tus archivos para usarlos en otro dispositivo.</small></section><details id="setup" open><summary>Elegir archivos de un tema</summary>
 <p class="note">Tus archivos se abren en este navegador. El lector no los sube ni los publica.</p>
 <div class="files">
 <label>PDF con OCR<input id="pdf" type="file" accept=".pdf,application/pdf"><small>Mejor el PDF del tema, no el tomo entero.</small></label>
@@ -30,12 +51,17 @@ button[aria-pressed=true]{background:var(--green);color:#142a27;font-weight:670}
 <div class="player" id="player" hidden>
 <audio id="sound" controls preload="metadata"></audio>
 <div><div class="bar" role="group" aria-label="Vista y seguimiento"><button id="original" type="button" aria-pressed="true">Página original</button><button id="flow" type="button" aria-pressed="false">Modo libro</button><button id="follow" type="button" aria-pressed="true">Seguir audio</button></div><p id="now" role="status"></p></div>
+ <div id="manualControls" class="manual" hidden>
+ <div class="bar"><button id="linkHere" type="button">Enlazar tramo</button><button id="undoLink" type="button" hidden>Deshacer último enlace</button><button id="exportLinks" type="button" hidden>Guardar tiempos con enlaces</button></div>
+ <div id="manualEditor" hidden><p><strong>Toca la frase correcta o elige la línea de la lista.</strong></p><p id="linkQuote" class="manual-quote"></p>
+ <div class="bar"><select id="linkParagraph" aria-label="Línea de esta página"></select><button id="saveBookSelection" type="button" hidden>Enlazar selección</button><button id="skipLink" type="button">No corresponde a ningún párrafo</button><button id="deleteLink" type="button" hidden>Volver a automático</button><button id="cancelLink" type="button">Cancelar</button></div></div>
+ <p id="linkStatus" role="status"></p></div>
 </div>
 <section id="viewer" hidden aria-label="Lectura del tema">
 <div class="bar pages"><button id="prev" type="button" aria-label="Página anterior">‹</button><span id="pageNum"></span><button id="next" type="button" aria-label="Página siguiente">›</button><button id="small" type="button" aria-label="Reducir letra" hidden>A−</button><button id="big" type="button" aria-label="Aumentar letra" hidden>A+</button></div>
-<div id="pageBox"><canvas id="canvas" aria-label="Página del PDF sin cambiar su maquetación"></canvas><div id="overlay" aria-hidden="true"></div></div><article id="book" hidden></article>
+<div id="readerIndex"></div><div id="pageBox"><canvas id="canvas" aria-label="Página del PDF sin cambiar su maquetación"></canvas><div id="overlay" aria-hidden="true"></div></div><article id="book" hidden></article>
 <p id="caption"></p></section>
-</main><script type="module">
+<section id="audioRecord" class="audio-record" aria-label="Grabar una nueva toma"></section></main><script src="./vendor/fflate.min.js"></script><script type="module">
 const $=id=>document.getElementById(id);
 let lib=null,pdf=null,blobURL='',cues=[],map=[],pages=[],lines=[],tokenIndex=new Map(),seq=0,paintSeq=0,page=1,view='original',follow=true,font=1.1,rawName='',voiceFile=null,bind=null,loadCheck=0,checkOK=true,drawing=false;
 const say=s=>{$('fileStatus').textContent=s;};
@@ -46,10 +72,10 @@ const uniq=a=>[...new Set(a)];
 function clock(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
 function time(t){const a=t.replace(',','.').split(':').map(Number);return a.reduce((x,v)=>x*60+v,0);}
 function parseCaptions(text){
- let rows=[],expected=null;const body=text.replace(/^\uFEFF/,'').trim();
+ let rows=[],expected=null,manual=null;const body=text.replace(/^\uFEFF/,'').trim();
  if(body.startsWith('{')||body.startsWith('[')){
   const obj=JSON.parse(body);
-  rows=Array.isArray(obj)?obj:obj.cues;expected=obj.audio||null;
+  rows=Array.isArray(obj)?obj:obj.cues;expected=obj.audio||null;manual=obj.manual||null;
  }else{
   const timing=/^(\d{1,2}:\d{2}(?::\d{2})?[.,]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}(?::\d{2})?[.,]\d{1,3})(?:\s|$)/;
   rows=body.split(/\r?\n\s*\r?\n/).flatMap(block=>{
@@ -62,7 +88,7 @@ function parseCaptions(text){
  rows=rows.filter(x=>x&&Number.isFinite(x.start)&&Number.isFinite(x.end)&&x.start>=0&&x.end>x.start&&x.end<21600&&typeof x.text==='string'&&x.text.trim()).map(x=>({start:x.start,end:x.end,text:x.text.trim().slice(0,2000)})).sort((a,b)=>a.start-b.start);
  if(!rows.length)throw Error('No encontré frases con tiempos en ese archivo.');
  if(expected&&(!Number.isSafeInteger(expected.bytes)||!/^([a-f0-9]{64})$/.test(expected.sha256||'')))throw Error('La identificación del audio en este archivo no es válida.');
- return {rows,expected};
+ return {rows,expected,manual};
 }
 function rowsFor(items,viewport){
  const temp=[];
@@ -137,17 +163,19 @@ function align(){
 }
 async function loadPdf(file){
  const my=++seq;++paintSeq;
- if(pdf)void pdf.destroy().catch(()=>{});
- pdf=null;pages=[];lines=[];map=[];page=1;$('viewer').hidden=true;showPlayer();
+ if(pdf?.destroy)void pdf.destroy().catch(()=>{});else if(pdf?.cleanup)void Promise.resolve(pdf.cleanup()).catch(()=>{});
+ pdf=null;resetReaderIndex();pages=[];lines=[];map=[];page=1;pdfIdentity='';invalidateManual();paintManualUI();$('viewer').hidden=true;showPlayer();
  if(file.size>110*1024*1024){say('Usa un PDF de hasta 110 MB. El PDF de un solo tema suele abrir antes.');return;}
  try{
   say('Leyendo el PDF…');
   lib??=await import('./vendor/pdf.min.mjs');
   lib.GlobalWorkerOptions.workerSrc=new URL('vendor/pdf.worker.min.mjs',location.href).href;
-  const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,useSystemFonts:true}).promise;
-  if(my!==seq){void doc.destroy();return;}
+  const bytes=new Uint8Array(await file.arrayBuffer()),id=await digestBytes(bytes);
+  if(my!==seq)return;
+  const doc=await lib.getDocument({data:bytes,isEvalSupported:false,useSystemFonts:true}).promise;
+  if(my!==seq){if(doc.destroy)void doc.destroy();else if(doc.cleanup)void doc.cleanup();return;}
   pdf=doc;
-  if(doc.numPages>600){await doc.destroy();pdf=null;throw Error('Selecciona el PDF de un tema o un tomo de hasta 600 páginas.');}
+  if(doc.numPages>600){if(doc.destroy)await doc.destroy();else if(doc.cleanup)await doc.cleanup();pdf=null;throw Error('Selecciona el PDF de un tema o un tomo de hasta 600 páginas.');}
   const out=[],within=[];rawName=file.name;
   for(let n=1;n<=doc.numPages;n++){
    const sheet=await doc.getPage(n);if(my!==seq)return;
@@ -159,7 +187,7 @@ async function loadPdf(file){
    if(n===doc.numPages||n%12===0)say('Leyendo la capa OCR: página '+n+' de '+doc.numPages+'…');
   }
   if(my!==seq)return;
-  lines=out;pages=within;makeIndex();map=align();showPlayer();$('viewer').hidden=false;
+  lines=out;pages=within;pdfIdentity=id;makeIndex();map=align();mergeManual();showPlayer();$('viewer').hidden=false;void loadReaderIndex(doc);
   await showPage(1);sync();inform();
  }catch(e){if(my===seq)say(e?.name==='PasswordException'?'El PDF está protegido. Usa una copia con la capa OCR accesible.':e.message||'No se pudo abrir este PDF.');}
 }
@@ -172,33 +200,34 @@ function inform(){
  say('Coincidencias suficientemente claras: '+hit+' de '+cues.length+' fragmentos. Los tramos dudosos quedan sin marcar.');
 }
 async function verifyPair(){
- const check=++loadCheck;checkOK=!bind||!voiceFile;highlightKey='';sync();
- if(bind&&voiceFile&&voiceFile.size===bind.bytes){
+ const check=++loadCheck;checkOK=!bind||!voiceFile;audioIdentity='';invalidateManual();sync();
+ if(voiceFile){
   try{
-   const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',await voiceFile.arrayBuffer()));
+   if(voiceFile.size>128*1024*1024)throw Error('Archivo grande');
+   const id=await digestBytes(await voiceFile.arrayBuffer());
    if(check!==loadCheck)return;
-   checkOK=[...bytes].map(x=>x.toString(16).padStart(2,'0')).join('')===bind.sha256;
-  }catch{if(check!==loadCheck)return;checkOK=false;}
+   audioIdentity=id;
+   checkOK=!bind||(voiceFile.size===bind.bytes&&id===bind.sha256);
+  }catch{if(check!==loadCheck)return;checkOK=!bind;}
  }
- if(check===loadCheck){inform();sync();}
+ if(check===loadCheck){mergeManual();inform();sync();}
 }
 function showPlayer(){$('player').hidden=!(pdf||blobURL);}
 async function showPage(n){
  if(!pdf||!pages.length)return;
- page=Math.min(pdf.numPages,Math.max(1,n));
+ page=Math.min(pdf.numPages,Math.max(1,n));updateReaderIndex();
  $('pageNum').textContent='Pág. '+page+' / '+pdf.numPages;
  $('prev').disabled=page===1;$('next').disabled=page===pdf.numPages;
  const ticket=++paintSeq;drawing=view==='original';
  $('overlay').replaceChildren();$('book').replaceChildren();
  if(view==='flow'){
   if(!pages[page-1]?.length)$('book').textContent='Esta página no tiene texto reconocible en la capa OCR.';
-  let paragraph=null,prior=null;
-  for(const line of pages[page-1]||[]){
-   if(!paragraph||line.y-prior.y>Math.max(12,line.h*1.52)||line.x-prior.x>Math.max(9,line.h*1.2)){
-    paragraph=document.createElement('p');$('book').append(paragraph);
+  for(const rows of groupRows(pages[page-1]||[])){
+   const paragraph=document.createElement('p');$('book').append(paragraph);
+   for(const line of rows){
+    const span=document.createElement('span');span.dataset.line=String(line.id);
+    span.textContent=(paragraph.children.length?' ':'')+line.text;paragraph.append(span);
    }
-   const span=document.createElement('span');span.dataset.line=String(line.id);
-   span.textContent=(paragraph.children.length?' ':'')+line.text;paragraph.append(span);prior=line;
   }
   $('book').style.fontSize=font+'rem';
  }else{
@@ -214,7 +243,7 @@ async function showPage(n){
    $('canvas').replaceWith(canvas);
   }catch{if(ticket===paintSeq)say('No pude dibujar esa página.');}
  }
- if(ticket===paintSeq){drawing=false;highlightKey='';paintMatch();}
+ if(ticket===paintSeq){drawing=false;highlightKey='';paintMatch();drawManualChoices();paintManualUI();}
 }
 function currentCue(){
  if(!voiceFile)return -1;
@@ -226,7 +255,7 @@ function currentCue(){
 }
 let highlightKey='';
 function paintMatch(){
- const i=currentCue(),m=checkOK&&i>=0?map[i]:null, id=[i,m?.first??'x',page,view,paintSeq].join(':');
+ const i=currentCue(),m=mappedCue(i), id=[i,m?.first??'x',page,view,paintSeq].join(':');
  if(id===highlightKey)return;highlightKey=id;
  const p=$('overlay');p.replaceChildren();$('book').querySelectorAll('p.current').forEach(n=>n.classList.remove('current'));
  if(!m||m.page!==page||!follow||drawing)return;
@@ -246,33 +275,181 @@ function paintMatch(){
  if(b&&(b.top<105||b.bottom>innerHeight-65))first.scrollIntoView({block:'center',behavior:'auto'});
 }
 function sync(){
- const i=currentCue(),m=checkOK&&i>=0?map[i]:null;
- const next=!voiceFile?'Elige una nota de voz.':!cues.length?'Añade la transcripción con tiempos.':!checkOK?'La transcripción no coincide con esta nota.':i<0?'Sin texto en este tramo.':!m?'No hay una coincidencia clara.':'Coincidencia · página '+m.page+' · '+clock(cues[i].start);
+ const i=lockedCue>=0?lockedCue:currentCue(),m=mappedCue(i);
+ const next=!voiceFile?'Elige una nota de voz.':!cues.length?'Añade la transcripción con tiempos.':!checkOK?'La transcripción no coincide con esta nota.':i<0?'Sin texto en este tramo.':!m?'No hay una coincidencia clara.':(Object.hasOwn(savedManual,i)?'Enlace manual':'Coincidencia')+' · página '+m.page+' · '+clock(cues[i].start);
  if($('now').textContent!==next)$('now').textContent=next;
  $('caption').textContent=checkOK&&i>=0?'Dictado: '+cues[i].text:'';
- if(follow&&m&&pdf&&m.page!==page)void showPage(m.page);
+ if(lockedCue<0&&follow&&m&&pdf&&m.page!==page)void showPage(m.page);
  else paintMatch();
+ paintManualUI();
 }
 function setMode(mode){
  view=mode;highlightKey='';$('original').setAttribute('aria-pressed',String(mode==='original'));
  $('flow').setAttribute('aria-pressed',String(mode==='flow'));$('pageBox').hidden=mode!=='original';$('book').hidden=mode!=='flow';$('big').hidden=$('small').hidden=mode!=='flow';void showPage(page);
 }
 function setFollow(v){follow=v;highlightKey='';$('follow').setAttribute('aria-pressed',String(v));sync();}
+let pdfIdentity='',cueIdentity='',audioIdentity='',savedManual={},manualSeed=null,manualSessionKey='',lockedCue=-1,previousEdit=null;
+const digestBytes=async bytes=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');
+function groupRows(list){
+ const groups=[];let prior=null;
+ for(const row of list){
+  if(!prior||row.y-prior.y>Math.max(12,row.h*1.52)||row.x-prior.x>Math.max(9,row.h*1.2))groups.push([]);
+  groups.at(-1).push(row);prior=row;
+ }
+ return groups;
+}
+const isMarker=o=>o&&Number.isInteger(o.first)&&Number.isInteger(o.last)&&o.first>=0&&o.last>=o.first&&o.last-o.first<60&&Number.isInteger(o.page)&&lines[o.first]?.page===o.page&&lines[o.last]?.page===o.page;
+function invalidateManual(){lockedCue=-1;previousEdit=null;manualSessionKey='';savedManual={};highlightKey='';}
+function mergeManual(){
+ const key=pdfIdentity&&audioIdentity&&cueIdentity?'oral-follow-manual-v1:'+pdfIdentity+':'+audioIdentity+':'+cueIdentity:'';
+ if(key===manualSessionKey){paintManualUI();return;}
+ invalidateManual();
+ if(!key||!checkOK||!pages.length){paintManualUI();return;}
+ manualSessionKey=key;
+ function filtered(value){
+  if(!value||typeof value!=='object')return {};
+  return Object.fromEntries(Object.entries(value).filter(([k,v])=>/^\d+$/.test(k)&&Number(k)<cues.length&&(v===null||isMarker(v))));
+ }
+ const imported=manualSeed?.pdf===pdfIdentity&&manualSeed?.audio===audioIdentity?filtered(manualSeed.links):{};
+ try{savedManual={...imported,...filtered(JSON.parse(localStorage.getItem(key)||'{}'))};}
+ catch{savedManual=imported;}
+ paintManualUI();
+}
+function pickCue(){
+ const playing=currentCue();
+ if(playing>=0)return playing;
+ if(!voiceFile||!Number.isFinite($('sound').currentTime))return -1;
+ const t=$('sound').currentTime;
+ let nearest=-1, distance=9;
+ for(let i=0;i<cues.length;i++){
+  const gap=cues[i].start>t?cues[i].start-t:t-cues[i].end;
+  if(gap<distance){nearest=i;distance=gap;}
+  if(cues[i].start>t+9)break;
+ }
+ return nearest;
+}
+function mappedCue(i){
+ if(!checkOK||i<0)return null;
+ return Object.hasOwn(savedManual,i)?savedManual[i]:map[i]||null;
+}
+function paintManualUI(){
+ const available=!!manualSessionKey&&checkOK&&!!voiceFile&&!!lines.length;
+ const pane=$('manualControls'),editor=$('manualEditor'),i=lockedCue>=0?lockedCue:pickCue();
+ pane.hidden=!available;editor.hidden=!available||lockedCue<0;
+ $('saveBookSelection').hidden=view!=='flow';
+ if(!available)return;
+ $('linkHere').disabled=i<0;
+ $('linkHere').textContent=lockedCue>=0?'Elige el párrafo':Object.hasOwn(savedManual,i)?'Editar enlace':'Enlazar tramo';
+ $('linkHere').hidden=lockedCue>=0;
+ $('exportLinks').hidden=!Object.keys(savedManual).length||lockedCue>=0;
+ $('undoLink').hidden=!previousEdit||lockedCue>=0;
+ $('viewer').classList.toggle('picking-link',lockedCue>=0);
+ if(lockedCue>=0){
+  $('linkQuote').textContent=clock(cues[i].start)+' · '+cues[i].text;
+  $('deleteLink').hidden=!Object.hasOwn(savedManual,i);
+ }
+}
+function selectManualCue(){
+ if(!manualSessionKey||!checkOK)return;
+ const i=pickCue();if(i<0)return;
+ $('sound').pause();lockedCue=i;previousEdit=null;
+ const m=mappedCue(i);
+ if(m&&m.page!==page)void showPage(m.page);
+ $('linkStatus').textContent='';paintManualUI();$('linkParagraph').focus({preventScroll:true});
+}
+function finishManual(){
+ lockedCue=-1;highlightKey='';$('viewer').classList.remove('picking-link');
+ paintManualUI();sync();
+}
+function saveManualChange(i,item,drop=false){
+ if(!manualSessionKey||!checkOK||!cues[i])return;
+ const old=Object.hasOwn(savedManual,i)?{i,v:savedManual[i]}:{i,unset:true};
+ const next={...savedManual};if(drop)delete next[i];else next[i]=item;
+ try{localStorage.setItem(manualSessionKey,JSON.stringify(next));}
+ catch{$('linkStatus').textContent='No pude guardar el enlace en este navegador.';return;}
+ savedManual=next;previousEdit=old;
+ finishManual();
+ $('linkStatus').textContent=drop?'Vuelve a usarse la coincidencia automática.':item?'Enlace guardado · página '+item.page+'.':'Guardado sin párrafo.';
+ if(item&&follow&&item.page===page)paintMatch();
+ $('linkHere').focus({preventScroll:true});
+}
+function linkByRow(row,last=row){
+ if(lockedCue<0||!row||!last||last.page!==row.page)return;
+ const chosen={first:Math.min(row.id,last.id),last:Math.max(row.id,last.id),page:row.page};
+ if(!isMarker(chosen))return;
+ saveManualChange(lockedCue,chosen);
+}
+function pickOnPage(e){
+ if(lockedCue<0||drawing||view!=='original')return;
+ const b=document.getElementById('canvas').getBoundingClientRect();
+ const x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
+ let best=null,dy=.026;
+ for(const row of pages[page-1]||[]){
+  const distance=Math.abs(y-(row.ny+row.nh*.5))+(x<row.nx-.12||x>row.nx+row.nw+.12?.018:0);
+  if(distance<dy){best=row;dy=distance;}
+ }
+ if(best)linkByRow(best);
+ else $('linkStatus').textContent='Toca directamente sobre una línea del párrafo.';
+}
+function drawManualChoices(){
+ if(lockedCue<0)return;
+ const rows=pages[page-1]||[],sel=$('linkParagraph');
+ sel.innerHTML='';
+ const blank=document.createElement('option');blank.value='';blank.textContent='Elegir línea de esta página';sel.append(blank);
+ for(const row of rows){
+  const n=document.createElement('option');n.value=String(row.id);n.textContent=row.text.slice(0,125);sel.append(n);
+ }
+}
+function bookSelection(){
+ const selection=window.getSelection();
+ if(!selection||selection.isCollapsed||!selection.toString().trim())return null;
+ const span=n=>(n?.nodeType===1?n:n?.parentElement)?.closest?.('#book [data-line]');
+ const a=span(selection.anchorNode),b=span(selection.focusNode);
+ return a&&b?[lines[Number(a.dataset.line)],lines[Number(b.dataset.line)]]:null;
+}
+$('saveBookSelection').onclick=()=>{
+ const pair=bookSelection();if(pair)linkByRow(...pair);
+ else $('linkStatus').textContent='Selecciona primero la frase en Modo libro.';
+};
+
+$('linkHere').onclick=()=>{selectManualCue();drawManualChoices();};
+$('cancelLink').onclick=()=>{finishManual();$('linkHere').focus({preventScroll:true});};
+$('linkParagraph').onchange=e=>{if(e.target.value!=='')linkByRow(lines[Number(e.target.value)]);};
+$('pageBox').addEventListener('click',pickOnPage);
+$('book').addEventListener('click',e=>{if(lockedCue<0)return;if(bookSelection())return;const id=e.target.closest('[data-line]')?.dataset.line;if(id!==undefined)linkByRow(lines[Number(id)]);});
+$('skipLink').onclick=()=>{if(lockedCue>=0)saveManualChange(lockedCue,null);};
+$('deleteLink').onclick=()=>{if(lockedCue>=0)saveManualChange(lockedCue,null,true);};
+$('undoLink').onclick=()=>{
+ if(!previousEdit)return;
+ const old=previousEdit,next={...savedManual};if(old.unset)delete next[old.i];else next[old.i]=old.v;
+ try{localStorage.setItem(manualSessionKey,JSON.stringify(next));}
+ catch{$('linkStatus').textContent='No pude deshacer el enlace.';return;}
+ savedManual=next;previousEdit=null;highlightKey='';paintManualUI();sync();$('linkStatus').textContent='Restaurado el enlace anterior.';
+};
+$('exportLinks').onclick=()=>{
+ if(!manualSessionKey||!voiceFile)return;
+ const data={audio:{bytes:voiceFile.size,sha256:audioIdentity},cues,manual:{pdf:pdfIdentity,audio:audioIdentity,links:savedManual}};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'})),a=document.createElement('a');
+ a.href=url;a.download=(voiceFile.name.replace(/\.[^.]+$/,'')||'Tema')+' - tiempos con enlaces.json';document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),4000);
+};
+
 $('pdf').onchange=e=>{const f=e.target.files[0];if(f)void loadPdf(f);};
 $('srcAudio').onchange=e=>{
- const f=e.target.files[0];if(!f)return;
- $('sound').pause();if(blobURL)URL.revokeObjectURL(blobURL);
- voiceFile=f;blobURL=URL.createObjectURL(f);$('sound').src=blobURL;showPlayer();void verifyPair();
+ setAudioFile(e.target.files[0]);
 };
 $('srcCue').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  try{
   if(f.size>6*1024*1024)throw Error('El archivo de tiempos supera 6 MB.');
-  const {rows,expected}=parseCaptions(await f.text());cues=rows;bind=expected;map=align();
+  const {rows,expected,manual}=parseCaptions(await f.text());
+  const identity=await digestBytes(new TextEncoder().encode(JSON.stringify(rows)));
+  if(e.target.files[0]!==f)return;
+  cues=rows;bind=expected;manualSeed=manual;cueIdentity=identity;map=align();
   await verifyPair();
   if(pages.length&&blobURL&&checkOK)$('setup').open=false;
   else if(!pages.length)say('Transcripción cargada. Elige el PDF con OCR.');
- }catch(e){cues=[];bind=null;map=[];sync();say(e?.message||'No se pudo abrir la transcripción.');}
+ }catch(e){if(e.target.files[0]!==f)return;cues=[];bind=null;map=[];cueIdentity='';manualSeed=null;invalidateManual();sync();say(e?.message||'No se pudo abrir la transcripción.');}
 };
 $('player').addEventListener('timeupdate',sync,true);$('sound').addEventListener('seeking',sync);
 $('sound').addEventListener('loadedmetadata',sync);$('sound').addEventListener('error',()=>say('No se pudo reproducir ese archivo. Prueba con la nota exportada como M4A.'));
@@ -280,4 +457,302 @@ $('original').onclick=()=>setMode('original');$('flow').onclick=()=>setMode('flo
 $('prev').onclick=()=>{setFollow(false);void showPage(page-1);};$('next').onclick=()=>{setFollow(false);void showPage(page+1);};
 $('small').onclick=()=>{$('book').style.fontSize=(font=Math.max(.85,font-.12))+'rem';};
 $('big').onclick=()=>{$('book').style.fontSize=(font=Math.min(2,font+.12))+'rem';};
+const packDB=()=>new Promise((resolve,reject)=>{
+ const q=indexedDB.open('oral-laj-audiolectura',1);
+ q.onupgradeneeded=()=>{const db=q.result;if(!db.objectStoreNames.contains('topics'))db.createObjectStore('topics',{keyPath:'id'});};
+ q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);
+});
+async function packRead(mode,fn){
+ const db=await packDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('topics',mode),r=fn(tx.objectStore('topics'));
+  tx.oncomplete=()=>{db.close();resolve(r?.result);};tx.onabort=()=>{db.close();reject(tx.error);};tx.onerror=()=>{db.close();reject(tx.error);};
+ });
+}
+async function refreshPacks(){
+ const sel=$('savedPacks');
+ try{
+  const topics=await packRead('readonly',s=>s.getAll());
+  const ordered=topics.sort((a,b)=>a.id.localeCompare(b.id,'es',{numeric:true})), before=sel.value;
+  sel.replaceChildren(new Option(ordered.length?'Elige tema…':'Todavía no hay temas guardados',''));
+  for(const row of ordered)sel.append(new Option(row.name,row.id));
+  if(ordered.some(x=>x.id===before))sel.value=before;
+  $('packOpen').disabled=!sel.value;
+ }catch{}
+}
+async function openPack(id){
+ const row=await packRead('readonly',s=>s.get(id));if(!row)return;
+ const q=parseCaptions(await row.times.text());
+ cues=q.rows;bind=q.expected;manualSeed=q.manual;cueIdentity=await digestBytes(new TextEncoder().encode(JSON.stringify(cues)));
+ setAudioFile(new File([row.audio],row.name+'.m4a',{type:'audio/mp4'}));
+ await loadPdf(new File([row.pdf],row.name+'.pdf',{type:'application/pdf'}));await verifyPair();
+ if(checkOK)$('setup').open=false;
+}
+async function packImport(file){
+ const s=$('packStatus');if(!file)return;
+ if(file.size>110*1024*1024){s.textContent='El paquete supera 110 MB. Divídelo en varias tandas.';return;}
+ try{
+  s.textContent='Revisando el paquete en este dispositivo…';
+  if(!globalThis.fflate?.unzipSync)throw Error('No se pudo cargar el lector de paquetes. Vuelve a abrir la app con internet.');
+  let expanded=0;
+  const ZIP=globalThis.fflate.unzipSync(new Uint8Array(await file.arrayBuffer()),{filter:q=>{if(!/^manifest\.json$|^\d-\d{1,2}\/(libro\.pdf|voz\.m4a|tiempos\.json)$/.test(q.name))return false;expanded+=q.originalSize;if(!Number.isFinite(expanded)||expanded>145*1024*1024)throw Error('El paquete es demasiado grande al abrirlo. Divídelo en varias tandas.');return true;}});
+  if(!ZIP['manifest.json']||ZIP['manifest.json'].length>60e3)throw Error('No es un paquete de Audiolectura.');
+  const m=JSON.parse(new TextDecoder().decode(ZIP['manifest.json']));
+  if(m.type!=='oral-laj-audiolectura-v1'||!Array.isArray(m.topics)||!m.topics.length||m.topics.length>40)throw Error('El índice del paquete no es válido.');
+  const rows=[],ids=new Set();
+  for(const item of m.topics){
+   const {id,name}=item||{};
+   if(typeof id!=='string'||!/^([012])-([1-9]\d?)$/.test(id)||ids.has(id)||typeof name!=='string'||name.length>130)throw Error('El paquete tiene un tema duplicado o no válido.');
+   ids.add(id);
+   const p=ZIP[id+'/libro.pdf'],a=ZIP[id+'/voz.m4a'],t=ZIP[id+'/tiempos.json'];
+   if(!p||p[0]!==37||!a||!t||t.length>6e6)throw Error('A un tema le falta su PDF, audio o tiempos.');
+   const x=parseCaptions(new TextDecoder().decode(t));
+   if(!x.expected||a.length!==x.expected.bytes||await digestBytes(a)!==x.expected.sha256)throw Error('Un audio no coincide con su transcripción.');
+   rows.push({id,name,pdf:new Blob([p],{type:'application/pdf'}),audio:new Blob([a],{type:'audio/mp4'}),times:new Blob([t],{type:'application/json'})});
+  }
+  const old=await packRead('readonly',st=>st.getAllKeys()),missing=rows.filter(x=>!old.includes(x.id));
+  await packRead('readwrite',st=>{for(const r of missing)st.add(r);});
+  s.textContent=missing.length+' temas añadidos. '+(rows.length-missing.length?rows.length-missing.length+' ya estaban; no se han reemplazado.':'');
+  await refreshPacks();
+  if(rows.length===1){$('savedPacks').value=rows[0].id;$('packOpen').disabled=false;await openPack(rows[0].id);}
+ }catch(e){s.textContent=e.name==='QuotaExceededError'?'No hay espacio suficiente. Prueba una tanda más pequeña.':e.message||'No se pudo abrir el paquete.';}
+}
+function setAudioFile(f){
+ if(!f)return;
+ $('sound').pause();if(blobURL)URL.revokeObjectURL(blobURL);
+ voiceFile=f;blobURL=URL.createObjectURL(f);$('sound').src=blobURL;showPlayer();void verifyPair();
+}
+$('audioPack').onchange=e=>void packImport(e.target.files[0]);
+$('savedPacks').onchange=e=>{$('packOpen').disabled=!e.target.value;};
+$('packOpen').onclick=()=>void openPack($('savedPacks').value).catch(()=>{$('packStatus').textContent='No pude abrir ese tema.';});
+void refreshPacks();
+
+/* Private mic recorder. Takes do not touch the loaded audio, PDF, or its links. */
+function setupAudioRecord(){
+ const host=$('audioRecord');
+ if(!host)return;
+ const allowed=()=>!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
+ const make=(tag,label)=>{const node=document.createElement(tag);node.textContent=label;return node;};
+ const actions=make('div',''); actions.className='audio-record-actions bar';
+ const start=make('button','Grabar mi voz');start.type='button';
+ const pause=make('button','Pausar');pause.type='button';
+ const finish=make('button','Terminar');finish.type='button';
+ const timer=make('span','');timer.className='audio-record-time';timer.setAttribute('role','timer');timer.setAttribute('aria-label','Duración de la toma');
+ const live=make('p','');live.setAttribute('role','status');live.className='audio-record-status';
+ const takes=make('ul','');takes.className='audio-record-takes';takes.setAttribute('aria-label','Tomas nuevas de esta visita');takes.hidden=true;
+ actions.append(start,pause,finish,timer);host.append(actions,live,takes);
+ let capture=null,pending=false,entries=[],clockID=0,dead=false;
+ function message(text){live.textContent=text;live.hidden=!text;}
+ function age(x){
+  const elapsed=x.total+(x.started!==null?performance.now()-x.started:0);
+  return Math.max(0,elapsed/1000);
+ }
+ function tick(){
+  if(!capture)return;
+  const seconds=Math.floor(age(capture));
+  timer.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+ }
+ function ui(){
+  start.hidden=!!capture;
+  start.disabled=pending||entries.length>=6;
+  start.textContent=pending?'Abriendo micrófono…':entries.length?'Grabar otra toma':'Grabar mi voz';
+  const state=capture?.recorder?.state;
+  pause.hidden=finish.hidden=timer.hidden=!capture;
+  pause.disabled=finish.disabled=!!capture?.closing;
+  pause.textContent=state==='paused'?'Reanudar':'Pausar';
+  takes.hidden=!entries.length;
+  tick();
+ }
+ function mime(){
+  const wanted=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/ogg'];
+  return wanted.find(x=>window.MediaRecorder.isTypeSupported?.(x))||'';
+ }
+ function extension(type){return /mp4|aac/i.test(type)?'m4a':/ogg/i.test(type)?'ogg':/mpeg/i.test(type)?'mp3':/wav/i.test(type)?'wav':'webm';}
+ function stem(){
+  const value=typeof rawName==='string'&&rawName?rawName:'Audiolectura';
+  return value.replace(/\.pdf$/i,'').replace(/[^\p{L}\p{N}_. -]/gu,' ').replace(/\s+/g,' ').trim().slice(0,90)||'Audiolectura';
+ }
+ function stopTracks(stream){for(const track of stream?.getTracks()||[])track.stop();}
+ function settle(x){
+  if(x.started!==null){x.total+=Math.max(0,performance.now()-x.started);x.started=null;}
+ }
+ function onStop(x){
+  if(x.done)return;
+  x.done=true;clearTimeout(x.limit);stopTracks(x.stream);
+  if(capture===x){capture=null;clearInterval(clockID);clockID=0;}
+  if(x.chunks.length){
+   const type=x.chunks[0]?.type||x.recorder.mimeType||'audio/webm';
+   const blob=new Blob(x.chunks,{type});
+   const suffix=new Date().toISOString().slice(0,19).replace(/[T:]/g,'-');
+   const url=URL.createObjectURL(blob),filename=x.name+' - toma '+suffix+'.'+extension(type);
+   const item=make('li',''),save=make('a','Guardar la toma en Archivos'),clear=make('button','Quitar');
+   clear.type='button';clear.setAttribute('aria-label','Quitar '+filename);
+   save.href=url;save.download=filename;
+   const n=Math.floor(x.total/1000), label=make('span',filename+' · '+Math.floor(n/60)+':'+String(n%60).padStart(2,'0'));
+   label.className='audio-record-filename';
+   item.append(label,save,clear);takes.prepend(item);
+   const record={url,item,saved:false};entries.unshift(record);
+   save.addEventListener('click',()=>{record.saved=true;message('Si tu navegador lo pide, elige guardar en Archivos. Esta toma sigue separada de la anterior.');});
+   clear.addEventListener('click',()=>{
+    if(!record.saved&&!window.confirm('¿Quitar esta toma sin descargarla?'))return;
+    entries=entries.filter(v=>v!==record);item.remove();URL.revokeObjectURL(url);
+    message(entries.length?'Toma retirada de esta lista.':'');ui();start.focus();
+   });
+   message((x.note?x.note+' ':'')+'Guarda la nueva toma antes de salir. Si quieres que siga el texto, necesitará sus propios tiempos.');
+  }else message(x.note||'No se recibió audio. Comprueba el permiso del micrófono y vuelve a probar.');
+  ui();
+ }
+ function stop(note=''){
+  const x=capture;if(!x||x.closing)return;
+  x.closing=true;x.note=note;settle(x);
+  try{if(x.recorder.state!=='inactive')x.recorder.stop();else onStop(x);}
+  catch{onStop(x);}
+  if(!x.done){x.limit=setTimeout(()=>onStop(x),3500);message('Terminando la grabación…');ui();}
+ }
+ async function begin(){
+  if(capture||pending)return;
+  if(!allowed()){message('Este navegador no puede grabar aquí. Prueba en Safari o importa un archivo de Notas de Voz.');return;}
+  if(entries.length>=6){message('Guarda y quita alguna toma de esta lista antes de grabar más.');return;}
+  pending=true;ui();message('El micrófono solo se activa para esta grabación.');
+  let stream;
+  try{
+   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true},video:false});
+   if(dead){stopTracks(stream);return;}
+   const name=stem(),preferred=mime();
+   let recorder;
+   try{recorder=new MediaRecorder(stream,{...(preferred?{mimeType:preferred}:{}),audioBitsPerSecond:56000});}
+   catch{recorder=new MediaRecorder(stream);}
+   const x={name,recorder,stream,chunks:[],started:null,total:0,closing:false,done:false,limit:0,note:''};
+   recorder.addEventListener('dataavailable',e=>{if(!x.done&&e.data?.size)x.chunks.push(e.data);});
+   recorder.addEventListener('stop',()=>{settle(x);onStop(x);});
+   recorder.addEventListener('error',()=>{if(capture===x)stop('La grabación se ha interrumpido.');});
+   for(const track of stream.getAudioTracks())track.addEventListener('ended',()=>{if(capture===x)stop('El micrófono se ha desconectado.');},{once:true});
+   $('sound')?.pause();
+   recorder.start(1000);x.started=performance.now();capture=x;clockID=setInterval(tick,250);
+   message('Grabando solo audio en este dispositivo.');
+  }catch(e){
+   stopTracks(stream);
+   if(!dead)message(e?.name==='NotAllowedError'?'No diste permiso al micrófono. Puedes volver a intentarlo o importar una nota de voz.':'No se pudo iniciar la grabación. Prueba a cerrar otras aplicaciones que usen el micrófono.');
+  }finally{pending=false;ui();}
+ }
+ start.addEventListener('click',begin);
+ pause.addEventListener('click',()=>{
+  const x=capture;if(!x||x.closing)return;
+  try{
+   if(x.recorder.state==='recording'){x.recorder.pause();settle(x);message('Grabación en pausa.');}
+   else if(x.recorder.state==='paused'){x.recorder.resume();x.started=performance.now();message('Grabando solo audio en este dispositivo.');}
+  }catch{message('No se pudo cambiar la pausa. Puedes terminar y guardar la toma.');}
+  ui();
+ });
+ finish.addEventListener('click',()=>stop());
+ $('sound')?.addEventListener('play',()=>{if(capture)$('sound')?.pause();});
+ window.addEventListener('beforeunload',event=>{
+  if(capture||entries.some(x=>!x.saved)){event.preventDefault();event.returnValue=true;}
+ });
+ window.addEventListener('pagehide',e=>{
+  if(!e.persisted)dead=true;
+  if(capture){stop('La página se cerró durante la toma.');stopTracks(capture?.stream);}
+ });
+ window.addEventListener('pageshow',()=>{dead=false;});
+ message('');ui();
+}
+setupAudioRecord();
+
+// PDF navigation is local, independent of OCR matching and audio playback.
+let readerIndexTicket=0;
+function resetReaderIndex(){
+ readerIndexTicket++;
+ const host=$('readerIndex');if(host)host.replaceChildren();
+}
+function updateReaderIndex(){
+ const select=$('readerIndexPage');if(select&&!select.dataset.browsing)select.value=String(page);
+}
+function readerIndexNode(tag,value){
+ const node=document.createElement(tag);if(value!==undefined)node.textContent=value;return node;
+}
+function readerIndexJump(number){
+ if(!pdf||!pages.length||!Number.isInteger(number)||number<1||number>pdf.numPages)return;
+ // Don't let the current playhead move the user right back to the old page.
+ setFollow(false);void showPage(number);
+}
+async function loadReaderIndex(doc){
+ const host=$('readerIndex');if(!host||doc!==pdf)return;
+ const current=++readerIndexTicket, valid=()=>current===readerIndexTicket&&pdf===doc&&host.isConnected;
+ host.replaceChildren();
+ const box=readerIndexNode('details');box.className='reader-index-box';
+ const summary=readerIndexNode('summary','Índice y guía de lectura');box.append(summary);
+ const jump=readerIndexNode('div');jump.className='reader-index-jump';
+ const label=readerIndexNode('label','Ir a página');label.htmlFor='readerIndexPage';
+ const select=readerIndexNode('select');select.id='readerIndexPage';
+ for(let i=1;i<=doc.numPages;i++){
+  const option=readerIndexNode('option',String(i));option.value=String(i);select.append(option);
+ }
+ const go=readerIndexNode('button','Ir');go.type='button';
+ go.addEventListener('click',()=>readerIndexJump(Number(select.value)));
+ let selectionDirty=false;
+ select.addEventListener('change',()=>{selectionDirty=true;});
+ // Preserve the choice while listening, including when opening a native select on iPad.
+ select.addEventListener('focus',()=>{select.dataset.browsing='true';});
+ select.addEventListener('blur',()=>{if(!selectionDirty)delete select.dataset.browsing;});
+ go.addEventListener('click',()=>{selectionDirty=false;delete select.dataset.browsing;});
+ jump.append(label,select,go);box.append(jump);
+ const bookmarks=readerIndexNode('div');bookmarks.className='reader-index-bookmarks';
+ const bookmarksTitle=readerIndexNode('strong','Epígrafes del PDF');const result=readerIndexNode('p','Buscando el índice…');
+ result.className='note';bookmarks.append(bookmarksTitle,result);box.append(bookmarks);
+ const guide=readerIndexNode('details');guide.className='reader-index-guide';
+ guide.append(readerIndexNode('summary','Cómo moverte por el documento'));
+ const list=readerIndexNode('ol');
+ for(const line of [
+  'En Página original ves el escaneo tal cual. En Modo libro puedes cambiar el tamaño de letra.',
+  'Usa las flechas, el selector de página o un epígrafe del índice para saltar a otra parte, sin cambiar el punto del audio.',
+  'Cuando quieras que la página siga otra vez a la grabación, activa Seguir audio.'
+ ])list.append(readerIndexNode('li',line));
+ guide.append(list);box.append(guide);host.append(box);updateReaderIndex();
+ // Bookmarks and numbering can fail independently without hiding the page selector.
+ const labelsPromise=Promise.resolve().then(()=>doc.getPageLabels?.()).catch(()=>null);
+ void labelsPromise.then(labels=>{
+  if(!valid()||!Array.isArray(labels))return;
+  for(let i=0;i<Math.min(labels.length,select.options.length);i++){
+   const name=typeof labels[i]==='string'?labels[i].trim().slice(0,40):'';
+   if(name&&name!==String(i+1))select.options[i].textContent=name+' · página '+(i+1);
+  }
+ });
+ async function resolve(item){
+  try{
+   let dest=item?.dest;
+   if(typeof dest==='string')dest=await doc.getDestination(dest);
+   if(!Array.isArray(dest)||!dest.length)return null;
+   const ref=dest[0];
+   const i=Number.isInteger(ref)?ref:ref&&typeof ref==='object'?await doc.getPageIndex(ref):-1;
+   return Number.isInteger(i)&&i>=0&&i<doc.numPages?i+1:null;
+  }catch{return null;}
+ }
+ try{
+  const outline=await doc.getOutline?.();if(!valid())return;
+  const entries=[];
+  function walk(items,depth){
+   if(!Array.isArray(items)||depth>10||entries.length>=650)return;
+   for(const item of items){
+    if(entries.length>=650)break;
+    const title=typeof item?.title==='string'?item.title.replace(/\s+/g,' ').trim().slice(0,350):'';
+    if(title&&item.dest!=null)entries.push({item,title,depth});
+    walk(item?.items,depth+1);
+   }
+  }
+  walk(outline,0);
+  if(!entries.length){result.textContent='Este PDF no incluye epígrafes navegables. Puedes ir a cualquier página.';return;}
+  const targets=await Promise.all(entries.map(e=>resolve(e.item)));if(!valid())return;
+  const nav=readerIndexNode('ul');
+  entries.forEach((entry,k)=>{
+   const target=targets[k];if(!target)return;
+   const li=readerIndexNode('li'),button=readerIndexNode('button',entry.title+' · pág. '+target);
+   li.style.setProperty('--index-depth',String(Math.min(entry.depth,4)));
+   button.type='button';button.addEventListener('click',()=>readerIndexJump(target));
+   li.append(button);nav.append(li);
+  });
+  if(nav.childElementCount)result.replaceWith(nav);
+  else result.textContent='No hay destinos internos navegables en este índice. Usa el selector de páginas.';
+ }catch{if(valid())result.textContent='No se pudo leer el índice del PDF. El salto de página sigue disponible.';}
+}
+
 </script></html>
