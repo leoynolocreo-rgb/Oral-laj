@@ -1232,7 +1232,7 @@ html[data-theme] .schema-paragraph[data-read-full]>span,html[data-theme] .schema
 #docSubheadingAction label{margin:0;display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
 #docSubheadingAction select{margin:0;min-height:44px}
 #docSubheadingNote{flex-basis:100%}
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.56</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.57</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -2506,7 +2506,391 @@ function studioSettingsIcons(root){
  const glyphs=['ajustes','ink','spark','temario','exam','planning','temario','ink','schema','schema'];
  for(const [i,h] of [...root.querySelectorAll(':scope > section > h2')].entries())h.insertAdjacentHTML('afterbegin',studioIcon(glyphs[i]||'ajustes'));
 }
-function render(){if(page!=='Cantes'&&guideClock)guideClockPause();if(page!=='Cantes')document.body?.classList?.remove('guided-immersive','mental-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); paintMainNavigation();let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${localPackSettings()}${paceConfig()}${pushSettings()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Escaneos del temario</h2><p id="scanCount">Consultando los escaneos guardados…</p><label>Importar los ZIP de apuntes y el índice de páginas <input id="scanZipFiles" type="file" accept=".zip,.json,.gz,application/zip" multiple onchange="importUserScans(this)"></label><p id="scanImportStatus" role="status" aria-live="polite"></p><small>Selecciona los ZIP originales A5 y, si lo tienes, el índice de páginas. No hace falta descomprimirlos. Se guardan en este dispositivo y no se suben a internet.</small></section><section><h2>Cotejo de los apuntes</h2><p id="cotejoStatus" role="status">${cotejoStatusText()}</p><label>Importar el archivo de cotejo<input type="file" accept=".json,application/json" onchange="importarCotejo(this)"></label><small>Corrige erratas confirmadas también en párrafos editados cuando el fragmento aún coincide. Conserva el OCR original, tus marcas y tus cantes. El archivo se guarda solo en este dispositivo.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount();refreshScanCount();studioSettingsIcons(v);void window.OralPushSettings?.()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}if(page==='Radiografía'){v.innerHTML=`<section class="studio-report">${studioOrbit()}<p class="studio-report-kicker">${studioIcon('radiografia')} TU PROGRESO</p><h2>Radiografía</h2><p>Tu tiempo, tus vueltas y las partes que más te cuestan.</p></section><div id="oralInsights"></div>`;window.OralInsights.render($('oralInsights'),{topics})}}let ocrDb;
+function render(){if(page!=='Cantes'&&guideClock)guideClockPause();if(page!=='Cantes')document.body?.classList?.remove('guided-immersive','mental-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); paintMainNavigation();let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>${pacePanel()}`;tickPace()}if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){v.innerHTML=visualPlanning(plan);tickPace()}if(page==='Ajustes'){v.innerHTML=`${oralAppearance()}${syncSettings()}${fullArchiveSettings()}<section><h2>Versión de Oral LAJ</h2><button type="button" onclick="reloadOralShell()">Cargar la versión más reciente</button><p class="study-helper">No borra tus apuntes, grabaciones ni el planning.</p></section>${localPackSettings()}${paceConfig()}${pushSettings()}<section><h2>Carga semanal</h2><button onclick="openScenarioPlan()">Configurar ritmos semanales</button>${[['hours','Horas diarias',1,16],['days','Días de estudio desde jueves',1,7]].map(([k,l,min,max])=>`<label>${l} <input type="number" min="${min}" max="${max}" value="${Number(db.settings[k])}" onchange="db.settings.${k}=Math.max(${min},Math.min(${max},Number(this.value)||${min}));save();render()"></label>`).join('')}<label>Importar planning <input id="planfile" type="file" accept=".json,application/json" onchange="importPlan(this.files[0])"></label><button onclick="backup()">Exportar copia</button><label>Importar copia <input type="file" accept=".json" onchange="restore(this.files[0])"></label><small>La copia incluye el progreso y tus cambios de texto, pero no los archivos de audio ni los originales OCR. Descarga los audios que quieras conservar fuera de este dispositivo.</small></section><section><h2>Textos originales (OCR)</h2><p id="ocrCount">Consultando los temas guardados…</p><label>Importar temas OCR <input id="ocrFile" type="file" onchange="importOcr(this)"></label><p id="ocrStatus" role="status"></p><small>El archivo se lee y se guarda en este dispositivo. No se envía a GitHub ni se cambia tu planning.</small></section><section><h2>Escaneos del temario</h2><p id="scanCount">Consultando los escaneos guardados…</p><label>Importar los ZIP de apuntes y el índice de páginas <input id="scanZipFiles" type="file" accept=".zip,.json,.gz,application/zip" multiple onchange="importUserScans(this)"></label><p id="scanImportStatus" role="status" aria-live="polite"></p><small>Selecciona los ZIP originales A5 y, si lo tienes, el índice de páginas. No hace falta descomprimirlos. Se guardan en este dispositivo y no se suben a internet.</small></section><section><h2>Cotejo de los apuntes</h2><p id="cotejoStatus" role="status">${cotejoStatusText()}</p><label>Importar el archivo de cotejo<input type="file" accept=".json,application/json" onchange="importarCotejo(this)"></label><small>Corrige erratas confirmadas también en párrafos editados cuando el fragmento aún coincide. Conserva el OCR original, tus marcas y tus cantes. El archivo se guarda solo en este dispositivo.</small></section><section><h2>Fichas de epígrafes</h2><p id="outlineCount">Consultando las fichas guardadas…</p><label>Importar fichas de epígrafes <input id="outlineFile" type="file" onchange="importOutline(this)"></label><p id="outlineStatus" role="status"></p><small>Se guardan en este dispositivo. Si ya importaste el OCR, no tienes que repetirlo.</small></section>`;showOcrCount();showOutlineCount();refreshScanCount();studioSettingsIcons(v);void window.OralPushSettings?.()}if(page==='Cantes'){v.innerHTML=practiceView();syncPractice();paintCantesBrowser();tick()}if(page==='Radiografía'){v.innerHTML=`<section class="studio-report">${studioOrbit()}<p class="studio-report-kicker">${studioIcon('radiografia')} TU PROGRESO</p><h2>Radiografía</h2><p>Tu tiempo, tus vueltas y las partes que más te cuestan.</p></section><div id="oralInsights"></div>`;window.OralInsights.render($('oralInsights'),{topics})}}let ocrDb;
+/* Local archive. No network I/O; no database replacement or key deletion. */
+const fullArchiveDBs={
+ 'oral-laj-originals':{texts:openOcrDb},
+ 'oral-laj-outlines':{sections:openOutlineDb},
+ 'oral-laj-escaneos':{topics:scansDB,maps:scansDB},
+ 'oral-laj-grabaciones':{audio:voiceAudioDb},
+ 'oral-laj-esquemas-foto':{photos:mentalPhotoStore}
+};
+const fullArchiveMagic='ORALLAJ-SAFE-1\n', fullArchiveChunk=4*1024*1024;
+const fullArchiveMax=4*1024*1024*1024, fullArchiveHeaderMax=8*1024*1024, fullArchiveJSONMax=16*1024*1024;
+const fullArchiveLocal=new Set(['oral-laj-v1','oral-laj-insights-v1','oral-laj-preparador-v1','oral-laj-cotejo-v1','oral-laj-theme','oral-laj-reading-size','oral-laj-boox-lectura-v1']);
+const fullArchiveEnc=new TextEncoder(),fullArchiveDec=new TextDecoder('utf-8',{fatal:true});
+const fullArchiveUnsafe=new Set(['__proto__','prototype','constructor']);
+const fullArchiveObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const fullArchiveTopic=k=>/^\d-\d{1,2}$/.test(k)&&topics.some(t=>t.id===k);
+let fullArchiveBusy=false,fullArchiveReview=null,fullArchiveURL='';
+function fullArchiveStorageKey(kind,key){
+ if(typeof key!=='string')return false;
+ if(kind==='local')return fullArchiveLocal.has(key)||['oral-laj-prep:','oral-laj-scan-pos:','oral-laj-photo-practice-v1:'].some(p=>key.startsWith(p)&&fullArchiveTopic(key.slice(p.length)));
+ if(kind==='session'){
+  const p='oral-laj-outline-practice-v2:';
+  return key===p+'examen'||key.startsWith(p+'tema:')&&fullArchiveTopic(key.slice((p+'tema:').length));
+ }
+ return false;
+}
+function fullArchiveAddress(kind,db,store,key){
+ if(kind==='local'||kind==='session')return db===null&&store===null&&fullArchiveStorageKey(kind,key);
+ return kind==='idb'&&Object.hasOwn(fullArchiveDBs,db)&&Object.hasOwn(fullArchiveDBs[db],store)&&
+  (store==='audio'?typeof key==='string'&&key.length>0&&key.length<=125&&/^[a-zA-Z0-9._:-]+$/.test(key)&&!fullArchiveUnsafe.has(key):fullArchiveTopic(key));
+}
+function fullArchiveJSON(raw){
+ const value=JSON.parse(raw);
+ let nodes=0;
+ function check(x,depth){
+  if(++nodes>1_500_000||depth>55)throw Error('La copia contiene datos demasiado complejos.');
+  if(x&&typeof x==='object')for(const [k,v] of Object.entries(x)){
+   if(fullArchiveUnsafe.has(k))throw Error('La copia contiene una clave no válida.');
+   check(v,depth+1);
+  }
+ }
+ check(value,0);return value;
+}
+function fullArchiveKeysOnly(o,ks){return fullArchiveObj(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k))}
+function fullArchiveStorageValue(r){
+ const s=r.value;
+ if(typeof s!=='string')return false;
+ if(r.kind==='local'&&r.key==='oral-laj-theme')return ['light','dark','eink'].includes(s);
+ if(r.kind==='local'&&r.key==='oral-laj-reading-size')return ['regular','large','extra'].includes(s);
+ const v=fullArchiveJSON(s);
+ if(r.key==='oral-laj-v1')return fullArchiveObj(v)&&fullArchiveObj(v.r)&&fullArchiveObj(v.plans)&&fullArchiveObj(v.texts)&&fullArchiveObj(v.settings)&&Array.isArray(v.logs)&&Array.isArray(v.cantes)&&
+  Object.values(v.plans).every(p=>Array.isArray(p)&&p.every(row=>fullArchiveObj(row)&&fullArchiveTopic(row.id)));
+ if(r.key.startsWith('oral-laj-scan-pos:'))return Number.isSafeInteger(v)&&v>0;
+ if(r.key.startsWith('oral-laj-photo-practice-v1:'))return Array.isArray(v);
+ if(r.key.startsWith('oral-laj-prep:'))return fullArchiveObj(v)&&Array.isArray(v.done);
+ if(r.key==='oral-laj-insights-v1')return v?.v===1&&fullArchiveObj(v.days);
+ return fullArchiveObj(v);
+}
+function fullArchiveRecordValue(r){
+ if(r.kind!=='idb')return !r.binary&&fullArchiveStorageValue(r);
+ const v=r.value,b=r.binary;
+ switch(r.store){
+ case 'texts': return !b&&typeof v==='string'&&v.trim()&&v.length<=250000;
+ case 'sections': return !b&&verifyOutline(v);
+ case 'maps': return !b&&validScanMap(v);
+ case 'topics': return b?.type==='application/pdf'&&fullArchiveObj(v)&&typeof v.name==='string'&&Number.isInteger(v.crc)&&v.crc>=0&&v.crc<=0xffffffff;
+ case 'audio': return b instanceof Blob&&(/^audio\/[a-z0-9.+-]+(?:;[^<>]*)?$/i.test(b.type)||b.type==='video/mp4'||b.type==='')&&fullArchiveObj(v)&&v.id===r.key&&Number.isFinite(v.seconds)&&Number.isFinite(v.at);
+ case 'photos': return b instanceof Blob&&/^image\/(?:png|jpeg|webp|gif|heic|heif|avif)$/i.test(b.type)&&v===null;
+ }
+ return false;
+}
+function fullArchiveBytesHex(b){return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function fullArchiveDigest(part){return fullArchiveBytesHex(await crypto.subtle.digest('SHA-256',part))}
+async function fullArchiveBlobDigests(blob){
+ const hashes=[];
+ for(let at=0;at<blob.size;at+=fullArchiveChunk)hashes.push(await fullArchiveDigest(await blob.slice(at,at+fullArchiveChunk).arrayBuffer()));
+ return hashes;
+}
+function fullArchiveReadonlyDB(name){
+ return new Promise((ok,fail)=>{
+  let missing=false;const r=indexedDB.open(name);
+  r.onupgradeneeded=()=>{missing=true;r.transaction.abort()};
+  r.onsuccess=()=>ok(r.result);
+  r.onerror=()=>missing?ok(null):fail(r.error||Error('No se pudo leer el almacenamiento.'));
+  r.onblocked=()=>fail(Error('Cierra otras ventanas de Oral LAJ.'));
+ });
+}
+function fullArchiveReadRows(db,store){
+ return new Promise((ok,fail)=>{
+  const rows=[]; const tx=db.transaction(store,'readonly'), req=tx.objectStore(store).openCursor();
+  tx.oncomplete=()=>ok(rows);tx.onabort=()=>fail(tx.error||req.error||Error('No se pudo leer la copia.'));
+  req.onsuccess=()=>{const c=req.result;if(c){rows.push([c.key,c.value]);c.continue()}};
+ });
+}
+function fullArchiveWebStorage(){
+ const entries=[];
+ for(const [kind,browser] of [['local',localStorage],['session',sessionStorage]])for(let i=0;i<browser.length;i++){
+  const key=browser.key(i);
+  if(fullArchiveStorageKey(kind,key))entries.push({kind,db:null,store:null,key,value:browser.getItem(key),binary:null});
+ }
+ return entries;
+}
+async function fullArchiveSnapshot(report){
+ const entries=fullArchiveWebStorage();
+ for(const [name,stores] of Object.entries(fullArchiveDBs)){
+  const conn=await fullArchiveReadonlyDB(name);
+  if(!conn)continue;
+  try{
+   for(const store of Object.keys(stores)){
+    if(!conn.objectStoreNames.contains(store))throw Error('Falta una tabla de los apuntes en este dispositivo.');
+    report?.('Leyendo '+fullArchiveTitles[store]+'…');
+    for(const [key,row] of await fullArchiveReadRows(conn,store)){
+     if(store==='photos')entries.push({kind:'idb',db:name,store,key,value:null,binary:row});
+     else if(store==='audio'||store==='topics'){
+      const {blob,...value}=row;entries.push({kind:'idb',db:name,store,key,value,binary:blob});
+     }else entries.push({kind:'idb',db:name,store,key,value:row,binary:null});
+    }
+   }
+  }finally{conn.close()}
+ }
+ return entries;
+}
+const fullArchiveTitles={local:'datos de estudio',session:'sesiones abiertas',texts:'textos OCR',sections:'esquemas',maps:'índices de escaneos',topics:'escaneos PDF',audio:'grabaciones',photos:'fotos'};
+function fullArchiveTitle(r){return fullArchiveTitles[r.store||r.kind]}
+function fullArchiveInventory(records){
+ const groups={};
+ for(const r of records){const k=fullArchiveTitle(r);groups[k]=(groups[k]||0)+1}
+ return Object.entries(groups).map(([k,n])=>n+' '+k).join(' · ');
+}
+async function fullArchiveEncode(records,report){
+ const entries=[],payload=[];let total=0;
+ async function append(blob){
+  if(total+blob.size>fullArchiveMax)throw Error('La copia supera 4 GB. No se ha modificado ningún dato.');
+  const segment={n:blob.size,h:await fullArchiveBlobDigests(blob)};
+  total+=blob.size;payload.push(blob);return segment;
+ }
+ for(const [i,r] of records.entries()){
+  if(!fullArchiveAddress(r.kind,r.db,r.store,r.key)||!fullArchiveRecordValue(r))throw Error('Hay un registro local que no se pudo validar ('+fullArchiveTitle(r)+'). No se generó una copia incompleta.');
+  report?.('Verificando registro '+(i+1)+' de '+records.length+'…');
+  const json=new Blob([JSON.stringify(r.value)],{type:'application/json'});
+  if(json.size>fullArchiveJSONMax)throw Error('Un registro es demasiado grande para respaldarlo.');
+  entries.push({kind:r.kind,db:r.db,store:r.store,key:r.key,json:await append(json),bin:r.binary?{...await append(r.binary),type:r.binary.type}:null});
+ }
+ const header=fullArchiveEnc.encode(JSON.stringify({version:1,created:new Date().toISOString(),entries}));
+ if(header.length>fullArchiveHeaderMax)throw Error('El índice de la copia supera el límite.');
+ const prefix=fullArchiveEnc.encode(fullArchiveMagic),size=new Uint8Array(4);new DataView(size.buffer).setUint32(0,header.length,false);
+ const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',header));
+ return new Blob([prefix,size,digest,header,...payload],{type:'application/octet-stream'});
+}
+async function fullArchiveDecode(file,report){
+ const m=fullArchiveEnc.encode(fullArchiveMagic).length,base=m+4+32;
+ const length=file.size;
+ const fail=()=>{throw Error('La copia está incompleta, modificada o no es de Oral LAJ.')};
+ if(length<base||length>fullArchiveMax+fullArchiveHeaderMax+base)fail();
+ const pre=new Uint8Array(await file.slice(0,base).arrayBuffer());
+ if(fullArchiveDec.decode(pre.slice(0,m))!==fullArchiveMagic)fail();
+ const size=new DataView(pre.buffer).getUint32(m,false);
+ if(size===0||size>fullArchiveHeaderMax||base+size>length)fail();
+ const header=await file.slice(base,base+size).arrayBuffer();
+ if(await fullArchiveDigest(header)!==fullArchiveBytesHex(pre.slice(m+4)))fail();
+ const idx=fullArchiveJSON(fullArchiveDec.decode(header));
+ if(!fullArchiveKeysOnly(idx,['version','created','entries'])||idx.version!==1||typeof idx.created!=='string'||!Number.isFinite(Date.parse(idx.created))||
+   !Array.isArray(idx.entries)||idx.entries.length>30000)fail();
+ let at=base+size;
+ async function readSegment(seg,binary){
+  if(!fullArchiveKeysOnly(seg,binary?['n','h','type']:['n','h'])||!Number.isSafeInteger(seg.n)||seg.n<0||(!binary&&seg.n>fullArchiveJSONMax)||
+   at+seg.n>length||!Array.isArray(seg.h)||seg.h.length!==Math.ceil(seg.n/fullArchiveChunk)||!seg.h.every(x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x))||
+   (binary&&(typeof seg.type!=='string'||seg.type.length>155)))fail();
+  const part=file.slice(at,at+seg.n,binary?seg.type:'application/json');
+  at+=seg.n;
+  if((await fullArchiveBlobDigests(part)).some((h,i)=>h!==seg.h[i]))fail();
+  return part;
+ }
+ const keys=new Set(),records=[];
+ for(const [i,e] of idx.entries.entries()){
+  if(!fullArchiveKeysOnly(e,['kind','db','store','key','json','bin'])||!fullArchiveAddress(e.kind,e.db,e.store,e.key))fail();
+  const serial=JSON.stringify([e.kind,e.db,e.store,e.key]);
+  if(keys.has(serial))fail();keys.add(serial);
+  report?.('Verificando registro '+(i+1)+' de '+idx.entries.length+'…');
+  const value=fullArchiveJSON(await (await readSegment(e.json,false)).text());
+  const r={kind:e.kind,db:e.db,store:e.store,key:e.key,value,binary:e.bin===null?null:await readSegment(e.bin,true)};
+  if(!fullArchiveRecordValue(r))fail();
+  records.push(r);
+ }
+ if(at!==length)fail();
+ return {created:idx.created,records};
+}
+function fullArchiveEqual(a,b){
+ if(a===b)return true;
+ if(Array.isArray(a)||Array.isArray(b))return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>fullArchiveEqual(v,b[i]));
+ return fullArchiveObj(a)&&fullArchiveObj(b)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&fullArchiveEqual(a[k],b[k]));
+}
+function fullArchiveStoragePlan(r,old){
+ if(old===null)return {next:r.value,adds:1,conflicts:0};
+ if(old===r.value)return {adds:0,conflicts:0};
+ let a,b;
+ try{a=fullArchiveJSON(old);b=fullArchiveJSON(r.value)}catch{return {adds:0,conflicts:1}}
+ if(fullArchiveEqual(a,b))return {adds:0,conflicts:0};
+ let adds=0,conflicts=0;
+ function addMap(here,other,nested){
+  if(!fullArchiveObj(here)||!fullArchiveObj(other)){conflicts++;return}
+  for(const [k,v] of Object.entries(other)){
+   if(!Object.hasOwn(here,k)){here[k]=v;adds++;continue}
+   if(fullArchiveEqual(here[k],v))continue;
+   if(nested?.(k,here[k],v))continue;
+   conflicts++;
+  }
+ }
+ if(r.key==='oral-laj-insights-v1'){
+  if(a?.v!==1||b?.v!==1||!fullArchiveObj(a.days)||!fullArchiveObj(b.days))return {adds:0,conflicts:1};
+  addMap(a,b,(k,x,y)=>{
+   if(k!=='days')return false;
+   addMap(x,y,(_,dayA,dayB)=>{
+    if(!fullArchiveObj(dayA)||!fullArchiveObj(dayB))return false;
+    addMap(dayA,dayB,(field,ta,tb)=>{if(field!=='topics')return false;addMap(ta,tb);return true;});
+    return true;
+   });
+   return true;
+  });
+ }else if(r.key==='oral-laj-v1'){
+  const maps=new Set(['r','plans','fixed','texts']);
+  addMap(a,b,(k,x,y)=>{
+   if(!maps.has(k))return false;
+   addMap(x,y);
+   return true;
+  });
+ }else if(r.key==='oral-laj-cotejo-v1'){
+  addMap(a,b);
+ }else return {adds:0,conflicts:1};
+ return {next:adds?JSON.stringify(a):undefined,adds,conflicts};
+}
+function fullArchiveGroup(r){return r.kind==='idb'?r.db+' '+r.store:r.kind}
+function fullArchiveTarget(r){return r.kind==='local'?localStorage:sessionStorage}
+function fullArchivePaired(){
+ return [syncCfgKey,syncPendingKey].some(k=>localStorage.getItem(k)!==null);
+}
+function fullArchivePhaseGuard(){
+ if(voiceSession||syncBusy||scanImportRunning||mentalPhotoBusy.size||document.querySelector('dialog[open]'))throw Error('Termina y guarda la práctica que esté abierta antes de usar la copia.');
+}
+async function fullArchiveEqualStored(r,value){
+ if(!r.binary)return fullArchiveEqual(r.value,value);
+ let blob=value;
+ if(r.store!=='photos'){
+  if(!fullArchiveObj(value))return false;
+  const {blob:part,...meta}=value;blob=part;
+  if(!fullArchiveEqual(r.value,meta))return false;
+ }
+ if(!(blob instanceof Blob)||blob.size!==r.binary.size||blob.type!==r.binary.type)return false;
+ return fullArchiveEqual(await fullArchiveBlobDigests(r.binary),await fullArchiveBlobDigests(blob));
+}
+async function fullArchivePlan(archive){
+ const existing=new Map(),storage=[],idb=[],conflicts=[];
+ let unchanged=0,additions=0;
+ for(const r of archive.records){
+  const grp=fullArchiveGroup(r);
+  if(r.kind==='idb'){
+   if(!existing.has(grp)){
+    const conn=await fullArchiveReadonlyDB(r.db);
+    try{
+     if(conn&&!conn.objectStoreNames.contains(r.store))throw Error('Una tabla local usa un formato distinto. No se modificará.');
+     existing.set(grp,new Map(conn?await fullArchiveReadRows(conn,r.store):[]));
+    }finally{conn?.close()}
+   }
+   const rows=existing.get(grp);
+   if(!rows.has(r.key)){idb.push(r);additions++}
+   else if(await fullArchiveEqualStored(r,rows.get(r.key)))unchanged++;
+   else conflicts.push({r,count:1});
+  }else{
+   const prev=fullArchiveTarget(r).getItem(r.key),diff=fullArchiveStoragePlan(r,prev);
+   if(diff.adds){storage.push({r,prev,next:diff.next});additions+=diff.adds}
+   if(diff.conflicts)conflicts.push({r,count:diff.conflicts});
+   if(!diff.adds&&!diff.conflicts)unchanged++;
+  }
+ }
+ return {idb,storage,conflicts,unchanged,additions,blocked:conflicts.filter(c=>c.r.key!=='oral-laj-insights-v1')};
+}
+function fullArchiveWriteDB(d,records){
+ return new Promise((ok,fail)=>{
+  const tx=d.transaction([...new Set(records.map(r=>r.store))],'readwrite');
+  tx.oncomplete=()=>ok(records.length);
+  tx.onabort=()=>fail(tx.error||Error('Una ventana cambió los datos durante la importación. Vuelve a verificar.'));
+  for(const r of records){
+   const store=tx.objectStore(r.store);
+   const v=r.store==='photos'?r.binary:r.binary?{...r.value,blob:r.binary}:r.value;
+   store.add(v,r.key);
+  }
+ });
+}
+async function fullArchiveApply(plan){
+ if(fullArchivePaired())throw Error('Este acceso está vinculado a la sincronización. No se ha añadido nada.');
+ if(plan.blocked.length)throw Error('Hay versiones distintas. No se ha añadido nada.');
+ const estimated=await navigator.storage?.estimate?.().catch(()=>null);
+ const binaryBytes=plan.idb.reduce((n,r)=>n+(r.binary?.size||0),0);
+ if(estimated?.quota&&estimated.quota-estimated.usage<binaryBytes)throw Error('Este acceso no tiene espacio para guardar todos los archivos de la copia. No se ha añadido nada.');
+ const byDB=Map.groupBy?Map.groupBy(plan.idb,r=>r.db):plan.idb.reduce((m,r)=>(m.set(r.db,[...(m.get(r.db)||[]),r]),m),new Map());
+ let written=0;
+ try{
+  for(const [name,rows] of byDB){
+   if(fullArchivePaired())throw Error('La vinculación ha cambiado.');
+   const conn=await fullArchiveDBs[name][rows[0].store]();
+   written+=await fullArchiveWriteDB(conn,rows);
+  }
+  if(fullArchivePaired())throw Error('La vinculación ha cambiado.');
+  for(const {r,prev} of plan.storage)if(fullArchiveTarget(r).getItem(r.key)!==prev)throw Error('Algún dato local cambió después de la verificación.');
+  // Write bibliographic/auxiliary information first, and references to other stores last.
+  for(const {r,prev,next} of plan.storage.sort((a,b)=>Number(a.r.key==='oral-laj-v1')-Number(b.r.key==='oral-laj-v1'))){
+   const target=fullArchiveTarget(r);
+   if(target.getItem(r.key)!==prev)throw Error('Algún dato local cambió durante la importación.');
+   target.setItem(r.key,next);written++;
+  }
+ }catch(e){throw Error(written?'La importación quedó incompleta. Solo se añadieron datos; no se sustituyeron registros existentes. Conserva el archivo y vuelve a verificarlo.':e.message||'No se pudo importar. Conserva el archivo.')}
+}
+function fullArchiveStatus(s){
+ const status=$('fullArchiveStatus');
+ if(status)status.textContent=s;
+}
+function fullArchiveView(){
+ const btn=$('fullArchiveAdd'),download=$('fullArchiveDownload'),blocked=$('fullArchiveBlocked'),read=$('fullArchiveRead'),save=$('fullArchivePrepare');
+ if(btn){btn.hidden=!(fullArchiveReview?.plan.additions>0&&!fullArchiveReview?.plan.blocked.length&&!fullArchivePaired());btn.disabled=fullArchiveBusy}
+ if(download){download.hidden=!fullArchiveURL;download.href=fullArchiveURL||'#'}
+ if(blocked)blocked.hidden=!fullArchivePaired();
+ if(read)read.disabled=fullArchiveBusy;
+ if(save)save.disabled=fullArchiveBusy;
+}
+function fullArchiveSettings(){
+ return `<section class="study-group"><h2>Copia de seguridad completa</h2>
+  <p>Guarda en Archivos los apuntes, esquemas, anotaciones, tiempos, planning, progreso, fotos y grabaciones que existen en este acceso. No se envían a ningún servidor.</p>
+  <p class="study-helper">Cierra otros accesos a Oral LAJ en este dispositivo y termina la sesión de estudio. Guarda una copia independiente desde cada acceso donde hayas hecho cambios. El archivo incluye material privado: no lo compartas.</p>
+  <div class="row"><button id="fullArchivePrepare" type="button" onclick="fullArchivePrepare()" ${fullArchiveBusy?'disabled':''}>Preparar copia completa</button><a id="fullArchiveDownload" download="Oral-LAJ-${today()}.oral-laj" href="${esc(fullArchiveURL||'#')}" ${fullArchiveURL?'':'hidden'}>Guardar copia completa</a></div>
+  <label>Revisar una copia, sin modificar datos <input id="fullArchiveRead" type="file" accept=".oral-laj,application/octet-stream" onchange="fullArchiveInspect(this)" ${fullArchiveBusy?'disabled':''}></label>
+  <p id="fullArchiveBlocked" ${fullArchivePaired()?'':'hidden'}>Este acceso ya está vinculado o pendiente de vinculación. Puedes guardar y revisar copias, pero no importarlas aquí mientras exista esa vinculación.</p>
+  <p id="fullArchiveStatus" role="status">${esc(fullArchiveReview?.summary||'')}</p>
+  <button id="fullArchiveAdd" type="button" hidden onclick="fullArchiveConfirm()">Añadir datos que faltan</button>
+ </section>`;
+}
+async function fullArchivePrepare(){
+ if(fullArchiveBusy)return;
+ fullArchiveBusy=true;fullArchiveView();
+ try{
+  fullArchivePhaseGuard();
+  if(fullArchiveURL){URL.revokeObjectURL(fullArchiveURL);fullArchiveURL='';fullArchiveView()}
+  const records=await fullArchiveSnapshot(fullArchiveStatus),blob=await fullArchiveEncode(records,fullArchiveStatus);
+  const localStart=records.filter(r=>r.kind!=='idb').sort((a,b)=>fullArchiveGroup(a).localeCompare(fullArchiveGroup(b))||a.key.localeCompare(b.key));
+  const localEnd=fullArchiveWebStorage().sort((a,b)=>fullArchiveGroup(a).localeCompare(fullArchiveGroup(b))||a.key.localeCompare(b.key));
+  if(!fullArchiveEqual(localStart,localEnd))throw Error('Los datos cambiaron al preparar la copia. Cierra otros accesos y vuelve a intentarlo.');
+  fullArchivePhaseGuard();
+  fullArchiveURL=URL.createObjectURL(blob);
+  fullArchiveStatus('Copia lista para guardar ('+(blob.size/1048576).toFixed(1)+' MB). '+fullArchiveInventory(records)+'.');
+ }catch(e){fullArchiveStatus(e.message||'No se pudo preparar la copia. No se modificó ningún dato.')}
+ finally{fullArchiveBusy=false;fullArchiveView()}
+}
+function fullArchiveSummary(archive,p){
+ const parts=[new Date(archive.created).toLocaleString('es-ES')+'.',fullArchiveInventory(archive.records)+'.',p.additions+' elementos para añadir; '+p.unchanged+' registros idénticos.'];
+ if(p.blocked.length)parts.push('Hay '+p.blocked.reduce((n,c)=>n+c.count,0)+' diferencias con datos existentes: '+[...new Set(p.blocked.map(c=>fullArchiveTitle(c.r)))].join(', ')+'. Se bloquea la importación. Conserva esta copia y guarda también la de este acceso.');
+ if(p.conflicts.length>p.blocked.length)parts.push('Algunos tiempos o recuentos de Radiografía coinciden con días ya registrados: se conservan los de aquí y los de la copia quedan en su archivo. No se suman ni se sustituyen.');
+ if(fullArchivePaired())parts.push('Importación bloqueada por la vinculación.');
+ return parts.join(' ');
+}
+async function fullArchiveInspect(input){
+ const f=input.files?.[0];if(fullArchiveBusy||!f)return;
+ fullArchiveBusy=true;fullArchiveReview=null;fullArchiveView();
+ try{
+  const archive=await fullArchiveDecode(f,fullArchiveStatus),plan=await fullArchivePlan(archive);
+  const summary=fullArchiveSummary(archive,plan);
+  fullArchiveReview={archive,plan,summary};
+  fullArchiveStatus(summary);
+ }catch(e){fullArchiveStatus((e.message||'No se puede leer esta copia.')+' No se ha añadido ni sustituido nada.')}
+ finally{input.value='';fullArchiveBusy=false;fullArchiveView()}
+}
+async function fullArchiveConfirm(){
+ if(fullArchiveBusy||!fullArchiveReview||!fullArchiveReview.plan.additions||fullArchiveReview.plan.blocked.length||fullArchivePaired())return;
+ if(!confirm('¿Añadir los datos que faltan sin reemplazar los que ya están guardados? Conserva la copia original.'))return;
+ fullArchiveBusy=true;fullArchiveView();
+ try{
+  fullArchivePhaseGuard();
+  const archive=fullArchiveReview.archive,plan=await fullArchivePlan(archive);
+  if(plan.blocked.length||fullArchivePaired())throw Error('Los datos o la vinculación han cambiado. No se ha añadido nada.');
+  await fullArchiveApply(plan);
+  fullArchiveReview=null;
+  fullArchiveStatus('Copia incorporada sin sustituir registros. Volviendo a abrir Oral LAJ…');
+  location.reload();
+ }catch(e){fullArchiveReview=null;fullArchiveStatus(e.message||'No se pudo completar. Conserva la copia original.')}
+ finally{fullArchiveBusy=false;fullArchiveView()}
+}
+
 function openOcrDb(){
  if(ocrDb)return ocrDb;
  if(!('indexedDB' in window))return Promise.reject(Error('Almacenamiento no disponible'));
@@ -9051,6 +9435,7 @@ async function syncRequestPair(){
  finally{button.disabled=false}
 }
 async function syncFinishPair(manual=false){
+ if(fullArchiveBusy)return;
  if(syncConfirming||syncReadConfig())return;
  let pending;try{pending=JSON.parse(localStorage.getItem(syncPendingKey)||'null')}catch{}
  const key=localStorage.getItem(syncSetupKey);
@@ -9088,6 +9473,7 @@ function syncSchedule(wait=4000){
  clearTimeout(syncTimer);syncTimer=setTimeout(()=>{if(syncEditing())syncSchedule(6000);else syncRun()},wait);
 }
 async function syncRun(prefer){
+ if(fullArchiveBusy)return;
  const conf=syncReadConfig();if(!conf||syncBusy||document.hidden||navigator.onLine===false)return;
  if(syncEditing()&&!prefer){syncSchedule(6000);return}
  // Only resolve the exact conflict set just reviewed, not a newer edit arriving later.
