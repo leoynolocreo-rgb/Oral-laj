@@ -1232,7 +1232,7 @@ html[data-theme] .schema-paragraph[data-read-full]>span,html[data-theme] .schema
 #docSubheadingAction label{margin:0;display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
 #docSubheadingAction select{margin:0;min-height:44px}
 #docSubheadingNote{flex-basis:100%}
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.57</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.58</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -2593,13 +2593,18 @@ function fullArchiveReadonlyDB(name){
   r.onblocked=()=>fail(Error('Cierra otras ventanas de Oral LAJ.'));
  });
 }
-function fullArchiveReadRows(db,store){
+function fullArchiveReadStores(db,names){
  return new Promise((ok,fail)=>{
-  const rows=[]; const tx=db.transaction(store,'readonly'), req=tx.objectStore(store).openCursor();
-  tx.oncomplete=()=>ok(rows);tx.onabort=()=>fail(tx.error||req.error||Error('No se pudo leer la copia.'));
-  req.onsuccess=()=>{const c=req.result;if(c){rows.push([c.key,c.value]);c.continue()}};
+  const data=new Map(),tx=db.transaction(names,'readonly');
+  tx.oncomplete=()=>ok(data);tx.onabort=()=>fail(tx.error||Error('No se pudo leer la copia.'));
+  for(const name of names){
+   const rows=[],req=tx.objectStore(name).openCursor();
+   data.set(name,rows);
+   req.onsuccess=()=>{const c=req.result;if(c){rows.push([c.key,c.value]);c.continue()}};
+  }
  });
 }
+async function fullArchiveReadRows(db,store){return (await fullArchiveReadStores(db,[store])).get(store)}
 function fullArchiveWebStorage(){
  const entries=[];
  for(const [kind,browser] of [['local',localStorage],['session',sessionStorage]])for(let i=0;i<browser.length;i++){
@@ -2614,10 +2619,11 @@ async function fullArchiveSnapshot(report){
   const conn=await fullArchiveReadonlyDB(name);
   if(!conn)continue;
   try{
-   for(const store of Object.keys(stores)){
-    if(!conn.objectStoreNames.contains(store))throw Error('Falta una tabla de los apuntes en este dispositivo.');
-    report?.('Leyendo '+fullArchiveTitles[store]+'…');
-    for(const [key,row] of await fullArchiveReadRows(conn,store)){
+   const names=Object.keys(stores);
+   if(names.some(k=>!conn.objectStoreNames.contains(k)))throw Error('Falta una tabla de los apuntes en este dispositivo.');
+   report?.('Leyendo '+names.map(k=>fullArchiveTitles[k]).join(' y ')+'…');
+   for(const [store,rows] of await fullArchiveReadStores(conn,names)){
+    for(const [key,row] of rows){
      if(store==='photos')entries.push({kind:'idb',db:name,store,key,value:null,binary:row});
      else if(store==='audio'||store==='topics'){
       const {blob,...value}=row;entries.push({kind:'idb',db:name,store,key,value,binary:blob});
@@ -2725,13 +2731,6 @@ function fullArchiveStoragePlan(r,old){
    });
    return true;
   });
- }else if(r.key==='oral-laj-v1'){
-  const maps=new Set(['r','plans','fixed','texts']);
-  addMap(a,b,(k,x,y)=>{
-   if(!maps.has(k))return false;
-   addMap(x,y);
-   return true;
-  });
  }else if(r.key==='oral-laj-cotejo-v1'){
   addMap(a,b);
  }else return {adds:0,conflicts:1};
@@ -2743,7 +2742,7 @@ function fullArchivePaired(){
  return [syncCfgKey,syncPendingKey].some(k=>localStorage.getItem(k)!==null);
 }
 function fullArchivePhaseGuard(){
- if(voiceSession||syncBusy||scanImportRunning||mentalPhotoBusy.size||document.querySelector('dialog[open]'))throw Error('Termina y guarda la práctica que esté abierta antes de usar la copia.');
+ if(voiceSession||syncBusy||syncConfirming||scanImportRunning||mentalPhotoBusy.size||document.querySelector('dialog[open]'))throw Error('Termina y guarda la práctica que esté abierta antes de usar la copia.');
 }
 async function fullArchiveEqualStored(r,value){
  if(!r.binary)return fullArchiveEqual(r.value,value);
@@ -2838,7 +2837,7 @@ function fullArchiveSettings(){
   <label>Revisar una copia, sin modificar datos <input id="fullArchiveRead" type="file" accept=".oral-laj,application/octet-stream" onchange="fullArchiveInspect(this)" ${fullArchiveBusy?'disabled':''}></label>
   <p id="fullArchiveBlocked" ${fullArchivePaired()?'':'hidden'}>Este acceso ya está vinculado o pendiente de vinculación. Puedes guardar y revisar copias, pero no importarlas aquí mientras exista esa vinculación.</p>
   <p id="fullArchiveStatus" role="status">${esc(fullArchiveReview?.summary||'')}</p>
-  <button id="fullArchiveAdd" type="button" hidden onclick="fullArchiveConfirm()">Añadir datos que faltan</button>
+  <button id="fullArchiveAdd" type="button" ${fullArchiveReview?.plan.additions>0&&!fullArchiveReview?.plan.blocked.length&&!fullArchivePaired()?'':'hidden'} onclick="fullArchiveConfirm()">Añadir datos que faltan</button>
  </section>`;
 }
 async function fullArchivePrepare(){
@@ -9403,11 +9402,13 @@ async function syncCopy(button,id){
  catch{$(id)?.select?.();syncStatus('Mantén pulsado el campo para copiarlo.');}
 }
 async function syncConnect(codeOverride){
+ if(fullArchiveBusy)return;
  try{
   const endpoint=syncBuildEndpoint(syncAddress);
   const code=(typeof codeOverride==='string'?codeOverride:$('syncPair')?.value||'').trim(), keys=await makeKeys(code);
   const probe=await syncRequest(endpoint,keys.access);
   if(probe.v)syncValidate(await unpack(probe,keys.key));
+  if(fullArchiveBusy)return;
   localStorage.setItem(syncCfgKey,JSON.stringify({endpoint,code}));localStorage.setItem(syncSetupKey,code);localStorage.removeItem(syncPendingKey);
   render();await syncRun();
  }catch(e){syncStatus(e.message||'No se pudo conectar. No se modificaron los datos de este dispositivo.')}
