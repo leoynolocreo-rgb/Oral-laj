@@ -1,0 +1,283 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Escuchar y leer · Oral LAJ</title>
+<style>
+:root{color-scheme:light dark;--bg:#101822;--panel:#1b2633;--line:#48566a;--ink:#faf9f7;--mute:#c2cedb;--green:#b7ebdb;--marker:#ffdf71}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+header,main{max-width:76rem;margin:auto;padding:.85rem 1rem}header{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+a{color:var(--green)}h1{font-size:clamp(1.35rem,5vw,2.1rem);margin:.2em 0}h2{font-size:1.04rem;margin:.5em 0}.note{color:var(--mute);font-size:.9rem}
+section,details,.player{border:1px solid var(--line);border-radius:.7rem;background:var(--panel);padding:.75rem;margin:.45rem 0}
+summary{cursor:pointer;font-weight:650}summary:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.5rem}.files label{padding:.35rem;display:block;font-weight:620}.files input{display:block;width:100%;margin-top:.25rem;font:inherit}.files small{font-weight:400}
+.player{position:sticky;top:.2rem;z-index:2;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:.45rem}
+audio{width:100%;height:44px}.bar{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}.bar button{margin:0}
+button{color:var(--ink);border:1px solid var(--line);border-radius:.4rem;background:#253349;cursor:pointer;min-height:44px;padding:.32rem .63rem;font:inherit}
+button[aria-pressed=true]{background:var(--green);color:#142a27;font-weight:670}button:disabled{opacity:.55;cursor:default}
+#overlay{position:absolute;inset:0;pointer-events:none;overflow:hidden}#pageBox{position:relative;margin:0 auto;width:min(100%,51rem)}
+#pageBox canvas{display:block;width:100%;height:auto;background:white}#overlay .light{position:absolute;background:#facc395f;box-shadow:inset 2px 0 #b6680b;mix-blend-mode:multiply}
+#book{max-width:43rem;margin:auto;line-height:1.64;padding:.5rem;overflow-wrap:anywhere}#book p{margin:.65em 0;padding:.16em .4em;border-left:3px solid transparent}#book .current{background:#ffdf7124;border-color:#ffc839}
+#pageNum{min-width:6em;text-align:center}#now{font-size:.89rem;min-height:1.35em;margin:.12rem 0}.pages{justify-content:center;margin:.15rem 0 .45rem}
+#caption{font-size:.9rem;color:var(--mute);margin:.35rem 0;min-height:1em}.split{display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem}
+[hidden]{display:none!important}@media(max-width:700px){header,main{padding:.5rem}.player{grid-template-columns:1fr;gap:.15rem}.player .bar button{font-size:.86rem}}
+</style>
+<header><a href="./">‹ Volver a Oral LAJ</a><h1>Escuchar y leer</h1></header>
+<main><details id="setup" open><summary>Elegir archivos de un tema</summary>
+<p class="note">Tus archivos se abren en este navegador. El lector no los sube ni los publica.</p>
+<div class="files">
+<label>PDF con OCR<input id="pdf" type="file" accept=".pdf,application/pdf"><small>Mejor el PDF del tema, no el tomo entero.</small></label>
+<label>Nota de voz<input id="srcAudio" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.mp4,.ogg,.webm"></label>
+<label>Transcripción con tiempos<input id="srcCue" type="file" accept=".json,.srt,.vtt"><small>Hace falta para sincronizar. El lector no transcribe por sí solo.</small></label>
+</div><p id="fileStatus" role="status" class="note"></p>
+</details>
+<div class="player" id="player" hidden>
+<audio id="sound" controls preload="metadata"></audio>
+<div><div class="bar" role="group" aria-label="Vista y seguimiento"><button id="original" type="button" aria-pressed="true">Página original</button><button id="flow" type="button" aria-pressed="false">Modo libro</button><button id="follow" type="button" aria-pressed="true">Seguir audio</button></div><p id="now" role="status"></p></div>
+</div>
+<section id="viewer" hidden aria-label="Lectura del tema">
+<div class="bar pages"><button id="prev" type="button" aria-label="Página anterior">‹</button><span id="pageNum"></span><button id="next" type="button" aria-label="Página siguiente">›</button><button id="small" type="button" aria-label="Reducir letra" hidden>A−</button><button id="big" type="button" aria-label="Aumentar letra" hidden>A+</button></div>
+<div id="pageBox"><canvas id="canvas" aria-label="Página del PDF sin cambiar su maquetación"></canvas><div id="overlay" aria-hidden="true"></div></div><article id="book" hidden></article>
+<p id="caption"></p></section>
+</main><script type="module">
+const $=id=>document.getElementById(id);
+let lib=null,pdf=null,blobURL='',cues=[],map=[],pages=[],lines=[],tokenIndex=new Map(),seq=0,paintSeq=0,page=1,view='original',follow=true,font=1.1,rawName='',voiceFile=null,bind=null,loadCheck=0,checkOK=true,drawing=false;
+const say=s=>{$('fileStatus').textContent=s;};
+const common=new Set('a al ante bajo con de del desde durante e el ella ellos en entre era es esta este esto fue ha hasta la las le les lo los mas muy o para pero por que se si sin sobre son su sus te tener toda todo un una unos unas y ya como cual cuales donde cuando segun'.split(' '));
+const words=t=>(t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]);
+const content=t=>words(t).filter(w=>w.length>2&&!common.has(w));
+const uniq=a=>[...new Set(a)];
+function clock(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
+function time(t){const a=t.replace(',','.').split(':').map(Number);return a.reduce((x,v)=>x*60+v,0);}
+function parseCaptions(text){
+ let rows=[],expected=null;const body=text.replace(/^\uFEFF/,'').trim();
+ if(body.startsWith('{')||body.startsWith('[')){
+  const obj=JSON.parse(body);
+  rows=Array.isArray(obj)?obj:obj.cues;expected=obj.audio||null;
+ }else{
+  const timing=/^(\d{1,2}:\d{2}(?::\d{2})?[.,]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}(?::\d{2})?[.,]\d{1,3})(?:\s|$)/;
+  rows=body.split(/\r?\n\s*\r?\n/).flatMap(block=>{
+   const a=block.split(/\r?\n/),i=a.findIndex(line=>timing.test(line.trim()));
+   if(i<0)return [];
+   const m=timing.exec(a[i].trim());return [{start:time(m[1]),end:time(m[2]),text:a.slice(i+1).join(' ').replace(/<[^>]*>/g,'')}];
+  });
+ }
+ if(!Array.isArray(rows)||rows.length>16000)throw Error('Archivo de tiempos no válido.');
+ rows=rows.filter(x=>x&&Number.isFinite(x.start)&&Number.isFinite(x.end)&&x.start>=0&&x.end>x.start&&x.end<21600&&typeof x.text==='string'&&x.text.trim()).map(x=>({start:x.start,end:x.end,text:x.text.trim().slice(0,2000)})).sort((a,b)=>a.start-b.start);
+ if(!rows.length)throw Error('No encontré frases con tiempos en ese archivo.');
+ if(expected&&(!Number.isSafeInteger(expected.bytes)||!/^([a-f0-9]{64})$/.test(expected.sha256||'')))throw Error('La identificación del audio en este archivo no es válida.');
+ return {rows,expected};
+}
+function rowsFor(items,viewport){
+ const temp=[];
+ for(const a of items){
+  if(typeof a.str!=='string'||!a.str.trim()||!a.transform)continue;
+  const [x,y]=viewport.convertToViewportPoint(a.transform[4],a.transform[5]);
+  const xEnd=viewport.convertToViewportPoint(a.transform[4]+a.width,a.transform[5])[0];
+  const h=Math.min(32,Math.max(3,Math.abs(a.height)||Math.abs(a.transform[3])||8));
+  if(![x,y,xEnd,h].every(Number.isFinite))continue;
+  temp.push({x,y,xEnd,h,text:a.str.trim()});
+ }
+ temp.sort((a,b)=>a.y-b.y||a.x-b.x);
+ const result=[];
+ for(const a of temp){
+  const prior=result.at(-1);
+  if(!prior||Math.abs(prior.y-a.y)>Math.min(3.2,Math.max(1.8,a.h*.27)))result.push({y:a.y,pieces:[a]});else prior.pieces.push(a);
+ }
+ return result.map(({y,pieces})=>{
+  pieces.sort((a,b)=>a.x-b.x);
+  const x=Math.min(...pieces.map(p=>p.x)),right=Math.max(...pieces.map(p=>p.xEnd)),h=Math.max(...pieces.map(p=>p.h));
+  return {x,y:Math.max(0,y-h*.96),right,bottom:Math.min(viewport.height,y+h*.23),h,text:pieces.map(i=>i.text).join(' ')};
+ }).filter(x=>x.right>x.x&&x.bottom>x.y);
+}
+function makeIndex(){
+ tokenIndex=new Map();
+ lines.forEach((v,id)=>{
+  v.words=content(v.text);
+  for(const w of uniq(v.words)){
+   const a=tokenIndex.get(w)||[];a.push(id);tokenIndex.set(w,a);
+  }
+ });
+}
+function align(){
+ const postings=tokenIndex,weight=w=>1+Math.log((lines.length+1)/(1+(postings.get(w)?.length||0)))*.68;
+ let previous=null;
+ return cues.map(c=>{
+  const q=uniq(content(c.text));
+  if(q.length<3||!lines.length)return null;
+  const rank=new Map(),tot=q.reduce((n,w)=>n+weight(w),0);
+  for(const w of q){
+   const links=postings.get(w)||[];
+   if(links.length>Math.max(50,lines.length*.35))continue;
+   for(const hit of links){
+    for(let d=-2;d<=1;d++){
+     const i=hit+d;if(lines[i])rank.set(i,(rank.get(i)||0)+weight(w));
+    }
+   }
+  }
+  const scores=[];
+  for(const [i] of [...rank.entries()].sort((a,b)=>b[1]-a[1]).slice(0,48)){
+   const first=lines[i];if(!first)continue;
+   const acc=[];
+   for(let j=i;j<Math.min(lines.length,i+4);j++){
+    if(lines[j].page!==first.page)break;
+    acc.push(...lines[j].words);
+    const set=new Set(acc), common=q.filter(w=>set.has(w));if(common.length<3)continue;
+    const recall=common.reduce((n,w)=>n+weight(w),0)/tot;
+    const compact=common.length/Math.max(1,Math.min(set.size,q.length*2));
+    const scoring=recall*.76+compact*.24-(j-i)*.024;
+    const continuity=previous!==null&&i>=previous-1&&i<=previous+16?.045:0;
+    scores.push({i,j,scoring,combined:scoring+continuity,recall,common:common.length});
+   }
+  }
+  scores.sort((a,b)=>b.combined-a.combined);
+  const best=scores[0];
+  if(!best||best.scoring<.53||best.recall<.53)return null;
+  const other=scores.find(k=>k.i>best.j+2||k.j<best.i-2);
+  if(other&&best.combined-other.combined<.09)return null;
+  previous=best.i;
+  return {first:best.i,last:best.j,page:lines[best.i].page};
+ });
+}
+async function loadPdf(file){
+ const my=++seq;++paintSeq;
+ if(pdf)void pdf.destroy().catch(()=>{});
+ pdf=null;pages=[];lines=[];map=[];page=1;$('viewer').hidden=true;showPlayer();
+ if(file.size>110*1024*1024){say('Usa un PDF de hasta 110 MB. El PDF de un solo tema suele abrir antes.');return;}
+ try{
+  say('Leyendo el PDF…');
+  lib??=await import('./vendor/pdf.min.mjs');
+  lib.GlobalWorkerOptions.workerSrc=new URL('vendor/pdf.worker.min.mjs',location.href).href;
+  const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,useSystemFonts:true}).promise;
+  if(my!==seq){void doc.destroy();return;}
+  pdf=doc;
+  if(doc.numPages>600){await doc.destroy();pdf=null;throw Error('Selecciona el PDF de un tema o un tomo de hasta 600 páginas.');}
+  const out=[],within=[];rawName=file.name;
+  for(let n=1;n<=doc.numPages;n++){
+   const sheet=await doc.getPage(n);if(my!==seq)return;
+   const vp=sheet.getViewport({scale:1}),tc=await sheet.getTextContent();
+   if(my!==seq)return;
+   const rows=rowsFor(tc.items,vp), local=[];
+   for(const r of rows){const row={...r,id:out.length,page:n,nx:r.x/vp.width,ny:r.y/vp.height,nw:(r.right-r.x)/vp.width,nh:(r.bottom-r.y)/vp.height};out.push(row);local.push(row);}
+   within.push(local);
+   if(n===doc.numPages||n%12===0)say('Leyendo la capa OCR: página '+n+' de '+doc.numPages+'…');
+  }
+  if(my!==seq)return;
+  lines=out;pages=within;makeIndex();map=align();showPlayer();$('viewer').hidden=false;
+  await showPage(1);sync();inform();
+ }catch(e){if(my===seq)say(e?.name==='PasswordException'?'El PDF está protegido. Usa una copia con la capa OCR accesible.':e.message||'No se pudo abrir este PDF.');}
+}
+function inform(){
+ if(!pages.length)return;
+ if(!lines.length){say('El PDF no contiene una capa de texto utilizable. Puedes ver el escaneo, pero no se sincronizará.');return;}
+ if(!checkOK){say('El archivo de tiempos corresponde a otro audio. El seguimiento está desactivado hasta que elijas la nota correcta.');return;}
+ if(!cues.length){say('PDF abierto. Añade la nota y su transcripción con tiempos para seguir el audio.');return;}
+ const hit=map.filter(Boolean).length;
+ say('Coincidencias suficientemente claras: '+hit+' de '+cues.length+' fragmentos. Los tramos dudosos quedan sin marcar.');
+}
+async function verifyPair(){
+ const check=++loadCheck;checkOK=!bind||!voiceFile;highlightKey='';sync();
+ if(bind&&voiceFile&&voiceFile.size===bind.bytes){
+  try{
+   const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',await voiceFile.arrayBuffer()));
+   if(check!==loadCheck)return;
+   checkOK=[...bytes].map(x=>x.toString(16).padStart(2,'0')).join('')===bind.sha256;
+  }catch{if(check!==loadCheck)return;checkOK=false;}
+ }
+ if(check===loadCheck){inform();sync();}
+}
+function showPlayer(){$('player').hidden=!(pdf||blobURL);}
+async function showPage(n){
+ if(!pdf||!pages.length)return;
+ page=Math.min(pdf.numPages,Math.max(1,n));
+ $('pageNum').textContent='Pág. '+page+' / '+pdf.numPages;
+ $('prev').disabled=page===1;$('next').disabled=page===pdf.numPages;
+ const ticket=++paintSeq;drawing=view==='original';
+ $('overlay').replaceChildren();$('book').replaceChildren();
+ if(view==='flow'){
+  if(!pages[page-1]?.length)$('book').textContent='Esta página no tiene texto reconocible en la capa OCR.';
+  let paragraph=null,prior=null;
+  for(const line of pages[page-1]||[]){
+   if(!paragraph||line.y-prior.y>Math.max(12,line.h*1.52)||line.x-prior.x>Math.max(9,line.h*1.2)){
+    paragraph=document.createElement('p');$('book').append(paragraph);
+   }
+   const span=document.createElement('span');span.dataset.line=String(line.id);
+   span.textContent=(paragraph.children.length?' ':'')+line.text;paragraph.append(span);prior=line;
+  }
+  $('book').style.fontSize=font+'rem';
+ }else{
+  try{
+   const sheet=await pdf.getPage(page);if(ticket!==paintSeq)return;
+   const base=sheet.getViewport({scale:1});
+   const width=Math.max(360,Math.min(1540,($('pageBox').clientWidth||660)*Math.min(2,devicePixelRatio||1)));
+   const viewport=sheet.getViewport({scale:width/base.width}),canvas=document.createElement('canvas');
+   canvas.width=Math.round(viewport.width);canvas.height=Math.round(viewport.height);
+   await sheet.render({canvasContext:canvas.getContext('2d',{alpha:false}),viewport}).promise;
+   if(ticket!==paintSeq)return;
+   canvas.id='canvas';canvas.setAttribute('aria-label','Página '+page+' de '+rawName);
+   $('canvas').replaceWith(canvas);
+  }catch{if(ticket===paintSeq)say('No pude dibujar esa página.');}
+ }
+ if(ticket===paintSeq){drawing=false;highlightKey='';paintMatch();}
+}
+function currentCue(){
+ if(!voiceFile)return -1;
+ const t=$('sound').currentTime||0;
+ let lo=0,hi=cues.length;
+ while(lo<hi){const m=(lo+hi)>>1;if(cues[m].start<=t)lo=m+1;else hi=m;}
+ for(let i=lo-1;i>=Math.max(0,lo-6);i--)if(cues[i].start<=t&&t<cues[i].end)return i;
+ return -1;
+}
+let highlightKey='';
+function paintMatch(){
+ const i=currentCue(),m=checkOK&&i>=0?map[i]:null, id=[i,m?.first??'x',page,view,paintSeq].join(':');
+ if(id===highlightKey)return;highlightKey=id;
+ const p=$('overlay');p.replaceChildren();$('book').querySelectorAll('p.current').forEach(n=>n.classList.remove('current'));
+ if(!m||m.page!==page||!follow||drawing)return;
+ if(view==='flow'){
+  let first=null;
+  for(let k=m.first;k<=m.last;k++){
+   const p=$('book').querySelector('[data-line="'+k+'"]')?.parentElement;
+   p?.classList.add('current');first??=p;
+  }
+  if(first){const r=first.getBoundingClientRect();if(r.top<105||r.bottom>innerHeight-65)first.scrollIntoView({block:'center',behavior:'auto'});}
+  return;
+ }
+ for(let k=m.first;k<=m.last;k++){
+  const r=lines[k],v=document.createElement('div');v.className='light';v.style.left=100*r.nx+'%';v.style.top=100*r.ny+'%';v.style.width=100*r.nw+'%';v.style.height=100*r.nh+'%';p.append(v);
+ }
+ const first=p.firstElementChild, b=first?.getBoundingClientRect();
+ if(b&&(b.top<105||b.bottom>innerHeight-65))first.scrollIntoView({block:'center',behavior:'auto'});
+}
+function sync(){
+ const i=currentCue(),m=checkOK&&i>=0?map[i]:null;
+ const next=!voiceFile?'Elige una nota de voz.':!cues.length?'Añade la transcripción con tiempos.':!checkOK?'La transcripción no coincide con esta nota.':i<0?'Sin texto en este tramo.':!m?'No hay una coincidencia clara.':'Coincidencia · página '+m.page+' · '+clock(cues[i].start);
+ if($('now').textContent!==next)$('now').textContent=next;
+ $('caption').textContent=checkOK&&i>=0?'Dictado: '+cues[i].text:'';
+ if(follow&&m&&pdf&&m.page!==page)void showPage(m.page);
+ else paintMatch();
+}
+function setMode(mode){
+ view=mode;highlightKey='';$('original').setAttribute('aria-pressed',String(mode==='original'));
+ $('flow').setAttribute('aria-pressed',String(mode==='flow'));$('pageBox').hidden=mode!=='original';$('book').hidden=mode!=='flow';$('big').hidden=$('small').hidden=mode!=='flow';void showPage(page);
+}
+function setFollow(v){follow=v;highlightKey='';$('follow').setAttribute('aria-pressed',String(v));sync();}
+$('pdf').onchange=e=>{const f=e.target.files[0];if(f)void loadPdf(f);};
+$('srcAudio').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ $('sound').pause();if(blobURL)URL.revokeObjectURL(blobURL);
+ voiceFile=f;blobURL=URL.createObjectURL(f);$('sound').src=blobURL;showPlayer();void verifyPair();
+};
+$('srcCue').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  if(f.size>6*1024*1024)throw Error('El archivo de tiempos supera 6 MB.');
+  const {rows,expected}=parseCaptions(await f.text());cues=rows;bind=expected;map=align();
+  await verifyPair();
+  if(pages.length&&blobURL&&checkOK)$('setup').open=false;
+  else if(!pages.length)say('Transcripción cargada. Elige el PDF con OCR.');
+ }catch(e){cues=[];bind=null;map=[];sync();say(e?.message||'No se pudo abrir la transcripción.');}
+};
+$('player').addEventListener('timeupdate',sync,true);$('sound').addEventListener('seeking',sync);
+$('sound').addEventListener('loadedmetadata',sync);$('sound').addEventListener('error',()=>say('No se pudo reproducir ese archivo. Prueba con la nota exportada como M4A.'));
+$('original').onclick=()=>setMode('original');$('flow').onclick=()=>setMode('flow');$('follow').onclick=()=>setFollow(!follow);
+$('prev').onclick=()=>{setFollow(false);void showPage(page-1);};$('next').onclick=()=>{setFollow(false);void showPage(page+1);};
+$('small').onclick=()=>{$('book').style.fontSize=(font=Math.max(.85,font-.12))+'rem';};
+$('big').onclick=()=>{$('book').style.fontSize=(font=Math.min(2,font+.12))+'rem';};
+</script></html>
