@@ -1454,7 +1454,17 @@ html.ambient-expanded #guidedReadCards{scroll-padding-bottom:6rem}
 .coach-return-actions button:focus-visible{outline:2px solid #c8dfff;outline-offset:2px}
 html:has(#coachReturnCard:not([hidden])) #ambientMirror{z-index:82}
 @media(max-width:550px){html:has(#coachReturnCard:not([hidden])) #ambientMirror{display:none}}
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.66</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+.ambient-mirror.ambient-positioned{width:var(--ambient-float-width);box-sizing:border-box;max-height:calc(100dvh - 20px);overflow:auto}
+.ambient-mirror.ambient-positioned video{max-height:48dvh}
+.ambient-mirror:not(:has(#ambientPanel:not([hidden]))){width:min(9rem,39vw);right:max(.7rem,env(safe-area-inset-right));bottom:max(.7rem,env(safe-area-inset-bottom))}
+#ambientTopControls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.19rem;margin:.28rem 0 0}
+#ambientTopControls button{min-width:0;min-height:44px;font-size:.95rem;line-height:1;padding:.2rem .25rem;cursor:pointer}
+#ambientTopControls button:disabled{opacity:.52}
+#ambientTopControls #ambientDrag{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.ambient-dragging #ambientTopControls #ambientDrag{cursor:grabbing}
+.ambient-dragging{user-select:none;-webkit-user-select:none}
+html.ambient-expanded[data-ambient-position=custom] #view:has(#guidedReadPreview:not([hidden])){padding-right:0}
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.67</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -4793,6 +4803,108 @@ for(const type of ['pointerdown','keydown']){
 }
 setInterval(()=>{if(!document.hidden)paintCoachPresence();},15000);
 
+const floatPrefsKey='oral-laj-mirror-placement-v1',floatSizes=[142,185,235,285,340];
+const ambientClamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+let floatPrefs={},floatDrag=null,floatFrame=0;
+try{
+ const data=JSON.parse(localStorage.getItem(floatPrefsKey)||'{}');
+ if(data&&typeof data==='object'&&!Array.isArray(data))floatPrefs=data;
+}catch{}
+function saveFloatPrefs(){
+ try{localStorage.setItem(floatPrefsKey,JSON.stringify(floatPrefs));}catch{}
+}
+function ambientSizeMode(dock){return dock.classList.contains('ambient-reading')?'reading':'normal'}
+function ambientSizeIndex(dock){
+ const mode=ambientSizeMode(dock), i=floatPrefs[mode];
+ return Number.isInteger(i)?ambientClamp(i,0,floatSizes.length-1):mode==='reading'?(innerWidth<510?1:2):0;
+}
+function ambientFloatBounds(dock){
+ const v=window.visualViewport;
+ const width=v?.width||document.documentElement.clientWidth, height=v?.height||document.documentElement.clientHeight;
+ const top=(v?.offsetTop||0)+10,left=(v?.offsetLeft||0)+10;
+ return {left,top,right:Math.max(left,left+width-dock.offsetWidth-20),bottom:Math.max(top,top+height-dock.offsetHeight-20)};
+}
+function floatSetAt(dock,x,y,user=false){
+ const b=ambientFloatBounds(dock), dx=Math.max(0,b.right-b.left),dy=Math.max(0,b.bottom-b.top);
+ const left=ambientClamp(x,b.left,b.right),top=ambientClamp(y,b.top,b.bottom);
+ dock.style.left=left+'px';dock.style.top=top+'px';dock.style.right='auto';dock.style.bottom='auto';
+ if(user){
+  floatPrefs.x=dx?(left-b.left)/dx:0;floatPrefs.y=dy?(top-b.top)/dy:0;
+  document.documentElement.dataset.ambientPosition='custom';
+ }
+}
+function paintAmbientFloat(dock=$('ambientMirror')){
+ if(!dock||dock.hidden||!ambientStream)return;
+ const i=ambientSizeIndex(dock), width=window.visualViewport?.width||innerWidth;
+ const available=Math.max(0,Math.min(width-20,400));
+ dock.style.setProperty('--ambient-float-width',Math.min(floatSizes[i],available)+'px');
+ dock.classList.add('ambient-positioned');
+ if(!floatDrag){
+  const b=ambientFloatBounds(dock), x=Number.isFinite(floatPrefs.x)?ambientClamp(floatPrefs.x,0,1):1,
+   y=Number.isFinite(floatPrefs.y)?ambientClamp(floatPrefs.y,0,1):1;
+  floatSetAt(dock,b.left+(b.right-b.left)*x,b.top+(b.bottom-b.top)*y);
+ }
+ if(Number.isFinite(floatPrefs.x)||Number.isFinite(floatPrefs.y))document.documentElement.dataset.ambientPosition='custom';
+ else delete document.documentElement.dataset.ambientPosition;
+ $('ambientSmaller').disabled=i===0;
+ $('ambientLarger').disabled=i>=floatSizes.length-1||floatSizes[i]>=available;
+}
+function queueAmbientFloat(){
+ if(floatFrame)return;
+ floatFrame=requestAnimationFrame(()=>{floatFrame=0;paintAmbientFloat();});
+}
+function changeAmbientSize(delta){
+ const dock=$('ambientMirror');
+ if(!dock||dock.hidden||!ambientStream)return;
+ floatPrefs[ambientSizeMode(dock)]=ambientClamp(ambientSizeIndex(dock)+delta,0,floatSizes.length-1);
+ saveFloatPrefs();paintAmbientFloat(dock);
+}
+function startAmbientMove(event){
+ const dock=$('ambientMirror');
+ if(!dock||!ambientStream||event.button!==0||floatDrag)return;
+ const r=dock.getBoundingClientRect();
+ floatDrag={pointer:event.pointerId,left:r.left,top:r.top,x:event.clientX,y:event.clientY,moved:false};
+ event.currentTarget.setPointerCapture?.(event.pointerId);
+ dock.classList.add('ambient-dragging');
+}
+function moveAmbient(event){
+ const dock=$('ambientMirror'),d=floatDrag;
+ if(!dock||!d||d.pointer!==event.pointerId)return;
+ const dx=event.clientX-d.x,dy=event.clientY-d.y;
+ if(!d.moved&&Math.abs(dx)+Math.abs(dy)<3)return;
+ d.moved=true;
+ floatSetAt(dock,d.left+dx,d.top+dy,true);
+}
+function endAmbientMove(event){
+ const dock=$('ambientMirror'), d=floatDrag;
+ if(!dock||!d||d.pointer!==event.pointerId)return;
+ floatDrag=null;dock.classList.remove('ambient-dragging');
+ if(d.moved)saveFloatPrefs();paintAmbientFloat(dock);
+}
+function keyAmbientMove(event){
+ const dock=$('ambientMirror');
+ if(!dock||!ambientStream)return;
+ if(event.key==='Home'){
+  event.preventDefault();delete floatPrefs.x;delete floatPrefs.y;saveFloatPrefs();paintAmbientFloat(dock);return;
+ }
+ const keys={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}, direction=keys[event.key];
+ if(!direction)return;
+ event.preventDefault();const step=event.shiftKey?46:20,r=dock.getBoundingClientRect();
+ floatSetAt(dock,r.left+direction[0]*step,r.top+direction[1]*step,true);saveFloatPrefs();
+}
+function bindAmbientMove(dock){
+ const handle=$('ambientDrag');
+ if(!handle)return;
+ handle.addEventListener('pointerdown',startAmbientMove);
+ handle.addEventListener('pointermove',moveAmbient);
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])handle.addEventListener(type,endAmbientMove);
+ handle.addEventListener('keydown',keyAmbientMove);
+ if('ResizeObserver' in window)new ResizeObserver(queueAmbientFloat).observe(dock);
+}
+window.addEventListener('resize',queueAmbientFloat,{passive:true});
+window.visualViewport?.addEventListener('resize',queueAmbientFloat,{passive:true});
+window.visualViewport?.addEventListener('scroll',queueAmbientFloat,{passive:true});
+
 const ambientPrefKey='oral-laj-ambient-mirror-v1';
 let ambientChoice='',ambientStream=null,ambientRequest=null,ambientTicket=0,ambientTrouble=false;
 try{ambientChoice=localStorage.getItem(ambientPrefKey)||'';}catch{}
@@ -4807,9 +4919,14 @@ function ensureAmbientMirror(){
  dock.innerHTML=`<button id="ambientOn" type="button" onclick="enableAmbientMirror()">Activar espejo</button><div id="ambientPanel" hidden>
   <div class="ambient-top"><span class="ambient-owl" aria-hidden="true">${studyOwl()}</span><strong>Preparadora</strong><button type="button" onclick="disableAmbientMirror()" aria-label="Ocultar espejo de estudio">Ocultar</button></div>
   <video id="ambientVideo" aria-label="Vista privada de la cámara frontal" autoplay muted playsinline disablepictureinpicture disableremoteplayback></video>
+  <div id="ambientTopControls" role="group" aria-label="Colocar el espejo">
+   <button id="ambientSmaller" type="button" aria-label="Hacer el espejo más pequeño" title="Más pequeño" onclick="changeAmbientSize(-1)">−</button>
+   <button id="ambientDrag" type="button" aria-label="Mover espejo con el ratón o con las flechas" title="Arrastra para mover. Con teclado: flechas para mover e Inicio para restablecer.">✥</button>
+   <button id="ambientLarger" type="button" aria-label="Hacer el espejo más grande" title="Más grande" onclick="changeAmbientSize(1)">+</button>
+  </div>
   <small id="ambientCoachLine">Sesión simulada · sin vídeo guardado</small>
  </div><small id="ambientHint" role="status" hidden></small>`;
- document.body.append(dock);return dock;
+ document.body.append(dock);bindAmbientMove(dock);return dock;
 }
 function stopAmbientMirror(){
  if(!ambientStream&&!ambientRequest)return;
@@ -4846,6 +4963,9 @@ function syncAmbientMirror(){
  const panel=$('ambientPanel'), on=$('ambientOn'), hint=$('ambientHint');
  paintCoachPresence();
  panel.hidden=!ambientStream;
+ if(!ambientStream){
+  dock.classList.remove('ambient-positioned');dock.style.removeProperty('left');dock.style.removeProperty('right');dock.style.removeProperty('top');dock.style.removeProperty('bottom');
+ }else paintAmbientFloat(dock);
  on.hidden=!!ambientStream;
  on.disabled=!!ambientRequest;
  on.textContent=ambientRequest?'Abriendo espejo…':'Activar espejo';
