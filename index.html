@@ -1597,7 +1597,15 @@ html[data-theme=light] .exam-feedback-laws[data-exam-flagged=true]{border-color:
 #oralTourDialog .tour-metrics>div{display:grid;grid-template-columns:4rem minmax(0,1fr) 1.4rem;gap:.5rem;align-items:center;font-size:.9rem}
 #oralTourDialog .tour-metrics meter{width:100%}
 .tm-follow{display:flex;align-items:center;gap:.45rem 1rem;flex-wrap:wrap;margin:.1rem 0 1rem}.tm-follow a{display:inline-flex;align-items:center;min-height:44px;padding:.42rem .85rem;border:1px solid var(--studio-line);border-radius:.7rem;background:var(--studio-card);color:var(--studio-text);font-weight:730;text-decoration:none}.tm-follow a:focus-visible{outline:2px solid currentColor;outline-offset:2px}.tm-follow small{color:inherit;opacity:.84}
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.72</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+
+.round-doodle{position:relative;display:inline-grid;flex:none;width:2.55rem;height:2.48rem;vertical-align:middle;color:var(--studio-text);align-self:center}
+.round-doodle svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+.round-doodle .torso{fill:currentColor;fill-opacity:.16}
+.round-doodle.is-win{color:var(--studio-good,#21856c)}
+.round-doodle.is-grr{color:var(--studio-danger,#c14f52)}
+.round-doodle .spark{stroke-width:1.55}
+.round-doodle .topic-round-thumb{position:absolute;inset:auto;top:.19rem;left:50%;transform:translateX(-50%);width:1.16rem;height:1.16rem;min-width:0;max-width:none;object-fit:cover;border-radius:50%;border:1px solid currentColor}
+</style><header> class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.73</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -3988,7 +3996,7 @@ function practiceView(){
    <div class="study-actions cante-save" id="practiceSave"><button class="primary" onclick="recordPractice(false)">Guardar cante</button></div>
    <button id="readingRecord" type="button" class="primary reading-main" onclick="readingCommit()" hidden>Guardar como referencia</button>
    <details class="exam-audio-import"><summary>Usar una grabación de Archivos</summary><label>Audio del cante <input id="examAudioFile" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.mp4,.ogg,.webm" onchange="paintCanteEvalButton()"></label><small>Se analiza en este dispositivo. El archivo sigue en Archivos.</small></details>
-   <div class="exam-reference"><label>Comparar con <select id="examReferenceChoice"><option value="prepared">Mi material evaluable (si existe)</option><option value="base">Texto OCR</option></select></label><small>La nota compara tu transcripción con esta referencia. Si faltó texto en el dictado, puedes corregirlo o señalarlo en el cotejo.</small></div>
+   <div class="exam-reference"><label>Comparar con <select id="examReferenceChoice" onchange="paintExamRoundButton()"><option value="prepared">Mi material evaluable (si existe)</option><option value="base">Texto OCR</option></select></label><small>La nota compara tu transcripción con esta referencia. Si faltó texto en el dictado, puedes corregirlo o señalarlo en el cotejo.</small></div>
    <button id="canteEvaluate" type="button" class="cante-evaluate" onclick="openCanteEvaluation()" hidden>Evaluar esta toma</button>
    <div id="result" role="status"></div>
    <div id="canteAfterSave" hidden><button type="button" onclick="showCantePicker()">Volver al esquema</button><button type="button" id="canteNextPart" onclick="openNextCantePart()" hidden>Siguiente epígrafe</button><button type="button" id="readingMemory" onclick="startMemoryFromReading()" hidden>Cantar el tema completo</button></div>
@@ -4760,7 +4768,7 @@ function paintExamTiming(s,secs=0){
    // Do not play retroactively if the clock jumps past the seven-minute marker.
    if(secs<430){s.cueSevenUntil=secs+4;examCough(s);}
   }
-  if(secs>=900){state='target';msg='15 minutos. Cierra la exposición.';}
+  if(secs>=900){state='target';msg='15 minutos. Termina para comprobar el cante.';}
   else if(secs>=840){state='warning';msg='Te queda 1 minuto';}
   else if(s.cueSevenUntil>secs){state='mark';msg='7 minutos';}
   else if(secs<5){state='go';msg='Comienza';}
@@ -5040,7 +5048,7 @@ function examDictationFinish(s,seconds){
  if(!s.words)return s.textStorageError?'No se pudo guardar el dictado.':'No se captó texto nuevo. Puedes hacer otro intento o pegar tu transcripción.';
  const meta=db.examDictationDrafts?.[s.key],body=db.practiceDrafts?.[s.key]?.trim()||'';
  if(meta?.id===s.attemptId&&s.started&&body&&seconds>=1){
-  db.examDictationDrafts[s.key]={...meta,seconds,transcriptHash:outlineHash(body),interrupted:!!(s.audioError||s.textStorageError||!(s.userFinished||s.reachedLimit))};
+  db.examDictationDrafts[s.key]={...meta,seconds,finishedAt:s.endedAt,transcriptHash:outlineHash(body),interrupted:!!(s.audioError||s.textStorageError||!(s.userFinished||s.reachedLimit))};
   if(!save())db.examDictationDrafts[s.key]=meta;
  }
  if(s.started&&(s.userFinished||s.reachedLimit)&&!s.audioError&&seconds>=1&&s.key===voiceKey()){
@@ -5178,11 +5186,30 @@ function guidedCompletion(topic,g){
  if(!units.length||!units.every(k=>g.work?.[k]==='recorded'&&Number.isFinite(g.results?.[k])))return null;
  return {id:g.sessionId,topic,at:g.completedAt||today(),seconds:(g.elapsed||0)/1000,kind:'guide',startedAt:g.focusStarted||0,finishedAt:g.focusFinished||0,photo:null};
 }
+function roundGrade(value){
+ return Number(value).toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})+' / 10';
+}
+function restoreFinishedExam(topic){
+ if(activeTopicHub()?.tab!=='exam'||voiceSession||voiceDraft()||!topic)return;
+ const key=voiceKey(),saved=db.examDictationDrafts?.[key];
+ if(!saved?.id||!Number.isFinite(saved.seconds)||saved.seconds<900||saved.interrupted!==false||pendingExamRound?.id===saved.id)return;
+ const end=saved.finishedAt||saved.at;
+ if(!Number.isFinite(end))return;
+ pendingExamRound={id:saved.id,key,dictation:true,topic,at:iso(new Date(end)),seconds:saved.seconds,kind:'exam',
+   startedAt:saved.finishedAt?saved.at:0,finishedAt:saved.finishedAt||0,photo:null,proof:null,transcriptHash:saved.transcriptHash};
+}
+function activeExamProof(r){
+ const p=r?.proof;
+ if(!p||!Number.isFinite(p.grade)||p.signature!==outlineHash($('transcript')?.value.trim()||'')||
+    p.choice!==($('examReferenceChoice')?.value||'')||p.alternate!==outlineHash($('evalSource')?.value.trim()||''))return null;
+ return p;
+}
 function roundCandidate(kind,topic=$('ct')?.value){
  if(!topic||voiceSession)return null;
  if(kind==='guide')return guidedCompletion(topic,guidedState());
- const r=pendingExamRound;
- if(!r||r.topic!==topic||!r.proof?.all||r.proof.signature!==outlineHash($('transcript')?.value.trim()||'')||examCurrentRoundId()!==r.id)return null;
+ restoreFinishedExam(topic);
+ const r=pendingExamRound,p=activeExamProof(r);
+ if(!r||r.topic!==topic||!p||(!p.all&&r.seconds<900)||examCurrentRoundId()!==r.id)return null;
  return r;
 }
 function roundMeasureFull(topic,words,choice){
@@ -5217,10 +5244,14 @@ function roundMeasureFull(topic,words,choice){
  let found=0;for(let i=0;i<groups.length;i++)if(place(i,new Set()))found++;
  return {all:found===units.length,total:units.length,found};
 }
-function updateExamRoundProof(exam,topic,take,words,choice,alt){
+function updateExamRoundProof(exam,topic,take,words,choice,alt,data){
  const r=pendingExamRound;
  if(!exam||!r||r.topic!==topic||r.id!==take)return;
- r.proof=alt?null:{...roundMeasureFull(topic,words,choice),signature:outlineHash(words)};
+ r.proof=Number.isFinite(data?.grade)?{
+  ...(alt?{all:false,total:0,found:0}:roundMeasureFull(topic,words,choice)),
+  grade:Math.round(Math.max(0,Math.min(10,data.grade))*10)/10,
+  signature:outlineHash(words),choice:choice||'',alternate:outlineHash(alt||'')
+ }:null;
  paintExamRoundButton();
 }
 function roundConfirmMarkup(mode){
@@ -5228,13 +5259,19 @@ function roundConfirmMarkup(mode){
 }
 function paintExamRoundButton(){
  const b=$('roundConfirm-exam'),line=$('roundFeedback-exam');if(!b||!line)return;
- const topic=$('ct')?.value,exam=activeTopicHub()?.tab==='exam'&&!voiceSession,r=exam&&pendingExamRound?.topic===topic&&examCurrentRoundId()===pendingExamRound.id?pendingExamRound:null;
- const found=r?.proof?.signature===outlineHash($('transcript')?.value.trim()||'')?r?.proof:null;
- const saved=r&&roundRows(topic).some(x=>x.id===r.id);
- b.hidden=!r||!!saved||!found?.all;
+ const topic=$('ct')?.value,exam=activeTopicHub()?.tab==='exam'&&!voiceSession;
+ if(exam)restoreFinishedExam(topic);
+ const r=exam&&pendingExamRound?.topic===topic&&examCurrentRoundId()===pendingExamRound.id?pendingExamRound:null;
+ const found=activeExamProof(r),saved=r&&roundRows(topic).find(x=>x.id===r.id);
+ b.hidden=!r||!!saved||!found||(!found.all&&r.seconds<900);
  b.disabled=roundConfirmBusy;
+ b.textContent=found&&!found.all&&r?.seconds>=900?'Confirmar tema completo y guardar nota':'Registrar vuelta con nota';
  line.hidden=!r;
- line.textContent=saved?'✓ Vuelta completa registrada en Temario.':found?.total?found.all?'Todos los epígrafes principales detectados.':'Detectados '+found.found+' de '+found.total+' epígrafes principales. La vuelta no se ha registrado.':'Pulsa «Comprobar cante» para comprobar si se han detectado todos los epígrafes.';
+ line.textContent=saved?(Number.isFinite(saved.grade)?'Vuelta registrada · '+roundGrade(saved.grade)+'.':'Vuelta completa registrada en Temario.'):
+  !found?'Pulsa «Comprobar cante» para obtener una nota antes de registrar la vuelta.':
+  found.all?'Nota de cobertura: '+roundGrade(found.grade)+'. Todos los epígrafes principales detectados.':
+  r.seconds>=900?'Nota de cobertura: '+roundGrade(found.grade)+'. Confirma la vuelta si cantaste el tema entero.':
+  'Nota de cobertura: '+roundGrade(found.grade)+'. Aún no se han detectado todos los epígrafes principales.';
 }
 function paintGuidedRoundButton(){
  const b=$('roundConfirm-guide'),line=$('roundFeedback-guide');if(!b||!line)return;
@@ -5249,12 +5286,13 @@ async function confirmTopicRound(kind){
  const r=roundCandidate(kind), line=$('roundFeedback-'+kind);
  if(!r||roundRows(r.topic).some(x=>x.id===r.id))return;
  roundConfirmBusy=true;paintExamRoundButton();paintGuidedRoundButton();
+ const proof=kind==='exam'?activeExamProof(r):null;
  const file=r.photo instanceof Blob?roundFileKey(r.id):'', previous=db.topicRounds?.[r.topic];
  let storedPhoto=false;
  try{
   if(file){await mentalPhotoValue('put',file,r.photo);storedPhoto=true;}
   db.topicRounds??={};
-  db.topicRounds[r.topic]=[{id:r.id,at:r.at,kind:r.kind,seconds:r.seconds,photo:file},...roundRows(r.topic)];
+  db.topicRounds[r.topic]=[{id:r.id,at:r.at,kind:r.kind,seconds:r.seconds,photo:file,...(proof?{grade:proof.grade,coverageConfirmed:proof.all}:{})},...roundRows(r.topic)];
   if(!save()){
    if(previous)db.topicRounds[r.topic]=previous;else delete db.topicRounds[r.topic];
    if(storedPhoto)await mentalPhotoValue('delete',file).catch(()=>{});
@@ -5282,7 +5320,13 @@ async function roundLoadImage(img,owner){
  }catch{}
 }
 function roundThumbMarkup(row){
- return row?.photo?`<img class="topic-round-thumb" data-round-image="${esc(row.photo)}" alt="Foto de la vuelta completa" hidden>`:'';
+ if(!row?.photo)return '';
+ const img=`<img class="topic-round-thumb" data-round-image="${esc(row.photo)}" alt="Foto de la vuelta completa" hidden>`;
+ if(row.kind!=='exam'||!Number.isFinite(row.grade))return img;
+ const pose=row.grade>=7?'win':row.grade<5?'grr':'steady';
+ const title=pose==='win'?'Vuelta victoriosa':pose==='grr'?'Vuelta enfadada':'Vuelta registrada';
+ const paths=pose==='win'?'<path d="M19 27 9 22 5 15m24 12 10-5 4-7"/><path d="m18 35-4 9m15-9 4 9"/><path class="spark" d="M8 3v7M4.5 6.5h7M39 3v7m-3.5-3.5h7"/>':pose==='grr'?'<path d="m17 26-9 6 8 4m15-10 9 6-8 4"/><path d="m18 35-3 9m14-9 3 9"/><path class="spark" d="m5 5 5 3-4 4 5 2m25-10 5 3-4 4 5 2"/>':'<path d="M19 27 11 33m18-6 8 6m-19 2-3 9m14-9 3 9"/>';
+ return `<span class="round-doodle is-${pose}" title="${title}"><svg viewBox="0 0 48 46" focusable="false" aria-hidden="true"><path class="torso" d="M19 25h10l4 10H15z"/>${paths}</svg>${img}</span>`;
 }
 function roundDropdown(topic){
  const rows=roundRows(topic),n=rows.length,last=rows.find(x=>x.photo);
@@ -5294,7 +5338,7 @@ function paintRoundDropdown(d){
  if(!d.open){roundRelease(list);list.replaceChildren();return;}
  if(list.childNodes.length)return;
  const rows=roundRows(d.dataset.roundTopic);
- list.innerHTML=rows.length?`<ul>${rows.map((r,i)=>`<li>${roundThumbMarkup(r)}<div><b>Vuelta ${rows.length-i} · ${esc(nice(r.at))}</b><small>${r.kind==='guide'?'Estudio guiado':'Cante de un tirón'}${r.kind==='exam'?' · '+esc(oralDuration(r.seconds)):''}</small></div></li>`).join('')}</ul>`:'<p>Todavía no hay vueltas completas registradas.</p>';
+ list.innerHTML=rows.length?`<ul>${rows.map((r,i)=>`<li>${roundThumbMarkup(r)}<div><b>Vuelta ${rows.length-i} · ${esc(nice(r.at))}</b><small>${r.kind==='guide'?'Estudio guiado':'Cante de un tirón'}${r.kind==='exam'?' · '+esc(oralDuration(r.seconds)):''}${r.kind==='exam'&&Number.isFinite(r.grade)?' · Nota de cobertura: '+esc(roundGrade(r.grade)):''}</small></div></li>`).join('')}</ul>`:'<p>Todavía no hay vueltas completas registradas.</p>';
  list.querySelectorAll('img[data-round-image]').forEach(x=>roundLoadImage(x,d));
 }
 function loadTopicRoundThumbs(root=document){root.querySelectorAll('summary img[data-round-image]').forEach(x=>roundLoadImage(x));}
@@ -10929,7 +10973,8 @@ async function evaluateCante(){
  const topic=$('ct').value, key=practiceDraftId(), take=voiceDraft()?.id;
  const current=()=>serial===oralEvalSeq&&report.isConnected&&key===practiceDraftId()&&take===voiceDraft()?.id;
  const data=text&&reference?oralEvalData(text,reference,section,confirmed?.item||(prepared?.used.length?prepared.item:outlinesInMemory.get(topic)),db.autoSectionLabels?.[topic]):null;
- updateExamRoundProof(exam,topic,examCurrentRoundId(),text,chosen,alt);
+ if(exam)restoreFinishedExam(topic);
+ updateExamRoundProof(exam,topic,examCurrentRoundId(),text,chosen,alt,data);
  const extra=text?`<details class="oe-panel"><summary>Más detalles sobre la transcripción</summary>${evaluationReport(text,reference,label)}</details>`:'';
  const pendingLiteral=text&&confirmed?.articles?.length?confirmed.articles.filter(x=>!orderedArticleMatch(x.text,text)):null;
  const literalSummary=pendingLiteral?`<section class="oe-panel"><h3>Fragmentos marcados como literales</h3><p>${confirmed.articles.length-pendingLiteral.length} de ${confirmed.articles.length} detectados palabra por palabra.</p>${pendingLiteral.length?`<ul>${pendingLiteral.map(x=>'<li>'+esc(x.label)+' · Párrafo '+x.n+'</li>').join('')}</ul><small>Revisa si fue el dictado antes de volver a grabar.</small>`:''}</section>`:'';
