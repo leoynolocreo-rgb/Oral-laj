@@ -1273,6 +1273,35 @@ html[data-theme] .schema-paragraph[data-read-full]>span,html[data-theme] .schema
 #voiceCaption small{display:block;color:#ced5eb;font-size:.74rem;margin:0 0 .25rem}
 #voiceCaptionText{margin:0;color:inherit;font-size:clamp(1.05rem,3.8vw,1.42rem);line-height:1.35;overflow-wrap:anywhere}
 #voiceReviewDialog{width:min(calc(100vw - 1.5rem),48rem);border-radius:1rem}
+/* Simulacro: protected, attempt-specific lexical review, separate from the grade. */
+#voiceReviewDialog[data-exam-comparison]{width:min(calc(100vw - 1.35rem),73rem)}
+#examReviewTabs[hidden],#examTranscriptPanel[hidden],#examComparePanel[hidden]{display:none}
+#examReviewTabs{display:flex;gap:.45rem;flex-wrap:wrap;margin:.6rem 0 1rem}
+#examReviewTabs button{min-height:44px}
+#examReviewTabs button[aria-selected=true]{font-weight:750;border:2px solid currentColor}
+#examComparePanel{min-width:0}
+.exam-compare-legend{display:flex;flex-wrap:wrap;gap:.42rem .8rem;margin:.5rem 0;padding:0;list-style:none}
+.exam-compare-legend li{font-size:.87rem}
+.exam-compare-source,.exam-compare-note,.exam-compare-unmapped{font-size:.9rem}
+.exam-compare-group{border:1px solid var(--studio-line,#96a3b16b);border-radius:.7rem;padding:.15rem .65rem;margin:.65rem 0}
+.exam-compare-group>summary,.exam-compare-raw>summary{cursor:pointer;min-height:44px;align-content:center;font-weight:650}
+.exam-compare-group>summary span{font-weight:400;font-size:.81em;margin-inline-start:.5rem}
+.exam-compare-sub{font-size:.95rem;margin:.65rem 0 .25rem}
+.exam-compare-row+.exam-compare-row{border-top:1px solid var(--studio-line,#96a3b16b)}
+.exam-compare-row{padding:.52rem 0}
+.exam-compare-row h4{margin:0 0 .25rem;font-size:.88rem}
+.exam-compare-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;align-items:start}
+.exam-compare-cols>div{background:var(--studio-panel,#98a3b21a);min-width:0;border:1px solid var(--studio-line,#96a3b16b);border-radius:.58rem;padding:.5rem .65rem}
+.exam-compare-cols h5{margin:0 0 .35rem;font-size:.86rem}
+.exam-compare-cols p{margin:0;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.exam-compare-mark{border-radius:.14em;padding:.02em .08em;font-weight:620;box-decoration-break:clone;-webkit-box-decoration-break:clone;color:#17212d}
+.exam-compare-mark[data-kind=match]{background:#b9e8cb}
+.exam-compare-mark[data-kind=change]{background:#ffe5a0}
+.exam-compare-mark[data-kind=missing]{background:#ffc9c4}
+.exam-compare-raw{padding:.25rem 0}
+.exam-compare-panel-note{margin:.65rem 0}
+@media(max-width:540px){.exam-compare-cols{grid-template-columns:minmax(0,1fr)}}
+
 #voiceReviewText,#voiceReviewField{width:100%;margin-block:1rem;font:inherit;font-size:clamp(1.1rem,3vw,1.36rem);line-height:1.72;overflow-wrap:anywhere}
 #voiceReviewText p{margin:0 0 .95em}
 #voiceReviewField{min-height:45vh;resize:vertical}
@@ -1578,11 +1607,11 @@ html[data-theme=light] .exam-feedback-laws[data-exam-flagged=true]{border-color:
 .study-mirror-column{--study-rail-gap:clamp(.65rem,1.5vw,1.05rem)}
 @media(min-width:650px){
  html[data-study-mirror] #oralWorkspace{
-  --study-rail-width:clamp(7.5rem,16vw,13rem);
+  --study-rail-width:clamp(9.25rem,23vw,17rem);
   display:grid;grid-template-columns:minmax(0,1fr) var(--study-rail-width);gap:clamp(.55rem,1.25vw,1rem);
   max-width:76rem;margin-inline:auto;padding-inline-end:clamp(.6rem,1.7vw,1.25rem);min-width:0;
  }
- html[data-study-mirror][data-study-mirror-cante] #oralWorkspace{--study-rail-width:clamp(16rem,42vw,31rem);max-width:89rem}
+ html[data-study-mirror][data-study-mirror-cante] #oralWorkspace{--study-rail-width:clamp(16rem,48vw,36rem);max-width:89rem}
  html[data-study-mirror] #oralWorkspace>main{width:100%;min-width:0;margin-inline:auto}
  #studyMirrorRail{
   min-width:0;align-self:start;position:sticky;top:.65rem;margin-top:.85rem;
@@ -1595,7 +1624,7 @@ html[data-theme=light] .exam-feedback-laws[data-exam-flagged=true]{border-color:
   border-radius:.6rem;object-fit:cover;transform:scaleX(-1);
  }
  #studyMirrorRail #voiceMirrorVideo{transform:scaleX(-1) scale(var(--mirror-crop,1));border-radius:0}
- #studyMirrorCapture{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:.45rem;align-items:start}
+ #studyMirrorCapture{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.28fr);gap:.45rem;align-items:start}
  #studyMirrorCapture:not(:has(>#voiceCaption:not([hidden]))){grid-template-columns:minmax(0,1fr)}
  #studyMirrorCapture:not(:has(>#voiceMirror:not([hidden]))){grid-template-columns:minmax(0,1fr)}
  #studyMirrorCapture #voiceMirror:not([hidden]){width:100%;margin:0;order:2;min-width:0;display:grid;align-content:start}
@@ -1612,15 +1641,21 @@ html[data-theme=light] .exam-feedback-laws[data-exam-flagged=true]{border-color:
   min-height:0;overflow:auto;overscroll-behavior:contain;
   font-size:clamp(1.13rem,2.4vw,1.75rem);font-weight:650;line-height:1.28;
  }
- #studyMirrorFooter{display:flex;justify-content:flex-end;align-items:center;margin-top:.3rem}
- #studyMirrorOff{font-size:.77rem;min-height:44px}
+ #studyMirrorRail{position:sticky}
+ #studyMirrorOff{position:absolute;top:.6rem;inset-inline-end:.6rem;display:grid;place-items:start end;
+  width:44px;height:44px;min-height:44px;margin:0;padding:.16rem;z-index:5;
+  border:0;background:transparent;color:#fff;cursor:pointer}
+ #studyMirrorOff span{display:grid;place-items:center;width:1.55rem;height:1.55rem;font-size:1.1rem;
+  font-weight:550;line-height:1;border-radius:50%;background:#151928b8;color:#fff;pointer-events:none}
+ #studyMirrorOff:hover span,#studyMirrorOff:focus-visible span{background:#202637}
+ #studyMirrorOff:focus-visible{outline:2px solid currentColor;outline-offset:1px}
  #studyMirrorStatus{display:block;font-size:.82rem;margin:.25rem 0}
  html[data-study-mirror].exam-call-open #studyMirrorRail{
   position:fixed;inset:auto max(.65rem,env(safe-area-inset-right)) auto auto;top:max(.65rem,env(safe-area-inset-top));
-  width:clamp(16rem,42vw,31rem);margin:0;z-index:1101;max-height:calc(100dvh - 1.3rem);overflow:auto;
+  width:clamp(16rem,48vw,36rem);margin:0;z-index:1101;max-height:calc(100dvh - 1.3rem);overflow:auto;
  }
  html[data-study-mirror].exam-call-open #practiceCard[data-hub-exam][data-exam-call]>.cante-voice{
-  inset-inline-end:calc(clamp(16rem,42vw,31rem) + max(.85rem,env(safe-area-inset-right)));
+  inset-inline-end:calc(clamp(16rem,48vw,36rem) + max(.85rem,env(safe-area-inset-right)));
   grid-template-areas:"head" "room" "controls" "notice" "status";grid-template-columns:minmax(0,1fr);
   grid-template-rows:auto minmax(8rem,1fr) auto auto auto;
  }
@@ -1628,18 +1663,18 @@ html[data-theme=light] .exam-feedback-laws[data-exam-flagged=true]{border-color:
  html[data-study-mirror].exam-call-open #practiceCard[data-exam-call] #examSelfShelf:not(:has(>:not([hidden]))){display:none}
 }
 @media(max-width:649px){#studyMirrorRail,#studyMirrorToggle{display:none!important}}
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.76</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button><button type="button" id="studyMirrorToggle" onclick="switchStudyMirror()" aria-pressed="false" hidden>Activar espejo</button></div></header><div id="oralWorkspace" class="study-mirror-column"><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><aside id="studyMirrorRail" aria-label="Espejo fijo de estudio" hidden>
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.77</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button><button type="button" id="studyMirrorToggle" onclick="switchStudyMirror()" aria-pressed="false" hidden>Activar espejo</button></div></header><div id="oralWorkspace" class="study-mirror-column"><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><aside id="studyMirrorRail" aria-label="Espejo fijo de estudio" hidden>
  <div id="studyMirrorIdle"><video id="studyMirrorVideo" autoplay muted playsinline disablepictureinpicture disableremoteplayback aria-label="Vista en directo de la cámara frontal"></video></div>
  <div id="studyMirrorCapture" hidden></div>
  <small id="studyMirrorStatus" role="status" hidden></small>
- <div id="studyMirrorFooter"><button id="studyMirrorOff" type="button" onclick="switchStudyMirror()">Apagar espejo</button></div>
+ <button id="studyMirrorOff" type="button" aria-label="Apagar espejo" title="Apagar espejo" onclick="switchStudyMirror()"><span aria-hidden="true">×</span></button>
 </aside></div><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
   const moduleApi = factory();
   if (typeof module === 'object' && module.exports) module.exports = moduleApi;
-  else root.OralInsights = moduleApi.createInsights(() => root.localStorage);
+  else root.OralInsights = moduleApi.createInsights(() => root.localStorage, () => root.oralExamStudyHistory?.());
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
 
@@ -1696,7 +1731,7 @@ html[data-theme=light] .exam-feedback-laws[data-exam-flagged=true]{border-color:
     return out;
   }
 
-  function createInsights(storageSource) {
+  function createInsights(storageSource, examHistory) {
     let model, periodChoice = 'week', retained = true;
     function store(){return typeof storageSource === 'function' ? storageSource() : storageSource;}
     function state() {
@@ -1818,14 +1853,33 @@ html[data-theme=light] .exam-feedback-laws[data-exam-flagged=true]{border-color:
     }
     function report(which='week', t=Date.now()) {
       const window=period(which,t), s=state(), days=[], rows=new Map();
-      let uses=0, ms=0, reps=0, interruptions=0;
+      // Project completed exams and confirmed rounds over guided activity. Never
+      // write a second time credit to the guided journal when a round is confirmed.
+      const evidence=new Map();
+      const combine=(d,id,f,amount)=>{
+        if(!goodDay(d)||!idOk(id)||d<window.from||d>window.to||!amount)return;
+        if(!evidence.has(d))evidence.set(d,new Map());
+        const dayRows=evidence.get(d);
+        if(!dayRows.has(id))dayRows.set(id,{examMs:0,rounds:0});
+        dayRows.get(id)[f]+=amount;
+      };
+      const history=typeof examHistory==='function'?examHistory():null;
+      for(const row of history?.exams||[]){
+        const d=timestamp(row.finishedAt)?day(row.finishedAt):row.at;
+        combine(d,row.topic,'examMs',count(Math.round(row.seconds*1000)));
+      }
+      for(const row of history?.rounds||[])combine(row.at,row.topic,'rounds',1);
+      let uses=0, ms=0, reps=0, interruptions=0, examMs=0, rounds=0;
       for(let d=window.from;d<=window.to;d=add(d,1)){
-        const observed=get(s.days,d);
-        const summary={day:d,ms:0,reps:0,uses:count(observed?.uses),interruptions:0};
-        for(const [id,b] of Object.entries(observed?.topics || {})){
-          const row=rows.get(id)||{id,ms:0,reps:0,interruptions:0,checks:0,notDetected:0,parts:new Map()};
+        const observed=get(s.days,d), notes=evidence.get(d);
+        const summary={day:d,ms:0,reps:0,uses:count(observed?.uses),interruptions:0,examMs:0,rounds:0};
+        for(const id of new Set([...Object.keys(observed?.topics||{}),...(notes?.keys()||[])])){
+          const b=get(observed?.topics,id), note=notes?.get(id);
+          const row=rows.get(id)||{id,ms:0,reps:0,interruptions:0,checks:0,notDetected:0,examMs:0,rounds:0,parts:new Map()};
           for (const k of ['ms','reps','interruptions','checks','notDetected']) row[k]+=count(b?.[k]);
           for (const k of ['ms','reps','interruptions']) summary[k]+=count(b?.[k]);
+          row.examMs+=count(note?.examMs);row.ms+=count(note?.examMs);row.rounds+=count(note?.rounds);
+          summary.examMs+=count(note?.examMs);summary.ms+=count(note?.examMs);summary.rounds+=count(note?.rounds);
           for (const [id,p] of Object.entries(b?.parts||{})){
             const node=row.parts.get(id)||{id,label:'',reps:0,ms:0,checks:0,notDetected:0};
             for (const k of ['ms','reps','checks','notDetected']) node[k]+=count(p?.[k]);
@@ -1834,7 +1888,7 @@ html[data-theme=light] .exam-feedback-laws[data-exam-flagged=true]{border-color:
           }
           rows.set(id,row);
         }
-        uses+=summary.uses;ms+=summary.ms;reps+=summary.reps;interruptions+=summary.interruptions;days.push(summary);
+        uses+=summary.uses;ms+=summary.ms;reps+=summary.reps;interruptions+=summary.interruptions;examMs+=summary.examMs;rounds+=summary.rounds;days.push(summary);
       }
       const topics=[...rows.values()].map(r=>{
         const parts=[...r.parts.values()], practiced=parts.filter(p=>p.reps>0);
@@ -1843,7 +1897,7 @@ html[data-theme=light] .exam-feedback-laws[data-exam-flagged=true]{border-color:
       });
       const tricky=topics.flatMap(r=>r.parts.filter(p=>p.reps>=3||p.notDetected>=2).map(p=>({...p,topic:r.id})))
         .sort((a,b)=>b.reps-a.reps||b.notDetected-a.notDetected||b.ms-a.ms);
-      return {window,days,topics,uses,ms,reps,interruptions,tricky,retained,trackedSince:s.trackedSince,trimmed:s.trimmed};
+      return {window,days,topics,uses,ms,reps,interruptions,examMs,rounds,tricky,retained,trackedSince:s.trackedSince,trimmed:s.trimmed};
     }
     function render(el,{topics=[],now}={}) {
       if (!el?.ownerDocument) return;
@@ -1879,7 +1933,7 @@ html[data-theme=light] .exam-feedback-laws[data-exam-flagged=true]{border-color:
     const dateSpan=w.monthly ? months.format(utc(w.from)) : dates.formatRange ? dates.formatRange(new Date(utc(w.from)),new Date(utc(w.to))) : dates.format(utc(w.from))+' a '+dates.format(utc(w.to));
     const chartMax=Math.max(1,...r.days.map(d=>d.ms));
     const exitMax=Math.max(1,...r.days.map(d=>d.interruptions));
-    const hasData=r.uses||r.ms||r.reps||r.interruptions||r.topics.some(x=>x.checks);
+    const hasData=r.uses||r.ms||r.reps||r.rounds||r.interruptions||r.topics.some(x=>x.checks);
     const datesToShow=r.days.filter(d=>d.day<=w.through);
     const topRepeats=r.topics.filter(x=>x.reps).sort((a,b)=>b.reps-a.reps||b.ms-a.ms).slice(0,3);
     const effort=r.topics.filter(x=>x.repsPerPart!==null).sort((a,b)=>b.repsPerPart-a.repsPerPart||b.practiced-a.practiced).slice(0,3);
@@ -1895,21 +1949,21 @@ html[data-theme=light] .exam-feedback-laws[data-exam-flagged=true]{border-color:
     return `<section class="oi" aria-label="Radiografía de estudio">
       <div class="oi-head"><div><h2>Radiografía de estudio</h2><p>${esc(dateSpan)}${current?' · En curso':''}</p></div>
         <label>Período<select data-insight-period>${opts.map(([id,text])=>`<option value="${id}"${choice===id?' selected':''}>${text}</option>`).join('')}</select></label></div>
-      <p class="oi-note">Datos de este dispositivo. Las semanas van de jueves a miércoles. Lo que estudias fuera del modo guiado no aparece como tiempo de estudio.</p>
+      <p class="oi-note">Historial disponible en este dispositivo. El estudio incluye el tiempo activo del guiado y los simulacros terminados. Las semanas van de jueves a miércoles.</p>
       ${!r.retained?'<p role="status">No se puede guardar el registro en este navegador; los datos nuevos podrían perderse al cerrar.</p>':''}
-      ${!hasData?`<p class="oi-empty"><b>${current?'Todavía no hay actividad registrada.':'No hay datos de este período.'}</b><br>El registro empieza al usar esta versión de la app; no reconstruye sesiones anteriores.</p>`:`
-      <dl class="oi-metrics"><div><dt>Estudio guiado</dt><dd>${esc(duration(r.ms))}</dd></div><div><dt>Vueltas marcadas</dt><dd>${r.reps}</dd></div><div><dt>Entradas a la app</dt><dd>${r.uses}</dd></div><div><dt>Salidas a mitad</dt><dd>${r.interruptions}</dd></div></dl>
+      ${!hasData?`<p class="oi-empty"><b>${current?'Todavía no hay actividad registrada.':'No hay datos de este período.'}</b><br>Aquí solo aparece la actividad registrada por la app.</p>`:`
+      <dl class="oi-metrics"><div><dt>Estudio</dt><dd>${esc(duration(r.ms))}</dd>${r.examMs?'<small>'+esc(duration(r.examMs))+' en simulacros</small>':''}</div><div><dt>Vueltas completas</dt><dd>${r.rounds}</dd></div><div><dt>Repeticiones de epígrafe</dt><dd>${r.reps}</dd></div><div><dt>Entradas a la app</dt><dd>${r.uses}</dd></div><div><dt>Salidas a mitad</dt><dd>${r.interruptions}</dd></div></dl>
       <div class="oi-panel">
         <h3>Tu actividad día a día</h3>
         <p class="oi-note">Barras sólidas: tiempo de estudio. ${r.interruptions?'Barras huecas: salidas a mitad.':''}</p>
         <div class="oi-chart" style="--oi-days:${r.days.length}" aria-hidden="true">${r.days.map(point).join('')}</div>
-        <p class="oi-note">Sin barra solo significa «sin tiempo guiado registrado». ${current?'Hoy todavía está en curso.':''}</p>
+        <p class="oi-note">Sin barra solo significa «sin tiempo de estudio registrado». ${current?'Hoy todavía está en curso.':''}</p>
         <details><summary>Ver cifras por día</summary>${list(datesToShow,d=>`<b>${esc(selectedDay(d.day))}</b>${current&&d.day===w.today?' (hoy)':''}: ${esc(duration(d.ms))} · ${quantity(d.reps,'vuelta','vueltas')} · ${quantity(d.uses,'entrada','entradas')} · ${quantity(d.interruptions,'salida','salidas')}`)}</details>
       </div>
       <div class="oi-ranks">
-        <div class="oi-panel"><h3>Temas con más vueltas</h3>
+        <div class="oi-panel"><h3>Temas con más repeticiones</h3>
           ${topRepeats.length?`<ol>${topRepeats.map(t=>`<li><b>${esc(label(t.id))}</b><small>${quantity(t.reps,'vuelta','vueltas')} · ${esc(duration(t.ms))}</small></li>`).join('')}</ol>`:'<p>Aún no has marcado vueltas en este período.</p>'}
-          <p class="oi-note">Más vueltas también puede significar que trabajaste más partes del tema.</p>
+          <p class="oi-note">Más repeticiones también pueden indicar que practicaste más apartados.</p>
           ${effort.length?`<details><summary>Comparar esfuerzo por apartado</summary><ol>${effort.map(t=>`<li><b>${esc(label(t.id))}</b><small>${t.repsPerPart.toLocaleString('es-ES',{maximumFractionDigits:1})} vueltas por apartado de media · ${t.practiced} apartados con vueltas</small></li>`).join('')}</ol><small>Solo temas con vueltas marcadas en dos o más apartados.</small></details>`:''}
         </div>
         <div class="oi-panel"><h3>Temas que más dejaste a mitad</h3>
@@ -1921,7 +1975,7 @@ html[data-theme=light] .exam-feedback-laws[data-exam-flagged=true]{border-color:
         ${r.tricky.length?list(r.tricky.slice(0,5),p=>`<b>${esc(p.label||'Apartado')}</b><small>${esc(label(p.topic))} · ${quantity(p.reps,'vuelta','vueltas')}${p.notDetected?' · '+quantity(p.notDetected,'comparación parcial o no detectada','comparaciones parciales o no detectadas'):''}</small>`):'<p>Sin indicios suficientes todavía.</p>'}
         <p class="oi-note">Aparecen desde 3 vueltas marcadas o 2 comparaciones sin cobertura suficiente. Es una pista de práctica, no una nota.</p>
       </div>
-      ${topicRows.length?`<div class="oi-panel"><details><summary>Ver todo por tema y epígrafe</summary><div class="oi-topics">${topicRows.map(t=>`<details><summary><b>${esc(label(t.id))}</b><small>${esc(duration(t.ms))} · ${quantity(t.reps,'vuelta','vueltas')} · ${quantity(t.interruptions,'salida','salidas')}</small></summary>${t.parts.length?list(t.parts.sort((a,b)=>b.reps-a.reps||b.ms-a.ms),p=>`<b>${esc(p.label||'Apartado')}</b><small>${quantity(p.reps,'vuelta','vueltas')}${p.ms?' · '+esc(duration(p.ms))+' en vueltas marcadas':''}</small>`):'<p>No hay vueltas marcadas.</p>'}</details>`).join('')}</div></details></div>`:''}
+      ${topicRows.length?`<div class="oi-panel"><details><summary>Ver todo por tema y epígrafe</summary><div class="oi-topics">${topicRows.map(t=>`<details><summary><b>${esc(label(t.id))}</b><small>${esc(duration(t.ms))} · ${quantity(t.reps,'vuelta','vueltas')} · ${quantity(t.interruptions,'salida','salidas')}${t.rounds?' · '+quantity(t.rounds,'vuelta completa','vueltas completas'):''}</small></summary>${t.parts.length?list(t.parts.sort((a,b)=>b.reps-a.reps||b.ms-a.ms),p=>`<b>${esc(p.label||'Apartado')}</b><small>${quantity(p.reps,'vuelta','vueltas')}${p.ms?' · '+esc(duration(p.ms))+' en vueltas marcadas':''}</small>`):'<p>No hay vueltas marcadas.</p>'}</details>`).join('')}</div></details></div>`:''}
       `}
       <p class="oi-note">Una entrada nueva cuenta tras al menos 30 minutos de inactividad. Recargar no cuenta como otra entrada.</p>
       ${r.trimmed?'<p class="oi-note">Para limitar el espacio usado, se ha recortado parte del historial más antiguo o del detalle por apartado.</p>':''}
@@ -2915,7 +2969,8 @@ const fullArchiveDBs={
  'oral-laj-outlines':{sections:openOutlineDb},
  'oral-laj-escaneos':{topics:scansDB,maps:scansDB},
  'oral-laj-grabaciones':{audio:voiceAudioDb},
- 'oral-laj-esquemas-foto':{photos:mentalPhotoStore}
+ 'oral-laj-esquemas-foto':{photos:mentalPhotoStore},
+ 'oral-laj-exam-comparisons-v1':{comparisons:examComparisonDatabase}
 };
 const fullArchiveMagic='ORALLAJ-SAFE-1\n', fullArchiveChunk=4*1024*1024;
 const fullArchiveMax=4*1024*1024*1024, fullArchiveHeaderMax=8*1024*1024, fullArchiveJSONMax=16*1024*1024;
@@ -2937,7 +2992,7 @@ function fullArchiveStorageKey(kind,key){
 function fullArchiveAddress(kind,db,store,key){
  if(kind==='local'||kind==='session')return db===null&&store===null&&fullArchiveStorageKey(kind,key);
  return kind==='idb'&&Object.hasOwn(fullArchiveDBs,db)&&Object.hasOwn(fullArchiveDBs[db],store)&&
-  (store==='audio'?typeof key==='string'&&key.length>0&&key.length<=125&&/^[a-zA-Z0-9._:-]+$/.test(key)&&!fullArchiveUnsafe.has(key):store==='photos'&&typeof key==='string'&&/^vuelta-[a-zA-Z0-9._:-]{1,110}$/.test(key)||fullArchiveTopic(key));
+  (store==='comparisons'?typeof key==='string'&&key.length<=310:store==='audio'?typeof key==='string'&&key.length>0&&key.length<=125&&/^[a-zA-Z0-9._:-]+$/.test(key)&&!fullArchiveUnsafe.has(key):store==='photos'&&typeof key==='string'&&/^vuelta-[a-zA-Z0-9._:-]{1,110}$/.test(key)||fullArchiveTopic(key));
 }
 function fullArchiveJSON(raw){
  const value=JSON.parse(raw);
@@ -2975,6 +3030,7 @@ function fullArchiveRecordValue(r){
  case 'maps': return !b&&validScanMap(v);
  case 'topics': return b?.type==='application/pdf'&&fullArchiveObj(v)&&typeof v.name==='string'&&Number.isInteger(v.crc)&&v.crc>=0&&v.crc<=0xffffffff;
  case 'audio': return b instanceof Blob&&(/^audio\/[a-z0-9.+-]+(?:;[^<>]*)?$/i.test(b.type)||b.type==='video/mp4'||b.type==='')&&fullArchiveObj(v)&&v.id===r.key&&Number.isFinite(v.seconds)&&Number.isFinite(v.at);
+ case 'comparisons': return !b&&isExamComparisonSnapshot(r.key,v);
  case 'photos': return b instanceof Blob&&/^image\/(?:png|jpeg|webp|gif|heic|heif|avif)$/i.test(b.type)&&v===null;
  }
  return false;
@@ -3036,7 +3092,7 @@ async function fullArchiveSnapshot(report){
  }
  return entries;
 }
-const fullArchiveTitles={local:'datos de estudio',session:'sesiones abiertas',texts:'textos OCR',sections:'esquemas',maps:'índices de escaneos',topics:'escaneos PDF',audio:'grabaciones',photos:'fotos'};
+const fullArchiveTitles={local:'datos de estudio',session:'sesiones abiertas',texts:'textos OCR',sections:'esquemas',maps:'índices de escaneos',topics:'escaneos PDF',audio:'grabaciones',photos:'fotos',comparisons:'comparaciones guardadas'};
 function fullArchiveTitle(r){return fullArchiveTitles[r.store||r.kind]}
 function fullArchiveInventory(records){
  const groups={};
@@ -4100,9 +4156,16 @@ function outlineDialogs(){return `
 function docEditorDialog(){return `
   <dialog id="voiceReviewDialog" aria-labelledby="voiceReviewTitle" onclose="$('voiceReviewStatus').textContent=''">
    <h2 id="voiceReviewTitle" tabindex="-1">Transcripción</h2><p id="voiceReviewPart"></p>
+   <div id="examReviewTabs" role="tablist" aria-label="Revisar el simulacro" onkeydown="examReviewTabKeys(event)" hidden>
+    <button id="examReviewTabTranscript" type="button" role="tab" aria-selected="true" aria-controls="examTranscriptPanel" onclick="selectExamReviewTab('transcript',true)">Transcripción</button>
+    <button id="examReviewTabCompare" type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="examComparePanel" onclick="selectExamReviewTab('compare',true)">Comparar</button>
+   </div>
+   <div id="examTranscriptPanel" role="tabpanel" aria-labelledby="examReviewTabTranscript">
    <div id="voiceReviewText"></div>
    <textarea id="voiceReviewField" aria-label="Editar la transcripción" oninput="saveVoiceReview(this)" hidden></textarea>
-   <div class="row"><button id="voiceReviewEdit" type="button" onclick="toggleVoiceReviewEdit()">Editar texto</button><button type="button" class="primary" onclick="$('voiceReviewDialog').close()">Cerrar</button></div><p id="voiceReviewStatus" role="status"></p>
+   <div class="row"><button id="voiceReviewEdit" type="button" onclick="toggleVoiceReviewEdit()">Editar texto</button></div><p id="voiceReviewStatus" role="status"></p>
+   </div><div id="examComparePanel" role="tabpanel" aria-labelledby="examReviewTabCompare" tabindex="0" hidden></div>
+   <div class="row"><button type="button" class="primary" onclick="$('voiceReviewDialog').close()">Cerrar</button></div>
   </dialog>
   <dialog id="docEditor" class="cante-edit doc-editor" aria-labelledby="docEditTitle" onclose="clearDocEditor(this)" oncancel="cancelDocEditor(event)">
    <header><div class="doc-edit-head"><div><h2 id="docEditTitle" tabindex="-1"></h2><p id="docEditPart"></p></div><button id="docCompactScan" type="button" onclick="toggleCompactDocScan()" hidden>Ver escaneo</button></div>
@@ -4572,7 +4635,7 @@ function openVoiceReview(){
  const d=$('voiceReviewDialog');
  if(!d||d.open||voiceSession||readingMode||mentalMode||!voiceKey())return;
  $('voiceReviewPart').textContent=voiceReviewPart();
- paintVoiceReview(false);d.showModal();$('voiceReviewTitle').focus({preventScroll:true});
+ paintVoiceReview(false);d.showModal();void selectExamReviewTab('transcript');$('voiceReviewTitle').focus({preventScroll:true});
 }
 function toggleVoiceReviewEdit(){
  const edit=$('voiceReviewField').hidden;
@@ -4986,6 +5049,149 @@ function examAppendText(s,fragment){
  if(s.key===voiceKey()&&$('transcript')){$('transcript').value=next;paintCanteEvalButton();}
  return true;
 }
+/* The comparison is stored locally against this attempt and the exact evaluated transcript.
+   Its words and colours are only a reading aid; the evaluation still scores coverage. */
+const examCompareDbName='oral-laj-exam-comparisons-v1';
+let examCompareDb=null, examCompareMemory=null, examCompareLoad=0;
+function examComparisonDatabase(){
+ if(!examCompareDb)examCompareDb=new Promise((resolve,reject)=>{
+  const req=indexedDB.open(examCompareDbName,1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('comparisons');
+  req.onsuccess=()=>{const d=req.result;d.onversionchange=()=>{d.close();examCompareDb=null};resolve(d)};
+  req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('El almacenamiento está ocupado.'));
+ }).catch(e=>{examCompareDb=null;throw e;});
+ return examCompareDb;
+}
+async function examComparisonValue(mode,key,value){
+ const d=await examComparisonDatabase();
+ return new Promise((resolve,reject)=>{
+  const tx=d.transaction('comparisons',mode==='put'?'readwrite':'readonly'),store=tx.objectStore('comparisons');
+  const req=mode==='put'?store.put(value,key):store.get(key);
+  tx.oncomplete=()=>resolve(req.result);
+  tx.onabort=()=>reject(tx.error||req.error||Error('No se pudo acceder a esta comparación.'));
+ });
+}
+function examComparisonKey(topic,take,text){return JSON.stringify([topic,take||null,outlineHash(text)]);}
+function isExamComparisonSnapshot(key,v){
+ const str=(s,max)=>typeof s==='string'&&s.length<=max;
+ if(!fullArchiveObj(v)||!str(v.topic,10)||!fullArchiveTopic(v.topic)||(v.take!==null&&!str(v.take,160))||!str(v.text,55000)||!v.text.trim()||
+  !str(v.reference,280000)||!v.reference.trim()||!str(v.label,1000)||!str(v.unlinked,60000)||!Number.isFinite(v.at)||
+  !Array.isArray(v.groups)||v.groups.length>480||examComparisonKey(v.topic,v.take,v.text)!==key)return false;
+ let size=0;
+ return v.groups.every(g=>fullArchiveObj(g)&&str(g.title,1000)&&Array.isArray(g.rows)&&
+   (size+=g.rows.length)<=480&&g.rows.every(r=>fullArchiveObj(r)&&Number.isSafeInteger(r.i)&&r.i>=1&&r.i<=480&&
+    str(r.sub,1000)&&str(r.reference,280000)&&str(r.spoken,55000)&&typeof r.uncertain==='boolean'));
+}
+function captureExamComparison({topic,take,text,reference,label,data}){
+ if(!topic||!text||!reference)return;
+ const key=examComparisonKey(topic,take,text);
+ const groups=data?.groups||[],clauses=data?.clauses||[];
+ // One spoken fragment must not appear in several paragraphs. Prefer a stronger
+ // independent alignment; an overlap is called uncertain, not a confirmed omission.
+ const candidates=groups.flatMap(g=>g.rows).filter(p=>p.match&&Number.isInteger(p.match.from)&&p.match.from>=0&&p.match.to<clauses.length&&p.match.to>=p.match.from);
+ candidates.sort((a,b)=>Number(b.state==='covered')-Number(a.state==='covered')||(b.match.s||0)-(a.match.s||0)||a.index-b.index);
+ const used=new Set(), links=new Map();
+ for(const p of candidates){
+  const indices=Array.from({length:p.match.to-p.match.from+1},(_,i)=>p.match.from+i);
+  if(indices.some(i=>used.has(i)))continue;
+  for(const i of indices)used.add(i);
+  links.set(p.index,clauses.slice(p.match.from,p.match.to+1).join(' ').trim());
+ }
+ const unlinked=clauses.filter((_,i)=>!used.has(i)).join(' ');
+ const snapshot={topic,take:take||null,text,reference,label,unlinked,at:Date.now(),groups:groups.map(g=>({
+  title:g.title,rows:g.rows.map(p=>({i:p.index,sub:p.sub||'',reference:p.text,spoken:links.get(p.index)||'',uncertain:!!p.match&&!links.has(p.index)}))
+ }))};
+ const saved={key,snapshot,pending:true,error:false};examCompareMemory=saved;
+ examComparisonValue('put',key,snapshot).then(()=>{saved.pending=false;}).catch(()=>{saved.pending=false;saved.error=true;});
+}
+function examComparisonPieces(raw){
+ const text=String(raw||''),items=[],words=[];
+ let end=0;
+ // Distinguish numbers and letters, preserving decimal article references.
+ for(const m of text.matchAll(/\p{L}[\p{L}\p{M}]*|\p{N}+(?:[.,]\p{N}+)*/gu)){
+  if(m.index>end)items.push({text:text.slice(end,m.index),i:-1});
+  items.push({text:m[0],i:words.length});words.push(m[0].toLocaleLowerCase('es').normalize('NFD').replace(/\u0301/g,'').normalize('NFC'));end=m.index+m[0].length;
+ }
+ if(end<text.length)items.push({text:text.slice(end),i:-1});
+ return {items,words};
+}
+function examComparisonTokens(left,right,uncertain=false){
+ const a=examComparisonPieces(left),b=examComparisonPieces(right),n=a.words.length,m=b.words.length;
+ const l=Array(n).fill('change'),r=Array(m).fill(uncertain?'change':'missing');
+ if(n&&m&&n*m<=100000){
+  const stride=m+1,dp=new Uint16Array((n+1)*stride);
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)
+   dp[i*stride+j]=a.words[i]===b.words[j]?1+dp[(i+1)*stride+j+1]:Math.max(dp[(i+1)*stride+j],dp[i*stride+j+1]);
+  let i=0,j=0,lastI=-1,lastJ=-1;
+  function changes(x,y){
+   const paired=Math.min(x-lastI-1,y-lastJ-1);
+   for(let p=1;p<=paired;p++)r[lastJ+p]='change';
+  }
+  while(i<n&&j<m){
+   if(a.words[i]===b.words[j]){
+    changes(i,j);l[i]=r[j]='match';lastI=i++;lastJ=j++;
+   }else if(dp[(i+1)*stride+j]>=dp[i*stride+j+1])i++;
+   else j++;
+  }
+  changes(n,m);
+ }else if(n){r.fill('change');}
+ const labels={match:'Coincide',change:'Distinto o aproximado',missing:'No localizado'};
+ function markup(parts,states){
+  return parts.map(({text,i})=>i<0?esc(text):'<mark class="exam-compare-mark" data-kind="'+states[i]+'" title="'+labels[states[i]]+'">'+esc(text)+'</mark>').join('');
+ }
+ return [markup(a.items,l),markup(b.items,r)];
+}
+function examCompareColumns(a,b){
+ return '<div class="exam-compare-cols"><div><h5>Tu transcripción</h5><p>'+a+'</p></div><div><h5>Material de referencia</h5><p>'+b+'</p></div></div>';
+}
+function examCompareMarkup(snap){
+ const groups=snap.groups.map((g,i)=>'<details class="exam-compare-group" '+(i===0?'open':'')+'><summary>'+esc(g.title)+' <span>'+g.rows.length+(g.rows.length===1?' párrafo':' párrafos')+'</span></summary>'+g.rows.map((r,j)=>{
+  const sub=r.sub&&(j===0||g.rows[j-1].sub!==r.sub)?'<h4 class="exam-compare-sub">'+esc(r.sub)+'</h4>':'';
+  const [lhs,rhs]=examComparisonTokens(r.spoken,r.reference,r.uncertain);
+  const none=r.uncertain?'Fragmento sin asignación clara.':'No se localizó un fragmento comparable.';
+  return sub+'<section class="exam-compare-row"><h4>Párrafo '+r.i+'</h4>'+examCompareColumns(lhs||'<span class="exam-compare-unmapped">'+none+'</span>',rhs)+'</section>';
+ }).join('')+'</details>').join('');
+ return '<p class="exam-compare-source"><b>Referencia usada:</b> '+esc(snap.label)+'. Se conserva la versión comparada en este intento.</p>'+
+  '<ul class="exam-compare-legend" aria-label="Leyenda de la comparación"><li><mark class="exam-compare-mark" data-kind="match">Coincide</mark></li><li><mark class="exam-compare-mark" data-kind="change">Distinto o aproximado</mark></li><li><mark class="exam-compare-mark" data-kind="missing">No localizado</mark></li></ul>'+
+  '<p class="exam-compare-note">El color compara palabras, no ideas. No cambia la nota; una paráfrasis puede ser correcta y el dictado puede saltarse palabras.</p>'+
+  (groups||'<p>No hay suficientes párrafos para cotejar por epígrafe. Puedes leer los textos completos abajo.</p>')+
+  (groups&&snap.unlinked?'<details class="exam-compare-raw"><summary>Fragmentos de tu cante sin asignar</summary><p class="exam-compare-note">No están vinculados a un párrafo concreto de la referencia.</p>'+examCompareColumns(esc(snap.unlinked),'Sin asignación automática.')+'</details>':'')+
+  '<details class="exam-compare-raw"><summary>Ver los dos textos completos</summary>'+examCompareColumns(esc(snap.text),esc(snap.reference))+'</details>';
+}
+async function selectExamReviewTab(mode='transcript',focus=false){
+ const d=$('voiceReviewDialog'),tabs=$('examReviewTabs'),panel=$('examComparePanel'),transcript=$('examTranscriptPanel');
+ if(!d||!tabs||!panel||!transcript)return;
+ const exam=activeTopicHub()?.tab==='exam',compare=exam&&mode==='compare';
+ const serial=++examCompareLoad;
+ tabs.hidden=!exam;transcript.hidden=compare;panel.hidden=!compare;
+ d.toggleAttribute('data-exam-comparison',compare);
+ $('voiceReviewTitle').textContent=compare?'Comparar':'Transcripción';
+ for(const [id,selected] of [['examReviewTabTranscript',!compare],['examReviewTabCompare',compare]]){
+  const button=$(id);button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;
+  if(focus&&selected)button.focus({preventScroll:true});
+ }
+ if(!compare)return;
+ panel.textContent='Buscando la comparación guardada…';
+ const topic=$('ct')?.value,take=examReviewAttempt()||null,text=$('transcript')?.value.trim()||'';
+ const key=examComparisonKey(topic,take,text),memory=examCompareMemory?.key===key?examCompareMemory:null;
+ let snapshot=null;
+ try{snapshot=memory?.snapshot??await examComparisonValue('get',key);}
+ catch{}
+ if(serial!==examCompareLoad||!d.open||!panel.isConnected)return;
+ if(snapshot?.text!==text||snapshot?.topic!==topic||snapshot?.take!==take){
+  panel.innerHTML='<p class="exam-compare-panel-note">Todavía no hay una comparación de esta versión del cante. Cierra y pulsa <b>Comprobar cante</b> para prepararla.</p>';
+  return;
+ }
+ panel.innerHTML=(memory?.error?'<p role="status">No se pudo conservar esta comparación para otro día. Puedes revisarla ahora.</p>':'')+examCompareMarkup(snapshot);
+}
+function examReviewTabKeys(event){
+ if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+ event.preventDefault();
+ const selected=$('examReviewTabCompare')?.getAttribute('aria-selected')==='true';
+ const to=event.key==='Home'?'transcript':event.key==='End'?'compare':selected?'transcript':'compare';
+ void selectExamReviewTab(to,true);
+}
+
 function armExamSpeechWatch(s){
  clearTimeout(s.speechTimeout);
  if(voiceSession!==s||s.stopping||!s.recognition||s.pausedAt!==null)return;
@@ -5208,9 +5414,53 @@ function roundLogicInShot(s,v){
   else v.addEventListener('loadeddata',grab,{once:true});
  }catch{}
 }
+const examStudyIdOK=id=>typeof id==='string'&&id.length<=125&&/^[a-z0-9][a-z0-9_.:-]*$/i.test(id)&&!['constructor','prototype','__proto__'].includes(id);
+function validExamStudySeconds(seconds){return Number.isFinite(seconds)&&seconds>=1&&seconds<=1200}
+function examStudyTopic(key){
+ const id=typeof key==='string'?key.split(':')[0]:'';
+ return /^[012]-[1-9][0-9]*$/.test(id)?id:'';
+}
+function recordExamStudy(key,id,seconds,finishedAt){
+ const topic=examStudyTopic(key);
+ if(!topic||!examStudyIdOK(id)||!validExamStudySeconds(seconds)||!Number.isFinite(finishedAt))return;
+ db.examStudy??={};
+ if(Object.hasOwn(db.examStudy,id))return;
+ db.examStudy[id]={topic,seconds,finishedAt};
+ if(!save())delete db.examStudy[id];
+}
+window.oralExamStudyHistory=function(){
+ const exams=new Map(), rounds=new Map();
+ const put=(id,topic,row)=>{
+  if(!examStudyIdOK(id)||!examStudyTopic(topic)||!validExamStudySeconds(row?.seconds)||exams.has(id))return;
+  exams.set(id,{topic:examStudyTopic(topic),seconds:row.seconds,finishedAt:row.finishedAt,at:row.at});
+ };
+ const dictation=(key,meta)=>{
+  if(meta?.interrupted!==false||!Number.isFinite(meta.finishedAt))return;
+  put(meta.id,examStudyTopic(key),meta);
+ };
+ for(const [id,row] of Object.entries(db.examStudy||{})){
+  if(Number.isFinite(row?.finishedAt))put(id,row.topic,row);
+ }
+ // Recover completed attempts retained by older versions, including previous takes.
+ for(const [key,meta] of Object.entries(db.examDictationDrafts||{}))dictation(key,meta);
+ for(const [key,rows] of Object.entries(db.voiceTakes||{})){
+  if(Array.isArray(rows))for(const take of rows)if(take?.ref===take?.examMeta?.id)dictation(key,take.examMeta);
+ }
+ // A legacy confirmed round carries a date and duration even when no take remains.
+ for(const [topic,rows] of Object.entries(db.topicRounds||{})){
+  if(!examStudyTopic(topic)||!Array.isArray(rows))continue;
+  for(const row of rows){
+   if(!examStudyIdOK(row?.id)||!['exam','guide'].includes(row.kind)||typeof row.at!=='string')continue;
+   if(!rounds.has(row.id))rounds.set(row.id,{topic,at:row.at});
+   if(row.kind==='exam')put(row.id,topic,row);
+  }
+ }
+ return {exams:[...exams.values()],rounds:[...rounds.values()]};
+};
 function trackExamRound(s,audio){
  if(!s.longTake||s.audioError||(!s.userFinished&&!s.reachedLimit)||!s.started||audio.seconds<1)return;
  pendingExamRound={id:audio.id,topic:s.key.split(':')[0],at:iso(new Date(s.endedAt||audio.at)),seconds:audio.seconds,kind:'exam',startedAt:s.started,finishedAt:s.endedAt||audio.at,photo:s.roundPhoto||null,proof:null};
+ recordExamStudy(s.key,audio.id,audio.seconds,s.endedAt||audio.at);
 }
 function guidedCompletion(topic,g){
  if(!g||g.step!=='done'||!g.sessionId||!g.wholeScope)return null;
@@ -5498,7 +5748,7 @@ function paintStudyMirror(){
  const root=document.documentElement,toggle=$('studyMirrorToggle'),rail=$('studyMirrorRail'),slot=$('studyMirrorCapture');
  if(!toggle||!rail||!slot)return;
  const capable=!!navigator.mediaDevices?.getUserMedia, wide=studyMirrorMedia.matches, on=studyMirrorOn()&&capable;
- toggle.hidden=!wide||!capable;
+ toggle.hidden=!wide||!capable||on;
  toggle.textContent=on?'Espejo activado':'Activar espejo';toggle.setAttribute('aria-pressed',String(on));
  root.toggleAttribute('data-study-mirror',on);rail.hidden=!on;
  const s=voiceSession, live=on&&s&&!s.stopping&&!s.textOnly&&s.openMirror&&s.key===voiceKey()&&!!$('examSelfShelf');
@@ -5700,7 +5950,13 @@ async function voiceMaybeFinish(s){
    message=s.audioError?s.audioError+' Se guardó el audio disponible. Escúchalo para comprobar la toma.':s.reachedLimit?'17 minutos. Toma guardada en este dispositivo.':s.longTake&&seconds<720?'Toma guardada en este dispositivo. Ha durado menos de 12 minutos.':'Audio guardado en este dispositivo.';
   }catch{voiceFailed.set(s.key,row);message='No se pudo guardar en el dispositivo. Descarga el audio antes de cerrar la app.'}
  }
- if(s.examDictation)message=examDictationFinish(s,seconds);
+ if(s.examDictation){
+  message=examDictationFinish(s,seconds);
+  const completed=db.examDictationDrafts?.[s.key];
+  if(s.started&&s.words&&(s.userFinished||s.reachedLimit)&&!s.audioError&&!s.textStorageError&&
+    completed?.id===s.attemptId&&completed.interrupted===false&&completed.finishedAt===s.endedAt)
+   recordExamStudy(s.key,s.attemptId,seconds,s.endedAt);
+ }
  else if(s.wantWords)message+=' '+(s.words?s.textOnly?'Puedes continuar desde donde lo dejaste o guardar la referencia.':'Revisa la transcripción, sobre todo los números de artículos.':'No se generó texto. Puedes usar el micrófono del teclado.');
  voiceSession=null;
  if(voiceKey()===s.key&&$('voiceStatus')){
@@ -10860,7 +11116,7 @@ async function evaluateCante(){
  const topic=$('ct').value, key=practiceDraftId(), take=voiceDraft()?.id;
  const current=()=>serial===oralEvalSeq&&report.isConnected&&key===practiceDraftId()&&take===voiceDraft()?.id;
  const data=text&&reference?oralEvalData(text,reference,section,confirmed?.item||(prepared?.used.length?prepared.item:outlinesInMemory.get(topic)),db.autoSectionLabels?.[topic]):null;
- if(exam)restoreFinishedExam(topic);
+ if(exam){restoreFinishedExam(topic);captureExamComparison({topic,take:examReviewAttempt(),text,reference,label,data});}
  updateExamRoundProof(exam,topic,examCurrentRoundId(),text,chosen,alt,data);
  const extra=text?`<details class="oe-panel"><summary>Más detalles sobre la transcripción</summary>${evaluationReport(text,reference,label)}</details>`:'';
  const pendingLiteral=text&&confirmed?.articles?.length?confirmed.articles.filter(x=>!orderedArticleMatch(x.text,text)):null;
@@ -10870,7 +11126,7 @@ async function evaluateCante(){
    !data?'<p class="oe-note">'+(prefer&&!reference?'Aún no has guardado qué quieres que cuente. Prepara tu referencia o elige usar el OCR expresamente.':'Falta una referencia con suficiente contenido para dar nota.')+'</p>':'';
   const summary=(data?`<p class="oe-note">Referencia: ${esc(label)}.${prepared?.notes.length?' '+esc(prepared.notes.join(' ')):''}</p>`:'')+oralCoverageCard(data)+missing+oralAudioCard(a);
   const detail=oralSectionTimeline(data,a&&!a.unreliable?a:null)+literalSummary+oralLiteralCard(data)+(exam&&data?'':oralParagraphCard(data,a))+extra+(prefer&&prepared?.used?.length&&reference&&!confirmed?referenceContextDetails('prepared'):'');
-  report.innerHTML=(exam?examDeliveryFeedback(text,reference):'')+summary+(exam?oralExamReviewMarkup(data,{topic,take:examReviewAttempt(),text,reference}):'')+(exam&&detail?'<details class="exam-eval-details"><summary>Ver detalles de la comparación</summary>'+detail+'</details>':detail);
+  report.innerHTML=(exam?examDeliveryFeedback(text,reference):'')+summary+(exam&&data?'<details class="exam-compare-choices"><summary>Revisar las discrepancias por párrafo</summary>'+oralExamReviewMarkup(data,{topic,take:examReviewAttempt(),text,reference})+'</details>':'')+(exam&&detail?'<details class="exam-eval-details"><summary>Ver detalles de la comparación</summary>'+detail+'</details>':detail);
  }
  renderOral(null);
  if(!file){
