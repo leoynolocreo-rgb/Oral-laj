@@ -1232,7 +1232,34 @@ html[data-theme] .schema-paragraph[data-read-full]>span,html[data-theme] .schema
 #docSubheadingAction label{margin:0;display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
 #docSubheadingAction select{margin:0;min-height:44px}
 #docSubheadingNote{flex-basis:100%}
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.58</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
+.exam-room,.exam-reference{display:none}
+#practiceCard[data-hub-exam] .exam-room{display:block;margin:0 0 .85rem}
+#practiceCard[data-hub-exam] :is(.exam-room-head,.exam-room-scene,.exam-reference){min-width:0}
+.exam-room-head{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap;margin:0 0 .38rem}
+.exam-room-head strong{font-size:.77rem;letter-spacing:.085em;text-transform:uppercase;color:var(--studio-subtle)}
+.exam-room-head button{font-size:.79rem;min-height:44px;margin:0;padding:.44rem .64rem}
+.exam-room-scene{margin:0;border:1px solid var(--studio-line);border-radius:.95rem;background:#231f1c;overflow:hidden}
+.exam-room-scene[hidden]{display:none}
+.exam-room-scene img{width:100%;height:auto;max-height:52dvh;aspect-ratio:1260/709;object-fit:contain;display:block}
+#practiceCard[data-hub-exam][data-hub-finished]:not(:has(#canteCapture:not([hidden]))) .exam-reference{
+ display:grid;gap:.3rem;max-width:37rem;margin:.75rem 0 .45rem;
+}
+.exam-reference label{margin:0}.exam-reference select{display:block;width:100%;margin:.28rem 0;min-height:44px}
+.exam-reference small{line-height:1.45;color:var(--studio-subtle)}
+.exam-eval-details summary{cursor:pointer;min-height:44px;padding:.65rem .25rem}
+@media(min-width:920px) and (orientation:landscape){
+ #practiceCard[data-hub-exam]:has(#canteCapture:not([hidden]))>.cante-voice{
+   display:grid;grid-template-columns:minmax(0,2.4fr) minmax(14rem,1fr);column-gap:1rem;align-items:start;
+ }
+ #practiceCard[data-hub-exam]:has(#canteCapture:not([hidden]))>.cante-voice .exam-room{grid-area:1/1/span 5/2}
+ #practiceCard[data-hub-exam]:has(#canteCapture:not([hidden]))>.cante-voice :is(#canteCapture,#voiceStatus,#voicePrivacy,#voiceInterim,.voice-controls){grid-column:2}
+ #practiceCard[data-hub-exam]:has(#canteCapture:not([hidden]))>.cante-voice .voice-controls:not(:has(button:not([hidden]))){display:none}
+}
+.exam-audio-import{display:none}
+#practiceCard[data-hub-exam]:not(:has(#canteCapture:not([hidden]))) .exam-audio-import{display:block;margin:.75rem 0 .45rem}
+.exam-audio-import summary{min-height:44px;cursor:pointer;align-content:center;color:var(--studio-subtle)}
+.exam-audio-import input{max-width:100%}
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.59</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button></div></header><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><script>
 /* Oral LAJ | Private, on-device study report. No dependencies or network. */
 (function (root, factory) {
   'use strict';
@@ -3583,6 +3610,10 @@ function practiceView(){
     <details class="study-disclosure" id="readingSavedAudio" hidden><summary>Grabaciones de referencia</summary><div id="readingSaved"></div></details>
    </div>
    <div class="cante-voice">
+    <section class="exam-room" aria-label="Sala del tribunal para practicar">
+     <div class="exam-room-head"><strong>Tribunal simulado</strong><button type="button" aria-controls="examRoomScene" aria-expanded="true" onclick="toggleExamRoom(this)">Ocultar sala</button></div>
+     <figure id="examRoomScene" class="exam-room-scene"><img src="tribunal-oral-v1.webp" width="1260" height="709" loading="lazy" decoding="async" alt="Cuatro miembros de un tribunal simulado escuchan desde su mesa; una persona toma notas."></figure>
+    </section>
     <div class="voice-controls"><button id="voiceStart" type="button" class="primary" onclick="startVoice(true)" hidden>Grabar y transcribir</button><button id="voiceAudioOnly" type="button" onclick="startVoice(false)" hidden>Solo audio</button></div>
     <div id="canteCapture" class="cante-capture" role="region" aria-label="Grabación en curso" hidden>
      <div class="cante-capture-head"><div class="cante-capture-copy"><p id="captureContext"></p><strong id="captureTitle"></strong><p id="captureKind"></p></div>
@@ -3607,6 +3638,8 @@ function practiceView(){
     <label class="study-field">Cómo me lo sé <select id="mastery">${masteryNames.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></label></div>
    <div class="study-actions cante-save" id="practiceSave"><button class="primary" onclick="recordPractice(false)">Guardar cante</button></div>
    <button id="readingRecord" type="button" class="primary reading-main" onclick="readingCommit()" hidden>Guardar como referencia</button>
+   <details class="exam-audio-import"><summary>Usar una grabación de Archivos</summary><label>Audio del cante <input id="examAudioFile" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.mp4,.ogg,.webm" onchange="paintCanteEvalButton()"></label><small>Se analiza en este dispositivo. El archivo sigue en Archivos.</small></details>
+   <div class="exam-reference"><label>Comparar con <select id="examReferenceChoice"><option value="prepared">Mi material evaluable (si existe)</option><option value="base">Texto OCR</option></select></label><small>El audio sirve para medir la duración y las pausas. Para una nota de contenido, añade la transcripción completa arriba.</small></div>
    <button id="canteEvaluate" type="button" class="cante-evaluate" onclick="openCanteEvaluation()" hidden>Evaluar esta toma</button>
    <div id="result" role="status"></div>
    <div id="canteAfterSave" hidden><button type="button" onclick="showCantePicker()">Volver al esquema</button><button type="button" id="canteNextPart" onclick="openNextCantePart()" hidden>Siguiente epígrafe</button><button type="button" id="readingMemory" onclick="startMemoryFromReading()" hidden>Cantar el tema completo</button></div>
@@ -3781,7 +3814,7 @@ function voiceTranscriptAppend(s,text){
 function voiceSetStatus(s){
  if(voiceKey()!==s.key||!$('voiceStatus'))return;
  if(s.pausedAt!==null){voiceMessage('En pausa. Este tramo no se graba ni se transcribe.');return}
- const rec=s.rec&&!s.speechStatus?'Audio en marcha.':'';
+ const rec=s.rec&&!s.speechStatus?(s.longTake?'Grabación continua. Mantén esta pantalla abierta.':'Audio en marcha.'):'';
  voiceMessage([rec,s.speechStatus].filter(Boolean).join(' '));
 }
 function voiceEngine(s){
@@ -3837,6 +3870,22 @@ function retryVoiceSpeech(){
  const s=voiceSession;if(!s||s.stopping||s.pausedAt!==null||s.recognition||!s.rec||s.key!==voiceKey())return;
  s.speechError='';s.retrySpeech=false;voiceEngine(s);voiceButtons();voiceSetStatus(s);
 }
+function continuousCante(){
+ return !readingMode&&!guidedActive&&!mentalMode&&!currentSection()&&
+  (activeTopicHub()?.tab==='exam'||practiceOpen);
+}
+async function requestVoiceWake(s){
+ if(!s.longTake||s.stopping||!navigator.wakeLock?.request)return;
+ try{
+  const lock=await navigator.wakeLock.request('screen');
+  if(voiceSession!==s||s.stopping)await lock.release();
+  else s.wake=lock;
+ }catch{} // Safari can decline; the recording can still proceed in the foreground.
+}
+function voiceInterrupt(s, reason){
+ if(voiceSession!==s||s.stopping)return;
+ s.audioError=reason;stopVoice();
+}
 function voiceButtons(){
  window.OralPushVoice?.();
  const start=$('voiceStart'), audio=$('voiceAudioOnly'), stop=$('voiceStop'), retry=$('voiceRetry');
@@ -3844,7 +3893,10 @@ function voiceButtons(){
  const capable=!!(navigator.mediaDevices?.getUserMedia&&globalThis.MediaRecorder);
  const s=voiceSession, own=s?.key===voiceKey()?s:null;
  const exists=!readingMode&&!!(voiceDraft()||voiceFailed.has(voiceKey()));
- start.hidden=!!own||exists||!VoiceRecognition;audio.hidden=readingMode||!!own||exists||!capable;
+ const long=continuousCante();
+ start.hidden=!!own||exists||(long?!capable:!VoiceRecognition);audio.hidden=long||readingMode||!!own||exists||!capable;
+ if(long)start.textContent='Grabar cante completo';
+ stop.textContent=own?.longTake?'Terminar y guardar':'Detener';
  stop.hidden=!own;stop.disabled=!!own?.stopping;
  retry.hidden=!own?.retrySpeech||!own?.rec||!!own?.recognition||!!own?.stopping||own?.pausedAt!=null;
  const paused=own?.pausedAt!=null, canPause=!!own?.started&&!own.pending&&!own.stopping&&(!own.rec||(typeof own.rec.pause==='function'&&typeof own.rec.resume==='function'));
@@ -3875,10 +3927,14 @@ function voiceButtons(){
  $('voiceLive')?.setAttribute?.('data-paused',String(paused));
  paintInkRecorder(own,canPause);
  start.disabled=audio.disabled=!!s;
- if($('voiceSupport'))$('voiceSupport').hidden=!!VoiceRecognition;
- if($('voicePrivacy'))$('voicePrivacy').textContent=guidedActive?'El dictado puede procesar tu voz en línea.':readingMode?'Solo se guarda texto. El dictado puede procesar tu voz en línea.':'El audio se guarda en tu dispositivo. El dictado puede procesar tu voz en línea; «Solo audio» no usa ese servicio.';
+ const support=$('voiceSupport');
+ if(support){
+  support.textContent=long?'La grabadora no está disponible en este navegador. Abre Oral LAJ en Safari y permite el micrófono.':'Si aquí no hay dictado automático, toca el micrófono del teclado en «Tu transcripción».';
+  support.hidden=long?(capable||!!own||exists):!!VoiceRecognition;
+ }
+ if($('voicePrivacy'))$('voicePrivacy').textContent=long?'Una sola toma, guardada aquí sin dictado en directo. Mantén esta pantalla abierta. Objetivo: 15 min · margen: 12–17 min. Puedes terminar antes; a los 17 min se guarda sola.':guidedActive?'El dictado puede procesar tu voz en línea.':readingMode?'Solo se guarda texto. El dictado puede procesar tu voz en línea.':'El audio se guarda en tu dispositivo. El dictado puede procesar tu voz en línea; «Solo audio» no usa ese servicio.';
  const compare=$('transcriptOCR');if(compare){if(own&&compare.open)compare.open=false;compare.hidden=!!own;}
- if($('voicePrivacy'))$('voicePrivacy').hidden=!VoiceRecognition||!!own||exists;
+ if($('voicePrivacy'))$('voicePrivacy').hidden=(!long&&!VoiceRecognition)||!!own||exists;
  if($('docEditorOpen'))$('docEditorOpen').hidden=!!s||!!mentalMode||guidedActive;
  if($('docEditorScanOpen'))$('docEditorScanOpen').hidden=!!s||!!mentalMode||guidedActive;
  updateGuideReadingInput();
@@ -3893,8 +3949,12 @@ function voiceActiveMs(s,now=Date.now()){
 }
 function armVoiceLimit(s){
  clearTimeout(s.limit);
- const remaining=Math.max(0,30*60*1000-voiceActiveMs(s));
- s.limit=setTimeout(stopVoice,remaining);
+ const remaining=Math.max(0,(s.longTake?17:30)*60*1000-voiceActiveMs(s));
+ s.limit=setTimeout(()=>{
+  if(voiceSession!==s)return;
+  if(s.longTake)s.reachedLimit=true;
+  stopVoice();
+ },remaining);
 }
 function pauseVoice(){
  const s=voiceSession;
@@ -3939,6 +3999,14 @@ function tickVoiceClock(){
  const displayed=inkOn()&&!s.stopping?5*Math.floor(secs/5):secs;
  const time=String(Math.floor(displayed/60)).padStart(2,'0')+':'+String(displayed%60).padStart(2,'0');
  if(field.textContent!==time)field.textContent=time;
+ if(s.longTake&&!s.stopping&&s.pausedAt===null){
+  const mark=secs>=900?15:secs>=720?12:0;
+  if(mark>s.timeMark){
+   s.timeMark=mark;
+   s.speechStatus=mark===15?'15 minutos. Puedes terminar y guardar; la toma se cerrará a los 17.':'Ya estás en el margen del simulacro. El objetivo son 15 minutos.';
+   voiceSetStatus(s);
+  }
+ }
  const companion=document.querySelector?.('[data-owl-live]');if(companion&&companion.textContent!==time)companion.textContent=time;
  const other=$('inkVoiceTimer');if(other&&inkReader&&$('inkReader')?.open){
   const label=(s.pausedAt!==null?'En pausa · ':s.stopping?'Guardando · ':'Grabando · ')+time;
@@ -3947,9 +4015,9 @@ function tickVoiceClock(){
 }
 function paintCanteEvalButton(){
  const b=$('canteEvaluate');if(!b)return;
- const hasAudio=!!voiceDraft(), hasWords=!!$('transcript')?.value?.trim();
+ const hasAudio=!!voiceDraft()||activeTopicHub()?.tab==='exam'&&!!$('examAudioFile')?.files?.[0], hasWords=!!$('transcript')?.value?.trim();
  b.hidden=readingMode||!(hasAudio||hasWords);b.disabled=!!voiceSession&&voiceSession.key===voiceKey();
- b.textContent=hasAudio?'Evaluar esta toma':'Evaluar transcripción';
+ b.textContent=activeTopicHub()?.tab==='exam'?'Comprobar cante':hasAudio?'Evaluar esta toma':'Evaluar transcripción';
  paintHubExam();
 }
 function openCanteEvaluation(){
@@ -4034,12 +4102,13 @@ function voiceEndTracks(s){
  s.stream?.getTracks?.().forEach(t=>t.stop());
 }
 async function startVoice(wantWords){
- const key=voiceKey(), textOnly=readingMode;
+ const key=voiceKey(), textOnly=readingMode, longTake=continuousCante();
  if(!key||voiceSession||!textOnly&&(voiceDraft(key)||voiceFailed.has(key)))return;
- if(textOnly)wantWords=true;
+ if(longTake)wantWords=false;
+ else if(textOnly)wantWords=true;
  const canAudio=!textOnly&&!!(navigator.mediaDevices?.getUserMedia&&globalThis.MediaRecorder);
- if((!canAudio&&!wantWords)||(wantWords&&!VoiceRecognition)){voiceMessage('Usa el micrófono del teclado para dictar en el cuadro.');return}
- const s={key,textOnly,scope:captureScope(),guided:guidedCaptureTicket(),pending:canAudio,chunks:[],audioDone:!canAudio,requestedAt:Date.now(),wantWords,pausedAt:null,pausedMs:0,pauseClosing:false,
+ if((!canAudio&&!wantWords)||(wantWords&&!VoiceRecognition)){voiceMessage(longTake?'Este navegador no permite grabar la toma.':'Usa el micrófono del teclado para dictar en el cuadro.');return}
+ const s={key,textOnly,longTake,timeMark:0,scope:captureScope(),guided:guidedCaptureTicket(),pending:canAudio,chunks:[],audioDone:!canAudio,requestedAt:Date.now(),wantWords,pausedAt:null,pausedMs:0,pauseClosing:false,
    speechStatus:canAudio?'Permite el acceso al micrófono para empezar.':''};
  voiceSession=s;voiceButtons();voiceSetStatus(s);
  if(!canAudio){
@@ -4060,17 +4129,27 @@ async function startVoice(wantWords){
   recorder.onstop=()=>{
    s.endedAt??=Date.now();s.audioDone=true;
    s.blob=s.chunks.length?new Blob(s.chunks,{type:recorder.mimeType||s.chunks[0].type||'audio/mp4'}):null;
-   s.chunks=[];if(!s.stopping)stopVoice();voiceMaybeFinish(s);
+   s.chunks=[];
+   if(!s.stopping){
+    if(s.longTake)s.audioError='El navegador detuvo la grabación.';
+    stopVoice();
+   }
+   voiceMaybeFinish(s);
   };
-  recorder.onerror=()=>{s.audioError='La grabación de audio se interrumpió.';stopVoice()};
+  recorder.onerror=()=>voiceInterrupt(s,'La grabación de audio se interrumpió.');
+  if(s.longTake)for(const track of s.stream.getAudioTracks()){
+   track.addEventListener('ended',()=>voiceInterrupt(s,'Se desconectó el micrófono.'),{once:true});
+   track.addEventListener('mute',()=>voiceInterrupt(s,'El sistema interrumpió el acceso al micrófono.'),{once:true});
+  }
   recorder.start(1000);s.started=Date.now();s.speechStatus='';readingFreshRecording(s);
+  requestVoiceWake(s);
   if(wantWords)voiceEngine(s);
   voiceSetStatus(s);voiceButtons();armVoiceLimit(s);
  }catch(e){
   voiceEndTracks(s);s.audioDone=true;s.pending=false;s.rec=null;
   if(voiceSession!==s||s.stopping)return;
   voiceSession=null;voiceButtons();
-  voiceMessage(e?.name==='NotAllowedError'?'No hay permiso para el micrófono. Actívalo en los ajustes del navegador.':'No se pudo abrir la grabadora. Puedes dictar con el micrófono del teclado.');
+  voiceMessage(e?.name==='NotAllowedError'?'No hay permiso para el micrófono. Actívalo en los ajustes del navegador.':s.longTake?'No se pudo iniciar la grabación.':'No se pudo abrir la grabadora. Puedes dictar con el micrófono del teclado.');
  }
 }
 function stopVoice(){
@@ -4079,7 +4158,9 @@ function stopVoice(){
  if(s.pending){voiceSession=null;voiceButtons();voiceMessage('Grabación cancelada.');return}
  if(voiceKey()===s.key)voiceMessage('Guardando…');
  if(s.recognition&&!s.pauseClosing){try{s.recognition.stop()}catch{s.recognition=null}}
- if(s.rec&&s.rec.state!=='inactive'){try{s.rec.stop()}catch{s.audioDone=true}}
+ if(s.rec&&s.rec.state!=='inactive'){
+  try{s.rec.stop()}catch{s.audioDone=true;s.audioError||='No se pudo cerrar el archivo de audio.'}
+ }
  else if(!s.rec)s.audioDone=true;
  if(s.recognition){
   s.stopLimit=setTimeout(()=>{
@@ -4088,23 +4169,35 @@ function stopVoice(){
   },1600);
  }
  s.audioLimit=setTimeout(()=>{
-  if(!s.audioDone){s.audioDone=true;s.audioError='No se pudo cerrar el archivo de audio.'}
+  if(!s.audioDone){s.audioDone=true;s.audioError||='No se pudo cerrar el archivo de audio.'}
   voiceMaybeFinish(s);
- },4000);
+ },s.longTake?12000:4000);
  voiceMaybeFinish(s);
 }
 async function voiceMaybeFinish(s){
  if(voiceSession!==s||!s.stopping||s.recognition||!s.audioDone||s.finishing)return;
  s.finishing=true;clearTimeout(s.stopLimit);clearTimeout(s.audioLimit);voiceEndTracks(s);
- let message=s.audioError||(s.textOnly?'Dictado terminado. No se guarda audio.':'No se guardó audio.');
+ if(s.wake)try{await s.wake.release()}catch{}
+ let message=s.audioError?s.audioError+' No se guardó audio.':s.textOnly?'Dictado terminado. No se guarda audio.':'No se guardó audio.';
  const seconds=voiceActiveMs(s)/1000;
  if(s.blob){
   const row={id:globalThis.crypto?.randomUUID?.()||'audio-'+Date.now()+'-'+Math.random().toString(36).slice(2),blob:s.blob,seconds,at:Date.now()};
   try{
    await voiceStore('put',row.id,row);
+   const oldWords=s.longTake?db.practiceDrafts?.[s.key]:null;
+   const hold=oldWords?.trim()?voiceTakes(s.key):null;
    db.voiceDrafts??={};db.voiceDrafts[s.key]={id:row.id,seconds,at:row.at};
-   if(!save()){delete db.voiceDrafts[s.key];await voiceStore('delete',row.id).catch(()=>{});throw Error('No se pudo vincular el audio.');}
-   message='Audio guardado en este dispositivo.';
+   if(hold){
+    db.voiceTakes??={};db.voiceTakes[s.key]=[{ref:'text-'+row.id,transcript:oldWords,at:row.at},...hold];
+    delete db.practiceDrafts[s.key];
+   }
+   if(!save()){
+    delete db.voiceDrafts[s.key];
+    if(hold){db.voiceTakes[s.key]=hold;db.practiceDrafts[s.key]=oldWords;}
+    await voiceStore('delete',row.id).catch(()=>{});throw Error('No se pudo vincular el audio.');
+   }
+   if(hold&&s.key===voiceKey()&&$('transcript'))$('transcript').value='';
+   message=s.audioError?s.audioError+' Se guardó el audio disponible. Escúchalo para comprobar la toma.':s.reachedLimit?'17 minutos. Toma guardada en este dispositivo.':s.longTake&&seconds<720?'Toma guardada en este dispositivo. Ha durado menos de 12 minutos.':'Audio guardado en este dispositivo.';
   }catch{voiceFailed.set(s.key,row);message='No se pudo guardar en el dispositivo. Descarga el audio antes de cerrar la app.'}
  }
  if(s.wantWords)message+=' '+(s.words?s.textOnly?'Puedes continuar desde donde lo dejaste o guardar la referencia.':'Revisa la transcripción, sobre todo los números de artículos.':'No se generó texto. Puedes usar el micrófono del teclado.');
@@ -4177,7 +4270,12 @@ async function openSavedVoice(button){
  p.replaceChildren(audio,link,del);
 }
 if(typeof document.addEventListener==='function'){
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&voiceSession&&!voiceSession.pending)stopVoice()});
+ document.addEventListener('visibilitychange',()=>{
+  const s=voiceSession;
+  if(!document.hidden||!s||s.pending)return;
+  if(s.longTake)voiceInterrupt(s,'La grabación se interrumpió al salir de esta pantalla o bloquear el dispositivo.');
+  else stopVoice();
+ });
 }
 
 function paintVoicePast(){
@@ -4401,7 +4499,7 @@ function paintReadingUI(){
  $('voicePast').hidden=readingMode||!$('voicePastList').innerHTML;
  $('readingOriginal').hidden=!readingMode;
  $('canteInlineMode').textContent=readingMode?'Preparar referencia':'Cantar de memoria';
- $('voiceStart').textContent=readingMode?'Dictar sin grabar':'Grabar y transcribir';
+ $('voiceStart').textContent=continuousCante()?'Grabar cante completo':readingMode?'Dictar sin grabar':'Grabar y transcribir';
  $('transcriptCaption').textContent=readingMode?'Texto de tu lectura (editable)':'Transcripción del cante (editable)';
  $('transcript').placeholder=readingMode?'Dicta, pega o corrige aquí lo que quieres usar como referencia.':'Pega aquí la transcripción del cante';
  $('readingSavedAudio').hidden=!readingMode||!row?.audioId;
@@ -5860,12 +5958,10 @@ function paintHubEdit(){
 function paintHubExam(){
  const card=$('practiceCard');
  if(!card?.hasAttribute('data-hub-exam'))return;
- const took=!!(voiceDraft()||$('transcript')?.value.trim());
+ const took=!!(voiceDraft()||$('transcript')?.value.trim()||$('examAudioFile')?.files?.[0]);
  card.toggleAttribute('data-hub-finished',took);
- const h=$('practiceHeading'),start=$('voiceStart'),audio=$('voiceAudioOnly');
+ const h=$('practiceHeading');
  if(h)h.textContent='Simulacro · Tema completo';
- if(start)start.textContent='Grabar simulacro';
- if(start?.hidden&&audio)audio.textContent='Grabar simulacro';
 }
 function hubLiftPicked(){
  if(!touchPlan?.src.id||!touchTopicReady())return;
@@ -8560,7 +8656,9 @@ function syncPractice(){
  if($('evalReport'))$('evalReport').innerHTML='';
  if($('evalSource'))$('evalSource').value='';
  if($('evalReferenceMode'))$('evalReferenceMode').value='prepared';
+ if($('examReferenceChoice'))$('examReferenceChoice').value='prepared';
  if($('evalAudio'))$('evalAudio').value='';
+ if($('examAudioFile'))$('examAudioFile').value='';
  if($('evalButton'))$('evalButton').disabled=false;
  paintPracticeHeading();paintOutline();paintCanteStep();paintVoiceDraft();paintReadingUI();
  renderPracticeStats();loadText();if(!outlinesInMemory.has(id))fetchAutomaticSections(id);
@@ -8719,9 +8817,12 @@ function speechPauseSummary(buffer){
  }
  const sorted=level.slice().sort((a,b)=>a-b);
  const q=p=>sorted[Math.min(sorted.length-1,Math.floor(sorted.length*p))];
- const high=q(.92),low=q(.15),peak=q(.99), step=windowN/buffer.sampleRate;
+ const high=q(.92),peak=q(.99), step=windowN/buffer.sampleRate;
  if(peak<.00015&&sorted.at(-1)<.0005)return {seconds,pauses:[{at:0,seconds}],unreliable:false};
  const usableHigh=Math.max(high,peak*.38);
+ // A fluent long take may contain only a few seconds of quiet. Require a clear
+ // floor rather than declaring it unmeasurable because fewer than 15% are quiet.
+ const bulkLow=q(.15),low=usableHigh/Math.max(bulkLow,.00001)>=2.2?bulkLow:q(.001);
  if(usableHigh<.00015||usableHigh/Math.max(low,.00001)<2.2)return {seconds,unreliable:true};
  const threshold=Math.max(.00005,usableHigh*.07,Math.min(low*2.5,usableHigh*.25));
  const pauses=[];let begin=null;
@@ -8741,7 +8842,9 @@ async function inspectSpeechAudio(file){
  if(!Audio)throw Error('Este navegador no permite analizar el audio.');
  let context;
  try{
-  context=new Audio();
+  // Only pause timing is measured; decode at a lower rate to keep long takes
+  // practical on iPhone/iPad. Older contexts fall back to their native rate.
+  try{context=new Audio({sampleRate:16000})}catch{context=new Audio()}
   const raw=await file.arrayBuffer();
   let buff;
   try{
@@ -9111,19 +9214,47 @@ function confirmedFullReference(topic,force=false){
  }
  return {text,articles,item:{original:text,outline:[text.length,outlineHash(text),spans]}};
 }
+function toggleExamRoom(button){
+ const scene=$('examRoomScene');
+ if(!scene)return;
+ scene.hidden=!scene.hidden;
+ button.setAttribute('aria-expanded',String(!scene.hidden));
+ button.textContent=scene.hidden?'Ver sala':'Ocultar sala';
+}
+function oralExamReference(topic,choice,base){
+ const imported=originalOcrForScan(topic).trim();
+ if(choice!=='base'){
+  const personal=practiceReadingModel(null);
+  const worked=walkIsReady(topic)||Object.values(db.workOcrCorrections?.[topic]||{}).some(p=>p.omit!==undefined||p.literal||p.role==='article');
+  const prepared=worked?confirmedFullReference(topic,true):null;
+  if(prepared?.text)return {reference:prepared.text,confirmed:prepared,prepared:null,label:'tu material evaluable confirmado'};
+  if(personal.text)return {reference:personal.text,confirmed:null,prepared:personal,label:readingDescription(personal)};
+  if(imported){
+   const structure=confirmedFullReference(topic,true);
+   if(structure?.text)return {reference:structure.text,confirmed:structure,prepared:null,label:'OCR de tus apuntes'};
+  }
+ }
+ if(imported)return {reference:imported,confirmed:null,prepared:null,label:'OCR de tus apuntes'};
+ if(choice!=='base'&&base)return {reference:base,confirmed:null,prepared:null,label:'tus apuntes guardados'};
+ return {reference:'',confirmed:null,prepared:null,label:'sin referencia disponible'};
+}
+
 async function evaluateCante(){
  const status=$('evalStatus'),report=$('evalReport'),btn=$('evalButton');
  if(readingMode){status.textContent='Pasa a Cantar de memoria para evaluar.';return}
  const serial=++oralEvalSeq;
  const text=$('transcript').value.trim(), alt=$('evalSource').value.trim(), section=currentSection();
  const base=section?$('sectionText').value.trim():$('original').value.trim();
- const prefer=$('evalReferenceMode')?.value!=='base'&&!alt;
  const exam=!!activeTopicHub()&&activeTopicHub().tab==='exam';
- const confirmed=prefer&&!section?confirmedFullReference($('ct').value,exam):null;
- const prepared=prefer&&!confirmed?practiceReadingModel(section):null;
- const reference=alt||(prefer?confirmed?.text??prepared?.text??'':base);
- const label=alt?'texto alternativo':confirmed?(walkIsReady($('ct').value)?'tu primera pasada confirmada':exam?'los párrafos evaluables de tu tema':'tus apuntes cotejados con el escaneo'):prefer?readingDescription(prepared):section?'texto de este epígrafe':'texto del tema (OCR o versión editada)';
- const file=$('evalAudio').files?.[0]||(voiceRow&&voiceRow.id===voiceDraft()?.id?voiceRow.blob:null);
+ const chosen=exam?$('examReferenceChoice')?.value:$('evalReferenceMode')?.value;
+ const prefer=chosen!=='base'&&!alt;
+ const general=prefer&&!section&&!exam?confirmedFullReference($('ct').value):null;
+ const reading=prefer&&!general&&!exam?practiceReadingModel(section):null;
+ const selected=exam&&!alt?oralExamReference($('ct').value,chosen,base):null;
+ const confirmed=selected?.confirmed||general, prepared=selected?.prepared||reading;
+ const reference=alt||(selected?selected.reference:prefer?confirmed?.text??prepared?.text??'':base);
+ const label=alt?'texto alternativo':selected?selected.label:confirmed?(walkIsReady($('ct').value)?'tu primera pasada confirmada':'tus apuntes cotejados con el escaneo'):prefer?readingDescription(prepared):section?'texto de este epígrafe':'texto del tema (OCR o versión editada)';
+ const file=(exam?$('examAudioFile')?.files?.[0]:null)||$('evalAudio').files?.[0]||(voiceRow&&voiceRow.id===voiceDraft()?.id?voiceRow.blob:null);
  status.textContent='';report.innerHTML='';
  if(!text&&!file){status.textContent='Pega la transcripción o añade un audio.';return}
  if(text.length>55000||reference.length>280000){status.textContent='La evaluación admite hasta 55.000 caracteres de transcripción y 280.000 de referencia.';return}
@@ -9137,8 +9268,9 @@ async function evaluateCante(){
  function renderOral(a){
   const missing=!text?'<p class="oe-note">Sin transcripción solo se puede estimar el ritmo. No se asigna nota.</p>':
    !data?'<p class="oe-note">'+(prefer&&!reference?'Aún no has guardado qué quieres que cuente. Prepara tu referencia o elige usar el OCR expresamente.':'Falta una referencia con suficiente contenido para dar nota.')+'</p>':'';
-  report.innerHTML=(data?`<p class="oe-note">Referencia: ${esc(label)}.${prepared?.notes.length?' '+esc(prepared.notes.join(' ')):''}</p>`:'')+oralCoverageCard(data)+missing+oralAudioCard(a)+
-   oralSectionTimeline(data,a&&!a.unreliable?a:null)+literalSummary+oralLiteralCard(data)+oralParagraphCard(data,a)+extra+(prefer&&reference&&!confirmed?referenceContextDetails('prepared'):'');
+  const summary=(data?`<p class="oe-note">Referencia: ${esc(label)}.${prepared?.notes.length?' '+esc(prepared.notes.join(' ')):''}</p>`:'')+oralCoverageCard(data)+missing+oralAudioCard(a);
+  const detail=oralSectionTimeline(data,a&&!a.unreliable?a:null)+literalSummary+oralLiteralCard(data)+oralParagraphCard(data,a)+extra+(prefer&&prepared?.used?.length&&reference&&!confirmed?referenceContextDetails('prepared'):'');
+  report.innerHTML=summary+(exam&&detail?'<details class="exam-eval-details"><summary>Ver detalles de la comparación</summary>'+detail+'</details>':detail);
  }
  renderOral(null);
  if(!file){
