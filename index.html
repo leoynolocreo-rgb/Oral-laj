@@ -541,7 +541,15 @@ html[data-theme=dark] #schemaProseBar{--touch-surface:#181c22}
 .schema-node-title small{display:block;font-weight:400}
 .schema-paragraph[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px;font-weight:650}
 .tm-schema{margin-top:.45rem}
-.hub-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;margin:.5rem 0 1rem}
+.hub-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.3rem;margin:.5rem 0 1rem}
+@media(max-width:540px){html[data-theme] .hub-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#hubLawSlot[hidden]{display:none!important}.law-article[hidden],.law-topic-group[hidden]{display:none!important}
+.law-article{margin:.45rem 0;border:1px solid var(--studio-line);border-radius:.7rem;padding:.5rem .76rem}
+.law-article summary{cursor:pointer;min-height:44px;align-content:center}.law-topic-group>h4{margin:.85rem 0 .4rem}
+.law-article summary small{display:block;color:var(--studio-subtle);font-size:.77rem}
+.law-precept{white-space:pre-line;overflow-wrap:anywhere;line-height:1.55}.law-drill textarea{min-height:7rem}
+.law-source-link{color:inherit;text-underline-offset:.18em}.law-section-title{margin:.25rem 0}
+
 .hub-actions button{margin:0;min-height:44px;font-size:.81rem;padding:.3rem;overflow-wrap:anywhere}
 .hub-actions button[aria-pressed=true]{border:2px solid currentColor;font-weight:760}
 .hub-return{min-height:44px}
@@ -1816,7 +1824,7 @@ html[data-theme=dark] .boe-literal-text{background:#604820;color:#fff4d2}
 
 .oral-law-cotejo summary{cursor:pointer;font-weight:650}.oral-law-cotejo a{color:inherit;text-decoration:underline;text-underline-offset:.18em}
 .oral-law-cotejo article{border-inline-start:2px solid currentColor}.oral-law-cotejo p{overflow-wrap:anywhere}
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.92</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button><button type="button" id="studyMirrorToggle" onclick="switchStudyMirror()" aria-pressed="false" hidden>Activar espejo</button></div></header><div id="oralWorkspace" class="study-mirror-column"><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><aside id="studyMirrorRail" aria-label="Espejo fijo de estudio" hidden>
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.93</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button><button type="button" id="studyMirrorToggle" onclick="switchStudyMirror()" aria-pressed="false" hidden>Activar espejo</button></div></header><div id="oralWorkspace" class="study-mirror-column"><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><aside id="studyMirrorRail" aria-label="Espejo fijo de estudio" hidden>
  <div id="studyMirrorIdle"><video id="studyMirrorVideo" autoplay muted playsinline disablepictureinpicture disableremoteplayback aria-label="Vista en directo de la cámara frontal"></video></div>
  <div id="studyMirrorCapture" hidden></div>
  <small id="studyMirrorStatus" role="status" hidden></small>
@@ -3516,7 +3524,7 @@ function studioSettingsIcons(root){
  const glyphs=['ajustes','ink','spark','temario','exam','planning','temario','ink','schema','schema'];
  for(const [i,h] of [...root.querySelectorAll(':scope > section > h2')].entries())h.insertAdjacentHTML('afterbegin',studioIcon(glyphs[i]||'ajustes'));
 }
-function render(){restoreStudyMirrorPanels();roundRelease();queueMicrotask(()=>{loadTopicRoundThumbs();refreshFocusPoints();paintStudyMirror();});if(page!=='Cantes'&&guideClock)guideClockPause();if(page!=='Cantes')document.body?.classList?.remove('guided-immersive','mental-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); paintMainNavigation();let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>`; }if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){
+function render(){if(page!=='Cantes')lawPracticeStop();restoreStudyMirrorPanels();roundRelease();queueMicrotask(()=>{loadTopicRoundThumbs();refreshFocusPoints();paintStudyMirror();});if(page!=='Cantes'&&guideClock)guideClockPause();if(page!=='Cantes')document.body?.classList?.remove('guided-immersive','mental-immersive');if(voiceSession&&!voiceSession.stopping)stopVoice();if($('voicePlayer'))releaseVoicePlayers();syncOralTheme(); paintMainNavigation();let v=$('view'),plan=db.plans[week()]||[];if(v.dataset)v.dataset.page=page;if(page==='Inicio'){v.innerHTML=`<section><h2>${label()}</h2>${picker()}<h1>${plan.filter(x=>x.done).length} / ${plan.length||activeScenario().count}</h1><progress max="${plan.length||activeScenario().count}" value="${plan.filter(x=>x.done).length}"></progress><p>${topics.filter(t=>rec(t.id).seen&&rec(t.id).diff).length} de 150 temas clasificados</p><p>${db.logs.length} sesiones registradas · ${db.cantes.length} cantes</p><p>Próximo cante: <b>${labelDate(nextCante(today()))}</b>.</p>${savedGoals().due?`<p>Plazo de la vuelta: <b>${labelDate(savedGoals().due)}</b>.</p>`:''} <button onclick="page='Objetivos';render()">Fechas y vueltas</button><button class="primary" onclick="page='Planning';render()">Abrir planning</button></section>`; }if(page==='Objetivos'){v.innerHTML=goalHtml()}if(page==='Temario'){v.innerHTML=temarioView()}if(page==='Planning'){
  v.innerHTML='<section class="pl-simple-selector" aria-labelledby="planSimpleTitle"><h2 id="planSimpleTitle">Planning</h2><div id="plManualBody"></div></section>';
  const progressStart=window.oralStudyProgressStart();
  const w=selection||(progressStart>today()?weeklyKey(progressStart):week());
@@ -8350,9 +8358,9 @@ function commitDocEditor(){
 
 /* One topic, four actions. The existing study and recording state is not copied. */
 let topicHub=null;
-const hubLabels={schema:'Esquema',guide:'Estudio guiado',mental:'Esquema mental',exam:'Simulacro'};
+const hubLabels={schema:'Esquema',laws:'Tema en artículos',guide:'Estudio guiado',mental:'Esquema mental',exam:'Simulacro'};
 function activeTopicHub(){return page==='Cantes'&&topicHub?.id===$('ct')?.value?topicHub:null}
-function topicHubMarkup(){return `<div id="topicHub" hidden><button type="button" class="hub-return" onclick="leaveTopicHub()">‹ <span id="hubReturnLabel">Cantes semanales</span></button><div class="hub-actions" role="group" aria-label="Qué quieres hacer con el tema">${Object.entries(hubLabels).map(([id,label])=>`<button type="button" data-hub="${id}" aria-pressed="false" onclick="chooseTopicHub(this.dataset.hub)">${studioIcon(id)}<span>${label}</span></button>`).join('')}</div><div id="topicHubRounds"></div></div><div id="hubSchemaSlot" hidden></div><div id="hubPracticeSlot" hidden></div>`}
+function topicHubMarkup(){return `<div id="topicHub" hidden><button type="button" class="hub-return" onclick="leaveTopicHub()">‹ <span id="hubReturnLabel">Cantes semanales</span></button><div class="hub-actions" role="group" aria-label="Qué quieres hacer con el tema">${Object.entries(hubLabels).map(([id,label])=>`<button type="button" data-hub="${id}" aria-pressed="false" onclick="chooseTopicHub(this.dataset.hub)">${studioIcon(id==='laws'?'temario':id)}<span>${label}</span></button>`).join('')}</div><div id="topicHubRounds"></div></div><div id="hubSchemaSlot" hidden></div><div id="hubLawSlot" hidden></div><div id="hubPracticeSlot" hidden></div>`}
 function openTopicHub(id,from='Cantes'){
  if(!topics.some(t=>t.id===id)||voiceSession)return;
  topicHub={id,from,tab:'schema',groups:new Set(),bodies:new Set(),tapEdit:false};
@@ -8369,6 +8377,7 @@ function leaveTopicHub(){
  const h=activeTopicHub();if(!h||voiceSession)return;
  if(guidedActive)leaveGuided();
  if(mentalMode)closeMentalRoute();
+ lawPracticeStop();
  unmountHubSchema();
  topicHub=null;practiceOpen=false;practiceSection='';readingMode=false;
  if(h.from==='Temario'){page='Temario';render();$('tmCard-'+h.id)?.querySelector('button')?.focus({preventScroll:true});}
@@ -8423,6 +8432,8 @@ function paintHubOutline(el,card,h){
  $('hubReturnLabel').textContent=h.from==='Temario'?'Temario':cantesMode==='week'?'Cantes semanales':'Todo el temario';
  bar.querySelectorAll('[data-hub]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.hub===h.tab)));
  $('hubSchemaSlot').hidden=!editSchema;
+ const lawSlot=$('hubLawSlot');lawSlot.hidden=h.tab!=='laws';
+ if(h.tab==='laws')paintTopicLaws(h,lawSlot);else {lawPracticeStop();lawSlot.replaceChildren();delete lawSlot.dataset.topic;}
  el.hidden=true;el.replaceChildren();
  if(editSchema)mountHubSchema(h);else unmountHubSchema();
  paintHubExam();
@@ -11456,6 +11467,182 @@ async function oralBoeOpen(el){
  }).join('')+(rows.length>top.length?'<p>Se muestran las primeras '+top.length+' referencias de '+rows.length+'.</p>':'');
 }
 
+let lawPracticeAudio=null;
+const lawWords=value=>String(value||'').normalize('NFC').match(/[\p{L}\p{M}]+(?:[-’'][\p{L}\p{M}]+)*|\d+(?:[.,]\d+)*/gu)||[];
+const lawWordLabel=n=>n+' '+(n===1?'palabra':'palabras');
+function lawTextForRefs(t){
+ return t.replace(/\bL\.\s*E\.\s*C\.(?:\s*rim\.?)?/gi,m=>/rim/i.test(m)?'LECrim':'LEC')
+  .replace(/\b([CL])\.\s*([CEP])\.(?!\p{L})/giu,(_,a,b)=>a+b)
+  .replace(/\bL\.\s*O\.\s*P\.\s*J\./gi,'LOPJ');
+}
+function lawTopicCandidates(topic){
+ const all=sectionList(topic), proof=activeCotejo(topic)?.literalBoe||[];
+ const make=(key,title,paragraphs)=>{
+  const rows=new Map();
+  for(const [index,text] of paragraphs.entries()){
+   const norm=lawTextForRefs(text), found=[];
+   for(const r of oralBoeRefs(norm).values()){
+    const num=r.number.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    const m=norm.search(new RegExp(String.raw`(?<!\d)${num}(?!\d)`,'iu'));
+    found.push({r,at:m<0?0:m});
+   }
+   const lower=text.normalize('NFC').toLocaleLowerCase('es');
+   for(const [quote,law,number] of proof){
+    const at=lower.indexOf(quote.normalize('NFC').toLocaleLowerCase('es'));
+    if(at>=0)found.push({r:{law,number,article:'a'+number.replace(/\s+/g,''),sub:''},at,literal:true});
+   }
+   found.sort((a,b)=>a.at-b.at);
+   for(const {r,at,literal} of found){
+    const k=r.law+':'+r.article;
+    let x=rows.get(k);
+    if(!x){x={...r,number:r.sub?r.number.slice(0,-r.sub.length):r.number,parts:new Set(),hints:[],literal:false};x.sub='';rows.set(k,x);}
+    if(r.sub)x.parts.add(r.sub.slice(1));
+    x.literal||=!!literal;
+    if(x.hints.length<8&&x.hints.at(-1)?.index!==index)x.hints.push({index,text:norm,at});
+   }
+  }
+  return {key,title,rows:[...rows.values()].slice(0,150)};
+ };
+ if(!all.length){
+  const t=(db.texts?.[topic]||originalOcrForScan(topic)||'').trim();
+  return t?[make('full','Tema completo',t.split(/\n\s*\n/))]:[];
+ }
+ const roots=guidedSequence(topic,all);
+ return roots.map(id=>{
+  const n=all.find(x=>x.id===id);
+  if(!n)return null;
+  const seen=new Set(), paragraphs=[];
+  function append(host){
+   if(seen.has(host.id))return;seen.add(host.id);
+   for(const x of outlineLane(topic,host)){
+    if(x.child){if(!roots.includes(x.child.id)&&guideRootFor(topic,x.child.id,all,roots)===id)append(x.child)}
+    else {const info=docSourcePatchInfo(x.d,x.i);if(!docRowOmitted(x.d,x.i,info)){const text=shownDocText(info,x.d.rows[x.i]);if(text?.trim())paragraphs.push(text);}}
+   }
+  }
+  append(n);
+  return make(id,outlineShownLabel(topic,n),paragraphs);
+ }).filter(Boolean).filter(g=>g.rows.length);
+}
+function lawDevelopment(r,cite){
+ if(r.literal)return 'Fragmento literal en tus apuntes';
+ if(!cite)return '';
+ const words=oralFeatures(cite[2],true).terms;
+ for(const {text,at} of r.hints){
+  const span=text.slice(Math.max(0,at-155),at+510);
+  const marker=/\b(?:según|conforme|dispone|establece|prevé|exige|regula|determina|prescribe|señala|preceptúa|de acuerdo con)\b/i.test(span);
+  const idea=oralFeatures(span,true).terms;
+  const matches=[...idea].filter(w=>words.has(w)).length;
+  if((marker&&matches>=5&&matches/Math.max(1,idea.size)>=.19)||(matches>=9&&matches/Math.max(1,idea.size)>=.35))return 'Desarrollado en este epígrafe';
+ }
+ return r.hints.length>=2?'Citado varias veces en este epígrafe':'';
+}
+async function paintTopicLaws(h,slot){
+ if(slot.dataset.topic===h.id&&slot.childElementCount)return;
+ slot.dataset.topic=h.id;
+ slot.innerHTML='<section><h3 class="law-section-title">Tema en artículos</h3><p role="status">Buscando artículos en tus apuntes…</p></section>';
+ if(!outlinesInMemory.has(h.id))await fetchAutomaticSections(h.id);
+ if(!slot.isConnected||activeTopicHub()!==h||h.tab!=='laws')return;
+ const blocks=lawTopicCandidates(h.id);
+ const needed=[...new Set(blocks.flatMap(g=>g.rows.map(r=>r.law)))];
+ const snapshots=Object.fromEntries(await Promise.all(needed.map(async law=>[law,await oralBoeLoad(law)])));
+ if(!slot.isConnected||activeTopicHub()!==h||h.tab!=='laws')return;
+ const all=blocks.flatMap(g=>g.rows);
+ if(!all.length){slot.innerHTML='<section><h3 class="law-section-title">Tema en artículos</h3><p>No se han identificado artículos con suficiente seguridad en los apuntes de este tema.</p></section>';return;}
+ const rows=new Map();let support=0,secondary=0;
+ const groups=blocks.map(g=>'<section class="law-topic-group"><h4>'+esc(g.title)+'</h4>'+g.rows.map(r=>{
+  const hit=snapshots[r.law]?.articulos[r.article];
+  const why=lawDevelopment(r,hit);
+  const key='law-'+(rows.size+1);
+  rows.set(key,{...r,hit});
+  if(why)support++;else secondary++;
+  return '<details class="law-article" '+(!why?'data-law-secondary hidden ':'')+'data-law-key="'+key+'" ontoggle="lawToggleCard(this)"><summary><strong>'+esc(oralBoeLabel(r))+'</strong>'+(hit?' · '+esc(lawWordLabel(lawWords(hit[2]).length)):'')+'<small>'+esc(why||'Mención en tus apuntes')+(r.parts.size?' · apartados citados: '+esc([...r.parts].join(', ')):'')+'</small></summary><div data-law-body></div></details>';
+ }).join('')+'</section>').join('');
+ slot.lawRows=rows;
+ slot.innerHTML='<section><div class="row"><h3 class="law-section-title">Tema en artículos</h3>'+(secondary?'<button type="button" aria-pressed="false" onclick="toggleTopicLawMentions(this)">Ver también menciones ('+secondary+')</button>':'')+'</div><p><small>En el orden de tus apuntes. Texto consolidado consultado el 10/12/2026; el enlace abre el BOE vigente.</small></p>'+(support?'':'<p>No se confirmó un desarrollo en los apuntes. Puedes abrir las referencias detectadas.</p>')+'</section>'+groups;
+ for(const g of slot.querySelectorAll('.law-topic-group'))g.hidden=!g.querySelector('.law-article:not([hidden])');
+}
+function toggleTopicLawMentions(b){
+ const show=b.getAttribute('aria-pressed')!=='true';
+ b.setAttribute('aria-pressed',String(show));const slot=$('hubLawSlot'), n=slot.querySelectorAll('[data-law-secondary]').length;
+ b.textContent=(show?'Ocultar menciones':'Ver también menciones')+' ('+n+')';
+ for(const d of slot.querySelectorAll('[data-law-secondary]')){if(!show&&d.open){d.open=false;if(lawPracticeAudio?.card===d)lawPracticeStop();}d.hidden=!show;}
+ for(const g of slot.querySelectorAll('.law-topic-group'))g.hidden=!g.querySelector('.law-article:not([hidden])');
+}
+function lawToggleCard(d){
+ if(!d.isConnected)return;
+ if(!d.open){if(lawPracticeAudio?.card===d)lawPracticeStop();return;}
+ const r=$('hubLawSlot')?.lawRows?.get(d.dataset.lawKey);if(!r)return;
+ const body=d.querySelector('[data-law-body]');
+ if(body.childElementCount)return;
+ const hit=r.hit,url='https://www.boe.es/buscar/act.php?id='+oralBoeLaws[r.law]+(hit?'#'+encodeURIComponent(hit[0]):'');
+ body.innerHTML=(hit?'<h5>'+esc(hit[1])+'</h5><p class="law-precept">'+esc(hit[2])+'</p><div class="row"><button type="button" class="primary" onclick="lawPracticeStart(this)">Practicar de memoria</button>':'<p>No está en la copia disponible. Consulta el texto oficial.</p><div class="row">')+
+  '<a class="law-source-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Abrir en el BOE</a></div>';
+}
+function lawPracticeStart(b){
+ const card=b.closest('.law-article'),body=card.querySelector('[data-law-body]');
+ const r=$('hubLawSlot')?.lawRows?.get(card.dataset.lawKey);
+ if(!r?.hit)return;
+ if(lawPracticeAudio)lawPracticeStop();
+ card.classList.add('law-drill');
+ body.innerHTML='<h5>'+esc(r.hit[1])+' · '+esc(lawWordLabel(lawWords(r.hit[2]).length))+'</h5>'+
+  '<label>Lo que recuerdas<textarea rows="5" maxlength="45000" data-law-attempt placeholder="Dilo con el dictado o escríbelo sin mirar"></textarea></label><div class="row">'+
+  '<button type="button" class="primary" onclick="lawPracticeCheck(this)">Comprobar literalidad</button>'+
+  (VoiceRecognition?'<button type="button" onclick="lawPracticeDictate(this)">Dictar</button>':'')+
+  '<button type="button" onclick="lawPracticeBack(this)">Volver al texto</button></div><p data-law-status role="status"></p><div data-law-result></div>';
+ if(VoiceRecognition)body.insertAdjacentHTML('beforeend','<small>El dictado del navegador puede procesar tu voz en línea. Oral LAJ no guarda audio ni este ejercicio.</small>');
+ body.querySelector('button').focus({preventScroll:true});
+}
+function lawPracticeBack(b){
+ const card=b.closest('.law-article');if(lawPracticeAudio?.card===card)lawPracticeStop();
+ card.classList.remove('law-drill');card.querySelector('[data-law-body]').replaceChildren();lawToggleCard(card);
+ card.querySelector('[data-law-body] button')?.focus({preventScroll:true});
+}
+function lawPracticeStop(){
+ const s=lawPracticeAudio;lawPracticeAudio=null;
+ try{s?.rec.abort()}catch{}
+ if(s?.button?.isConnected)s.button.textContent='Dictar';
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lawPracticeStop()});
+function lawPracticeDictate(button){
+ const card=button.closest('.law-article');
+ if(lawPracticeAudio?.card===card){try{lawPracticeAudio.rec.stop()}catch{lawPracticeStop()}return;}
+ if(lawPracticeAudio)lawPracticeStop();
+ const field=card.querySelector('[data-law-attempt]'),status=card.querySelector('[data-law-status]');
+ let rec;try{rec=new VoiceRecognition()}catch{status.textContent='Dictado no disponible. Usa el micrófono del teclado o escribe.';return;}
+ const cur={card,button,rec},base=field.value.trim();
+ lawPracticeAudio=cur;rec.lang='es-ES';rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=1;
+ rec.onresult=e=>{
+  if(lawPracticeAudio!==cur||!card.isConnected)return;
+  const more=Array.from(e.results||[]).filter(x=>x.isFinal).map(x=>x[0]?.transcript||'').join(' ').trim();
+  field.value=[base,more].filter(Boolean).join(' ').slice(0,45000);
+ };
+ rec.onend=()=>{if(lawPracticeAudio===cur){lawPracticeAudio=null;button.textContent='Dictar';status.textContent=field.value.trim()?'Dictado listo para comprobar.':'No se captó texto.';}};
+ rec.onerror=()=>{if(lawPracticeAudio===cur){status.textContent='El dictado se interrumpió. Puedes corregir el texto o dictar otro tramo.';lawPracticeStop();}};
+ try{rec.start();button.textContent='Detener dictado';status.textContent='Escuchando…';}
+ catch{lawPracticeStop();status.textContent='No se pudo abrir el micrófono.';}
+}
+function lawLiteralResult(reference,attempt){
+ const expected=lawWords(reference), heard=lawWords(attempt),aa=expected.map(x=>x.toLocaleLowerCase('es')),bb=heard.map(x=>x.toLocaleLowerCase('es'));
+ let index=0;
+ while(index<aa.length&&index<bb.length&&aa[index]===bb[index])index++;
+ const exact=index===aa.length&&index===bb.length;
+ if(aa.length*bb.length>16e6)return {exact,index,expected,heard,matched:null};
+ let one=new Uint16Array(bb.length+1),two=new Uint16Array(bb.length+1);
+ for(const a of aa){for(let j=1;j<=bb.length;j++)two[j]=a===bb[j-1]?one[j-1]+1:Math.max(one[j],two[j-1]);[one,two]=[two,one];}
+ return {exact,index,expected,heard,matched:one[bb.length]};
+}
+function lawPracticeCheck(b){
+ const card=b.closest('.law-article'),r=$('hubLawSlot')?.lawRows?.get(card.dataset.lawKey);
+ if(!r?.hit)return;
+ const status=card.querySelector('[data-law-status]'),field=card.querySelector('[data-law-attempt]'),out=card.querySelector('[data-law-result]');
+ if(lawPracticeAudio?.card===card){status.textContent='Detén el dictado antes de comprobar.';return;}
+ if(!lawWords(field.value).length){status.textContent='Dicta o escribe el artículo antes de comprobar.';return;}
+ const x=lawLiteralResult(r.hit[2],field.value);status.textContent='';
+ out.innerHTML=x.exact?'<p role="status"><strong>Coincide palabra por palabra.</strong> '+esc(lawWordLabel(x.expected.length))+'.</p>':
+  '<div role="status">'+(x.matched===null?'':'<p><strong>'+x.matched+' de '+x.expected.length+' palabras</strong> en el mismo orden. '+(x.expected.length-x.matched)+' no coinciden y '+(x.heard.length-x.matched)+' se añadieron o cambiaron.</p>')+
+  '<p><strong>Primer cambio, palabra '+(x.index+1)+':</strong> '+esc(x.expected.slice(x.index,x.index+6).join(' ')||'fin del artículo')+'<br>En tu texto: '+esc(x.heard.slice(x.index,x.index+6).join(' ')||'fin de tu intento')+'</p><small>Mayúsculas y puntuación no cuentan. Revisa posibles errores de dictado.</small></div>';
+ out.insertAdjacentHTML('beforeend','<details><summary>Ver el texto oficial</summary><p class="law-precept">'+esc(r.hit[2])+'</p></details>');
+}
 function speechNorm(s){return String(s||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC')}
 function spokenWords(s){return speechNorm(s).match(/[a-z]+|\d+/g)||[]}
 const evaluationStopWords=new Set('a al algo ante aqui asi bajo bien cada como con contra cual cuando de del desde donde durante e el ella ellos en entre era es esa ese eso esta este esto fue ha han hasta hay la las le les lo los mas me mi mientras mucha muy nada ni no nos o otra otro para pero por porque pues que se sea ser si sin sobre son su sus tal tan te tiene toda todo tras tu u un una uno unos unas y ya'.split(' '));
