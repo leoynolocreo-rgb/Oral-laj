@@ -1783,7 +1783,19 @@ html[data-theme=light] .exam-feedback-laws[data-exam-flagged=true]{border-color:
  .pl-mode-cover h2{margin:.25rem 0}.pl-mode-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.5rem .85rem}
  .pl-mode-fields label{min-width:0}.pl-mode-fields input{width:100%;box-sizing:border-box}
  .pl-mode-check{display:flex;gap:.45rem;align-items:center;margin:.7rem 0}.pl-mode-check input{width:auto;margin:0}.pl-mode-result details{margin:.65rem 0}
-</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.89</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button><button type="button" id="studyMirrorToggle" onclick="switchStudyMirror()" aria-pressed="false" hidden>Activar espejo</button></div></header><div id="oralWorkspace" class="study-mirror-column"><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><aside id="studyMirrorRail" aria-label="Espejo fijo de estudio" hidden>
+#practiceCard[data-plain-reading][data-guide-has-source]:not([data-reading-input]) :is(#guideReadWrite,.guide-read-head,#voiceStart,#voiceAudioOnly,#voicePrivacy,#readingSavedAudio){display:none!important}
+#practiceCard[data-plain-reading] #guideReadCards{max-height:min(56vh,38rem)}
+.tm-page .tm-hero{min-height:0;padding:clamp(.65rem,2vw,1.05rem);margin-block-end:.6rem;gap:.45rem;align-items:center}
+.tm-page .tm-hero h2{font-size:clamp(1.45rem,3vw,2.1rem);letter-spacing:-.03em}
+.tm-page #tmMetric[hidden]{display:none!important}.tm-audio-link{font:inherit;color:inherit;text-underline-offset:.2em;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px}
+.tm-page .tm-cardhead{margin-bottom:0}.tm-page .tm-topic-heading h3{margin:.12rem 0}.tm-page .tm-topic-heading .difficulty-pill{font-size:.77rem}
+.tm-page .tm-topic-tools{margin-top:.3rem}.tm-page .tm-topic-tools summary{font-size:.79rem;min-height:36px;display:list-item;align-content:center;cursor:pointer}
+.tm-page .tm-topic-tools:not([open]) .tm-fields{display:none}.tm-page .tm-topic-tools[open] .tm-fields{margin-top:.4rem}
+.tm-page .tm-search{padding:.55rem .65rem}.tm-page .tm-search label{font-size:.82rem;margin-block:0 .2rem}
+.oral-next-steps li+li{margin-top:.45rem}
+.oral-law-cotejo summary{cursor:pointer;font-weight:650}.oral-law-cotejo a{color:inherit;text-decoration:underline;text-underline-offset:.18em}
+.oral-law-cotejo article{border-inline-start:2px solid currentColor}.oral-law-cotejo p{overflow-wrap:anywhere}
+</style><header class="studio-head"><div class="studio-head-inner"><div class="studio-brand"><span class="studio-mark"><svg class="studio-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4l5 2a9 9 0 0 1 8 0l5-2v7.5a9 9 0 0 1-9 9 9 9 0 0 1-9-9V4Z"/><circle cx="8.1" cy="11.5" r="2.2"/><circle cx="15.9" cy="11.5" r="2.2"/><path d="m10.7 15.8 1.3 1.4 1.3-1.4"/></svg></span><div><h1>Oral LAJ</h1><small class="theme-caption">Preparación del segundo ejercicio · 2.90</small></div></div><button id="themeToggle" class="theme-toggle" onclick="toggleOralTheme()" aria-label="Cambiar a modo claro">Modo claro</button><button type="button" id="studyMirrorToggle" onclick="switchStudyMirror()" aria-pressed="false" hidden>Activar espejo</button></div></header><div id="oralWorkspace" class="study-mirror-column"><main><nav id="nav" aria-label="Menú principal"></nav><nav id="subnav" aria-label="Opciones de la sección" hidden></nav><div id="view"></div></main><aside id="studyMirrorRail" aria-label="Espejo fijo de estudio" hidden>
  <div id="studyMirrorIdle"><video id="studyMirrorVideo" autoplay muted playsinline disablepictureinpicture disableremoteplayback aria-label="Vista en directo de la cámara frontal"></video></div>
  <div id="studyMirrorCapture" hidden></div>
  <small id="studyMirrorStatus" role="status" hidden></small>
@@ -3240,10 +3252,9 @@ function temarioView(){
  const group=temarioScope();
  return `<div class="tm-page">
   <section class="tm-hero" data-subject="${filter}" aria-labelledby="temarioTitle">
-    ${studioOrbit()}<div><p class="tm-eyebrow">${studioIcon('temario')} TU BIBLIOTECA</p><div class="oral-help-heading"><h2 id="temarioTitle">Mi temario</h2>${oralHelp('temario')}</div></div>
-    <div class="tm-metric" id="tmMetric">${temarioMetric(group)}</div>
+    <div class="oral-help-heading"><h2 id="temarioTitle">Temario</h2>${oralHelp('temario')}</div>
+    <div class="tm-metric" id="tmMetric" hidden>${temarioMetric(group)}</div><a class="tm-audio-link" href="./seguir.html">Audiolectura</a>
   </section>
-  <div class="tm-follow"><a href="./seguir.html">Audiolectura</a>${oralHelp('audio')}</div>
   <div class="tm-subjects" role="group" aria-label="Materias">
     ${subjects.map((m,i)=>`<button type="button" class="tm-subject" data-subject="${i}" aria-pressed="${filter===i}" onclick="setTemarioSubject(${i})"><span>${esc(m)}</span><small>${topics.filter(t=>t.i===i).length} temas</small></button>`).join('')}
   </div>
@@ -3276,13 +3287,12 @@ function temarioCards(group){
   const rounds=Number.isFinite(+r.rounds)?Math.max(0,+r.rounds):0;
   const lastDate=typeof r.last==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.last)&&Number.isFinite(Date.parse(r.last+'T12:00:00'))?nice(r.last):'';
   return `<article class="tm-card" id="tmCard-${t.id}" data-subject="${t.i}" aria-labelledby="tmTitle-${t.id}">
-   ${observedDifficultyHtml(t.id)}
-   <div class="tm-cardhead"><div class="tm-topic-heading"><h3 id="tmTitle-${t.id}">Tema ${t.n}</h3><p>${rounds===0?'Sin vueltas registradas':rounds+(rounds===1?' vuelta':' vueltas')}${lastDate?' · Última: '+esc(lastDate):''}</p></div>
+   <div class="tm-cardhead"><div class="tm-topic-heading"><h3 id="tmTitle-${t.id}">Tema ${t.n}</h3>${diff?difficultyPill(t):''}</div>
    <button type="button" class="tm-practice" onclick="practiceFromTemario('${t.id}')" aria-label="Abrir tema ${t.n} de ${esc(t.m)}">Abrir tema ${studioIcon('arrow')}</button></div>
-   <div class="tm-fields">
+   <details class="tm-topic-tools"><summary>Valoración e historial</summary><div class="tm-fields">
      <label>Lo he visto<select aria-label="Lo he visto, tema ${t.n}" onchange="rateTemario('${t.id}','seen',this)"><option value="0">Sin indicar</option>${TM_SEEN.map(([n,v])=>`<option value="${n}" ${n===seen?'selected':''}>${v}</option>`).join('')}</select></label>
      <label>Dificultad<select class="diff-select" data-diff="${diff}" aria-label="Dificultad, tema ${t.n}" onchange="rateTemario('${t.id}','diff',this)">${opt(TM_DIFF,diff)}</select></label>
-   </div>${roundDropdown(t.id)}
+   </div>${observedDifficultyHtml(t.id)}${roundDropdown(t.id)}</details>
   </article>`;
  }).join('');
 }
@@ -3304,6 +3314,8 @@ function rateTemario(id,key,control){
  if(value!==0&&!allowed.some(([n])=>n===value))return;
  change(id,key,value);
  if(key==='diff')control.dataset.diff=String(value);
+ const card=$('tmCard-'+id),t=topics.find(x=>x.id===id),heading=card?.querySelector('.tm-topic-heading');
+ if(heading&&t){heading.querySelector('.difficulty-pill')?.remove();if(Number(rec(id).diff))heading.insertAdjacentHTML('beforeend',difficultyPill(t));}
  $('tmMetric').innerHTML=temarioMetric();
 }
 function practiceFromTemario(id){return openTopicHub(id,'Temario');}
@@ -4651,7 +4663,7 @@ function practiceView(){
    <div class="study-actions cante-save" id="practiceSave"><button class="primary" onclick="recordPractice(false)">Guardar cante</button></div>
    <button id="readingRecord" type="button" class="primary reading-main" onclick="readingCommit()" hidden>Guardar como referencia</button>
    <details class="exam-audio-import"><summary>Usar una grabación de Archivos</summary><label>Audio del cante <input id="examAudioFile" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.mp4,.ogg,.webm" onchange="paintCanteEvalButton()"></label><small>Se analiza en este dispositivo. El archivo sigue en Archivos.</small></details>
-   <div class="exam-reference"><label>Comparar con <select id="examReferenceChoice" onchange="paintExamRoundButton()"><option value="prepared">Mi material evaluable (si existe)</option><option value="base">Texto OCR</option></select></label><small>La nota compara tu transcripción con esta referencia. Si faltó texto en el dictado, puedes corregirlo o señalarlo en el cotejo.</small></div>
+   <details class="exam-reference"><summary>Cambiar referencia</summary><label>Comparar con <select id="examReferenceChoice" onchange="paintExamRoundButton()"><option value="prepared">Mi material evaluable (si existe)</option><option value="base">Texto OCR</option></select></label><small>Primero se usa tu material evaluable; si no existe, tus apuntes OCR.</small></details>
    <button id="canteEvaluate" type="button" class="cante-evaluate" onclick="openCanteEvaluation()" hidden>Evaluar esta toma</button>
    <div id="result" role="status"></div>
    <div id="canteAfterSave" hidden><button type="button" onclick="showCantePicker()">Volver al esquema</button><button type="button" id="canteNextPart" onclick="openNextCantePart()" hidden>Siguiente epígrafe</button><button type="button" id="readingMemory" onclick="startMemoryFromReading()" hidden>Cantar el tema completo</button></div>
@@ -7189,7 +7201,7 @@ function revealGuideReadingText(){
 function updateGuideReadingInput(){
  const card=$('practiceCard'),t=$('transcript');if(!card||!t)return;
  const guided=shouldShowGuidedRead(), hasText=!!t.value.trim(), explicit=guideReadEditorKey===practiceDraftId();
- card.toggleAttribute('data-plain-reading',guided);card.toggleAttribute('data-reading-input',guided&&(hasText||explicit));
+ card.toggleAttribute('data-plain-reading',guided);card.toggleAttribute('data-guide-has-source',guided&&!!guidedBaseText());card.toggleAttribute('data-reading-input',guided&&(hasText||explicit));
  const reveal=$('guideReadWrite');if(reveal)reveal.hidden=!guided||hasText||explicit||!!voiceSession;
  if(guided){
   const base=guidedReferenceMode()==='ocr';
@@ -9863,9 +9875,9 @@ function tickGuidedRep(){
  if(seconds>=300){
   if(owl.dataset.owl!=='impatient'){
    owl.dataset.owl='impatient';
-   nudge.textContent='¿Cinco minutos sin marcar la vuelta? Venga, si ya la has dicho, márcala.';
+   nudge.textContent='Ya van cinco minutos. Si la idea sale sin mirar, prueba a cantarla.';
   }
- }else if(seconds>=guidedRepPromptSeconds&&!nudge.textContent)nudge.textContent='¿Ya la has dicho sin mirar? Marca la vuelta cuando acabes. Si aún estás con ella, sigue a tu ritmo.';
+ }else if(seconds>=guidedRepPromptSeconds&&!nudge.textContent)nudge.textContent='Si ya te sale sin mirar, puedes empezar el cante.';
 }
 
 function guidedState(){
@@ -10625,7 +10637,7 @@ function paintGuidedPanel(){
  const passed=g.ids.filter(id=>Number.isFinite(g.results?.[id])).length;
  card.toggleAttribute('data-guide-take',g.step==='attempt'&&!!(g.captured||voiceDraft()));
  const step=['reading','repeat','attempt'].indexOf(g.step);
- const phases=['Preparar referencia','Repetir sin mirar','Cante de memoria'];
+ const phases=['Lee el epígrafe','Repite sin mirar','Canta de memoria'];
  const head=`<div class="guide-top"><div><h3 id="guidedTitle" class="guide-phase" tabindex="-1">${g.step==='done'?'Sesión terminada':phases[step]}</h3>
  ${g.step==='done'?'':`<p>Paso ${step+1}/3 · Epígrafe ${g.index+1} de ${g.ids.length}</p>`}</div><div class="guide-tools"><button id="guideEdit" type="button" onclick="openGuideOutline()">Ver esquema</button><button type="button" aria-label="${g.step==='done'?'Volver al esquema':'Salir y continuar luego'}" onclick="leaveGuided()">${g.step==='done'?'Volver':'Salir'}</button></div></div>`;
  const progress=$('guidedProgress'), foot=$('guidedFooter');
@@ -10640,20 +10652,18 @@ function paintGuidedPanel(){
  const captured=g.step==='attempt'&&!!(g.captured||voiceDraft());
  const arrow=(p,prev)=>p?`<button ${prev?'id="guidePrev"':'id="guideNext"'} type="button" aria-label="${prev?'Anterior: ':'Ir a: '}${esc(p.label)}" data-part="${esc(p.id)}" onclick="${!prev&&captured?'guidedNext('+(!r?.passed)+')':'goToGuidedPart(this.dataset.part)'}" ${voiceSession?'disabled':''}>${prev?'← Anterior':'Siguiente →'}<small>${esc(labelPart(p)+': '+p.label)}</small></button>`:
   !prev&&captured?`<button id="guideNext" type="button" onclick="guidedNext(${!r?.passed})">Terminar sesión →</button>`:'<span></span>';
- const path=(g.step==='attempt'&&parent?`<small>Dentro de: ${esc(parent.label)}</small>`:'')+guidePinnedParagraph();
+ const path=g.step==='attempt'&&parent?`<small>Dentro de: ${esc(parent.label)}</small>`:'';
  progress.innerHTML=head+`${path?`<div class="guide-path">${path}</div>`:''}
  <div class="guide-arrows" role="group" aria-label="Moverse por el esquema">${arrow(previous,true)}${arrow(next,false)}</div>`;
  if(g.step==='reading'){
-  progress.innerHTML+=owlMessage('read','<b>Primero, lee el epígrafe entero.</b> Quédate con lo esencial. Los subepígrafes solo cuentan si has marcado su contenido como evaluable o lo incluyes en tu referencia.','live');
+  progress.innerHTML+=owlMessage('read','<b>Lee el epígrafe entero.</b> Usaré tus apuntes como referencia si no has guardado otra.','live');
   paintGuidedReadPreview();updateGuideReadingInput();
   foot.innerHTML='';
   return;
  }
  if(g.step==='repeat'){
-  const reps=g.reps||0;
-  foot.innerHTML=`${owlMessage('repeat',reps?'<b>Otra vuelta, si te hace falta.</b> Repítelo hasta que puedas decirlo sin mirar.':'<b>Ahora, sin mirar.</b> Dilo en voz alta, de principio a fin. Marca la vuelta cuando acabes.','round')}<p><b>${reps}</b> ${reps===1?'vuelta':'vueltas'} sin mirar.</p>
-   <div class="guide-checks guide-open-reps"><button id="guideRep" type="button" onclick="guidedMark()">✓ He repetido una vez más</button><button type="button" class="primary" onclick="guidedReady()">Ya estoy lista para grabar</button></div>
-   ${g.laps?.length?`<details class="guide-compact"><summary>Tiempo de cada vuelta</summary><ol start="${Math.max(1,g.reps-g.laps.length+1)}">${g.laps.map(t=>`<li>${guidedTimeLabel(t)}</li>`).join('')}</ol>${observedDifficultyHtml($('ct').value)}</details>`:''}`;tickGuidedRep();return;
+  foot.innerHTML=`${owlMessage('repeat','<b>Sin mirar.</b> Repítelo las veces que necesites. No tienes que marcar cada vuelta.','round')}
+   <button id="guideRep" type="button" class="primary" onclick="guidedReady()">Pasar al cante</button>`;tickGuidedRep();return;
  }
  const prompt='Ahora canta el epígrafe completo';
  const result=r?.noCriteria?'No quedan ideas evaluables en esta referencia.':
@@ -10664,12 +10674,12 @@ function paintGuidedPanel(){
  const canRetake=captured&&!!voiceDraft();
  const commands=(captured&&!r?'<button type="button" class="primary" onclick="evaluateGuided()">Comparar con mi lectura</button>':'')+
   (canRetake?'<button type="button" onclick="prepareVoiceRetake()">Regrabar cante</button>':'');
- const extras=details+coachAdjustmentButton()+
+ const extras=details+
   '<button type="button" onclick="guidedRepeatAgain()">Repetir sin grabar</button>'+
   (!captured&&VoiceRecognition&&navigator.mediaDevices?.getUserMedia&&globalThis.MediaRecorder?'<button type="button" onclick="startVoice(false)">Solo audio</button>':'')+
   (!captured&&!next?'<button type="button" onclick="guidedNext(true)">Terminar sin grabar</button>':'');
- foot.innerHTML=`<div id="guidedResult" class="guide-status" aria-live="polite"></div>${commands?'<div class="row">'+commands+'</div>':''}${extras?`<details class="guide-compact"><summary>${r&&!r.noCriteria?'Ver comparación':'Más'}</summary>${extras}</details>`:''}`;
-
+ foot.innerHTML=`<div id="guidedResult" class="guide-status" aria-live="polite"></div>${commands?'<div class="row">'+commands+'</div>':''}${r?.missing?.length?`<p class="guide-status"><strong>Revisa si faltó esta idea:</strong> ${esc(r.missing[0])}</p>`:''}${r?oralLegalCard($('transcript').value,guidedFilteredSource(guidedBaseText(),guidedMarkedParagraphs())):''}${extras?`<details class="guide-compact"><summary>${r&&!r.noCriteria?'Ver comparación':'Más'}</summary>${extras}</details>`:''}`;
+ if(r)oralBoeSession(foot.querySelector('.oral-law-cotejo'),$('transcript').value,guidedFilteredSource(guidedBaseText(),guidedMarkedParagraphs()));
 }
 
 /* Photos are kept in a separate local store, never in the route text or synced state. */
@@ -11245,11 +11255,98 @@ function evaluationView(){
  <p>Usa la transcripción del cuadro de arriba. Para las pausas, se usa el audio de este cante o el archivo que elijas aquí.</p>
  <label>Grabación (opcional) <input id="evalAudio" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.mp4,.ogg,.webm"></label>
  <details><summary>Cambiar el texto de referencia</summary><label>Fuente de comparación <select id="evalReferenceMode"><option value="prepared">Mi selección leída</option><option value="base">Usar OCR o texto editado expresamente</option></select></label><label>Texto de referencia alternativo <textarea id="evalSource" placeholder="Pega aquí un fragmento o la versión que quieras usar. Si lo dejas vacío, uso la fuente elegida arriba."></textarea></label><small>La evaluación usa el texto exacto que esté en ese momento. Este texto alternativo no modifica tus apuntes.</small></details>
- <p><small>Para un epígrafe se usa solo su fragmento. La nota orientativa mide cobertura, y el gráfico de literalidad se calcula por frases. No es una corrección jurídica.</small></p>
+ <p><small>Nota orientativa de cobertura. El cotejo de citas con el BOE se abre en el resultado.</small></p>
  <button id="evalButton" class="primary" onclick="evaluateCante()">Evaluar sin registrar</button>
  <div id="evalStatus" role="status"></div><div id="evalReport"></div>
  </section>`
 }
+/* Local evidence only. No audio, notes or transcript leave the device. */
+const oralBoeLaws={
+ LEC:'BOE-A-2000-323', CC:'BOE-A-1889-4763', LECRIM:'BOE-A-1882-6036',
+ LOPJ:'BOE-A-1985-12666', CP:'BOE-A-1995-25444', CE:'BOE-A-1978-31229'
+};
+const oralBoeCache=new Map();
+const oralBoeNormalize=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\u00a0/g,' ');
+function oralBoeRefs(text){
+ const pat=String.raw`\b(?:arts?\.?|articulos?)\s+((?:\d{1,4}(?:\.\d+)*(?:\s*(?:bis|ter|quater|quinquies|sexies|septies|octies|nonies|decies))?)(?:\s*(?:,\s*|\s+y\s+|\s+e\s+|\s+a\s+|[–-]\s*)\d{1,4}(?:\.\d+)*(?:\s*(?:bis|ter|quater|quinquies|sexies|septies|octies|nonies|decies))?){0,12})(?:\s+(?:de la |del |de )?)?(lecrim|lec\s*rim|ley de enjuiciamiento criminal|ley de enjuiciamiento civil|lec|codigo civil|c\.?\s*c\.?|ley organica del poder judicial|lopj|codigo penal|c\.?\s*p\.?|constitucion(?: espanola)?|ce)\b`;
+ const names={'lecrim':'LECRIM','leydeenjuiciamientocriminal':'LECRIM','leydeenjuiciamientocivil':'LEC','lec':'LEC','codigocivil':'CC','cc':'CC','leyorganicadelpoderjudicial':'LOPJ','lopj':'LOPJ','codigopenal':'CP','cp':'CP','constitucion':'CE','constitucionespanola':'CE','ce':'CE'};
+ const refs=new Map(), raw=String(text||'').slice(0,280000), normal=oralBoeNormalize(raw);
+ for(const m of normal.matchAll(new RegExp(pat,'g'))){
+  const law=names[m[2].replace(/[^a-z]/g,'')];if(!law)continue;
+  const nums=[...m[1].matchAll(/(\d{1,4})(\.\d+(?:\.\d+)*)?(?:\s*(bis|ter|quater|quinquies|sexies|septies|octies|nonies|decies))?/g)];
+  const range=nums.length===2&&/^\s*(?:a|[-–])\s*$/.test(m[1].slice(nums[0].index+nums[0][0].length,nums[1].index));
+  const values=range&&nums.every(x=>!x[2]&&!x[3])&&+nums[1][1]-+nums[0][1]<=12&&+nums[1][1]>+nums[0][1]
+    ?Array.from({length:+nums[1][1]-+nums[0][1]+1},(_,i)=>['',String(+nums[0][1]+i),'','']):nums;
+  const context=raw.slice(Math.max(0,m.index-135),m.index+m[0].length+220).trim();
+  for(const n of values){
+   const number=n[1]+(n[3]?' '+n[3]:'')+(n[2]||''),article='a'+n[1]+(n[3]||'');
+   const key=law+':'+number;
+   if(!refs.has(key))refs.set(key,{law,number,article,sub:n[2]||'',context});
+  }
+ }
+ return refs;
+}
+function oralBoeLabel(r){return 'Art. '+r.number+' '+(r.law==='LECRIM'?'LECrim':r.law)}
+function oralLegalCard(transcript,source){
+ if(!transcript)return '';
+ const expected=oralBoeRefs(source),spoken=oralBoeRefs(transcript);
+ const missing=[...expected].filter(([k,r])=>!spoken.has(k)&&!(r.sub&&spoken.has(r.law+':'+r.number.slice(0,-r.sub.length))));
+ const common=[...expected].filter(([k])=>spoken.has(k));
+ const whole=[...new Map([...common,...missing,...expected,...spoken]).values()];
+ if(!whole.length)return '';
+ const count=missing.length;
+ return '<details class="oe-panel oral-law-cotejo" ontoggle="if(this.open)oralBoeOpen(this)"><summary>Artículos y BOE'+(count?' · '+count+' sin cita explícita detectada':'')+'</summary>'+
+ '<p>Se compara lo que aparece en el texto. Una cita no detectada no demuestra una omisión: puedes haber explicado la idea sin nombrar el número, o el dictado puede no haberlo captado.</p>'+
+ (count?'<p><strong>Revisa:</strong> '+missing.slice(0,12).map(([,r])=>esc(oralBoeLabel(r))).join(', ')+(count>12?' y '+(count-12)+' más':'')+'.</p>':'')+
+ '<div class="oral-law-results" aria-live="polite"></div></details>';
+}
+function oralBoeSession(el,transcript,source){
+ if(!el)return;
+ const e=oralBoeRefs(source), h=oralBoeRefs(transcript);
+ const rows=[...new Set([...e.keys(),...h.keys()])].map(k=>{
+  const r=e.get(k)||h.get(k), alt=r.sub&&h.get(r.law+':'+r.number.slice(0,-r.sub.length));
+  return {...r,ref:e.get(k),heard:h.get(k),partial:e.has(k)&&!h.has(k)&&alt};
+ }).sort((a,b)=>Number(!!b.ref&&!b.heard)-Number(!!a.ref&&!a.heard));
+ el.oralBoeRows=rows;
+}
+function oralBoeLoad(law){
+ const id=oralBoeLaws[law];
+ if(!oralBoeCache.has(law)){
+  const request=fetch('boe/'+id+'.json.gz',{credentials:'omit',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(9000):undefined})
+   .then(async res=>{
+    if(!res.ok)throw Error('BOE no disponible');
+    const data=await res.arrayBuffer();let raw;
+    if(typeof DecompressionStream==='function')raw=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    else if(globalThis.fflate?.gunzipSync)raw=new TextDecoder().decode(globalThis.fflate.gunzipSync(new Uint8Array(data)));
+    else throw Error('gzip');
+    const snapshot=JSON.parse(raw);
+    if(snapshot.id!==id||!snapshot.articulos)throw Error('snapshot');
+    return snapshot;
+   }).catch(()=>{oralBoeCache.delete(law);return null});
+  oralBoeCache.set(law,request);
+ }
+ return oralBoeCache.get(law);
+}
+async function oralBoeOpen(el){
+ const root=el.querySelector('.oral-law-results'), rows=el.oralBoeRows;
+ if(!root||!rows?.length||root.childElementCount)return;
+ const top=rows.slice(0,24);
+ root.innerHTML='<p>Abriendo el texto de referencia del BOE…</p>';
+ const books=Object.fromEntries(await Promise.all([...new Set(top.map(r=>r.law))].map(async law=>[law,await oralBoeLoad(law)])));
+ if(!root.isConnected)return;
+ const official=(r,cite)=>'https://www.boe.es/buscar/act.php?id='+oralBoeLaws[r.law]+(cite?'#'+encodeURIComponent(cite[0]):'');
+ root.innerHTML='<small>Texto consolidado consultado el 10/12/2026. Abre el BOE para ver la redacción vigente. El programa no decide si una paráfrasis es jurídicamente correcta.</small>'+
+ top.map(r=>{
+  const cite=books[r.law]?.articulos[r.article];
+  const status=r.ref?(r.heard?'Citada en ambos textos':r.partial?'Artículo citado; apartado no detectado':'No se detectó una cita explícita'):'Citada en el cante; no detectada en los apuntes';
+  return '<article><h4>'+esc(oralBoeLabel(r))+'</h4><p><strong>'+esc(status)+'</strong></p><details><summary>Ver textos y fuente</summary>'+
+   (r.ref?'<p><strong>Tus apuntes:</strong> '+esc(r.ref.context)+'</p>':'')+
+   (r.heard?'<p><strong>Tu transcripción:</strong> '+esc(r.heard.context)+'</p>':'')+
+   (cite?'<p><strong>'+esc(cite[1])+'</strong></p><p style="white-space:pre-line">'+esc(cite[2])+'</p>':'<p>Artículo no disponible en esta copia. Comprueba la referencia en el BOE.</p>')+
+   '<a href="'+esc(official(r,cite))+'" target="_blank" rel="noopener noreferrer">Abrir en el BOE</a></details></article>';
+ }).join('')+(rows.length>top.length?'<p>Se muestran las primeras '+top.length+' referencias de '+rows.length+'.</p>':'');
+}
+
 function speechNorm(s){return String(s||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC')}
 function spokenWords(s){return speechNorm(s).match(/[a-z]+|\d+/g)||[]}
 const evaluationStopWords=new Set('a al algo ante aqui asi bajo bien cada como con contra cual cuando de del desde donde durante e el ella ellos en entre era es esa ese eso esta este esto fue ha han hasta hay la las le les lo los mas me mi mientras mucha muy nada ni no nos o otra otro para pero por porque pues que se sea ser si sin sobre son su sus tal tan te tiene toda todo tras tu u un una uno unos unas y ya'.split(' '));
@@ -11640,6 +11737,22 @@ function oralSectionTimeline(data,audio){
  <div class="oe-ticks"><span>${audio?'0:00':'Inicio del texto'}</span><span>${audio?speakTime(audio.seconds):'Fin del texto'}</span></div>
  ${oralLegend(legend)}<small>${audio?'Las marcas son aproximadas: se proyecta el orden de la transcripción sobre el audio, no son marcas exactas.':'Sin audio, la posición indica el avance en la transcripción, no minutos.'}</small></section>`;
 }
+function oralNextSteps(data,text,ref){
+ if(!data||!text)return '';
+ const expected=oralBoeRefs(ref),heard=oralBoeRefs(text);
+ const citations=[...expected].filter(([key,r])=>!heard.has(key)&&!(r.sub&&heard.has(r.law+':'+r.number.slice(0,-r.sub.length)))).map(([,r])=>oralBoeLabel(r));
+ const actions=[];
+ const rows=data.all||[];
+ const missed=rows.filter(p=>p.state==='missed').sort((a,b)=>Number(!!b.refs?.size)-Number(!!a.refs?.size));
+ const partial=rows.find(p=>p.state==='partial');
+ const first=missed[0]||partial;
+ if(first)actions.push('<strong>'+ (first.state==='partial'?'Completa esta idea:':'Revisa si faltó esta idea:')+'</strong> '+esc(first.text.trim().slice(0,210))+(first.text.trim().length>210?'…':''));
+ if(citations.length)actions.push('<strong>Comprueba las citas:</strong> '+citations.slice(0,4).map(esc).join(', ')+'. Mira «Artículos y BOE».');
+ const second=missed.find(p=>p!==first&&p.text!==first?.text);
+ if(second)actions.push('<strong>Otra idea no detectada:</strong> '+esc(second.text.trim().slice(0,170))+(second.text.trim().length>170?'…':''));
+ if(!actions.length)return '';
+ return '<section class="oe-panel oral-next-steps"><h3>Para el próximo cante</h3><ol>'+actions.map(a=>'<li>'+a+'</li>').join('')+'</ol></section>';
+}
 function oralCoverageCard(data){
  if(!data)return '';
  const {counts,all,grade}=data, gradeStr=(Math.round(grade*10)/10).toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -11789,7 +11902,8 @@ async function evaluateCante(){
    !data?'<p class="oe-note">'+(prefer&&!reference?'Aún no has guardado qué quieres que cuente. Prepara tu referencia o elige usar el OCR expresamente.':'Falta una referencia con suficiente contenido para dar nota.')+'</p>':'';
   const summary=(data?`<p class="oe-note">Referencia: ${esc(label)}.${prepared?.notes.length?' '+esc(prepared.notes.join(' ')):''}</p>`:'')+oralCoverageCard(data)+missing+oralAudioCard(a);
   const detail=oralSectionTimeline(data,a&&!a.unreliable?a:null)+literalSummary+oralLiteralCard(data)+(exam&&data?'':oralParagraphCard(data,a))+extra+(prefer&&prepared?.used?.length&&reference&&!confirmed?referenceContextDetails('prepared'):'');
-  report.innerHTML=(exam?examDeliveryFeedback(text,reference):'')+summary+(exam&&data?'<details class="exam-compare-choices"><summary>Revisar las discrepancias por párrafo</summary>'+oralExamReviewMarkup(data,{topic,take:examReviewAttempt(),text,reference})+'</details>':'')+(exam&&detail?'<details class="exam-eval-details"><summary>Ver detalles de la comparación</summary>'+detail+'</details>':detail);
+  report.innerHTML=(exam?examDeliveryFeedback(text,reference):'')+summary+oralNextSteps(data,text,reference)+oralLegalCard(text,reference)+(exam&&data?'<details class="exam-compare-choices"><summary>Ver qué faltó por párrafo</summary>'+oralParagraphCard(data,a)+'</details>':'')+(exam&&detail?'<details class="exam-eval-details"><summary>Ver detalles de la comparación</summary>'+detail+'</details>':detail);
+  oralBoeSession(report.querySelector('.oral-law-cotejo'),text,reference);
  }
  renderOral(null);
  if(!file){
@@ -12596,7 +12710,7 @@ const OralTour=(()=>{
   ['Planning','Reparte la semana','Marca un tema como hecho y prueba a reajustar el pendiente. Luego mira qué le enviarías a tu preparador.','Planning → Semana'],
   ['Cante','Del planning al cante','Abre el tema de la semana o registra un cante de ejemplo con tu preparador.','Cante → Cantes semanales / Con mi preparador'],
   ['Temario','Navega y corrige el esquema','Despliega un epígrafe. Prueba a editar un párrafo y a decir cómo quieres que cuente en el cante.','Temario → Elige tema → Esquema'],
-  ['Estudio guiado','Lee, repite y canta','Sigue a la lechuza: lee el epígrafe, ocúltalo, marca las vueltas que necesites y practica el cante.','En el tema → Estudio guiado'],
+  ['Estudio guiado','Lee, repite y canta','Lee el epígrafe, repítelo sin mirar y canta. No tienes que marcar las repeticiones.','En el tema → Estudio guiado'],
   ['Esquema mental','Recupera el orden sin mirar','Mira el guion, ocúltalo y reconstruye su orden. En tu tema puedes dictar tu esquema o añadir una foto y practicar con tres minutos.','En el tema → Esquema mental'],
   ['Simulacro','Canta el tema entero','Prueba la cuenta atrás y adelanta el reloj. Aquí no se activa la cámara ni el micrófono.','En el tema → Simulacro'],
   ['Corrección','Revisa qué faltó','En este ejemplo el dictado no captó una cita. Abre el párrafo y decide qué pasó.','En el tema → Simulacro → Comprobar cante'],
